@@ -1,5 +1,29 @@
 import {env} from '../../db.js'
 import {step} from './engine.js'
+const deadlines=new Map()
+function schedule(id,r){
+ clearTimeout(deadlines.get(id));deadlines.delete(id)
+ if(r.closed||r.phase!=='play')return
+ const due=Math.min(...r.p.map(x=>x.due||Infinity))
+ if(!Number.isFinite(due))return
+ deadlines.set(id,setTimeout(async()=>{
+  deadlines.delete(id)
+  const q=(sql,...args)=>env.DB.prepare(sql).bind(...args)
+  try{
+   for(let i=0;i<4;i++){
+    const row=await q('select v,data from rooms where id=?',id).first()
+    if(!row)return
+    const state=JSON.parse(row.data),now=Date.now()
+    if(state.closed)return
+    if(step(state,{a:'expire'},null,now)){
+     const result=await q('update rooms set data=?,ts=?,v=v+1 where id=? and v=?',JSON.stringify(state),now,id,row.v).run()
+     if(!result.meta.changes)continue
+    }
+    schedule(id,state);break
+   }
+  }catch(e){console.error('Timer ULTIMA',e.message)}
+ },Math.max(1,due-Date.now())))
+}
 export async function POST(req){
 const db=env.DB,b=await req.json(),t=Date.now(),q=(s,...a)=>db.prepare(s).bind(...a),json=Response.json.bind(Response)
 if(!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'Richiesta non valida'})
@@ -19,7 +43,7 @@ if(typeof id!=='string')return json({error:'Codice mancante'})
 for(let attempt=0;attempt<4;attempt++){
 let row=fresh?null:await q('select v,data from rooms where id=?',id).first()
 if(!fresh&&!row)return json({error:'Stanza inesistente'})
-let r=fresh?{multi:b.multi===true,two:b.two===true,four:b.four===true,host:key,choice:['Classica','Veloce','Squadre','Sopravvivenza','HARD','Random'].includes(b.choice)?b.choice:'Classica',max:[2,3,4,5,6,7,8].includes(b.max)?b.max:4,auto:!!b.auto,tournament:!!b.tournament,open:!!b.open,p:[],phase:'wait',chat:[]}:JSON.parse(row.data)
+let r=fresh?{sameColor:b.sameColor===true,multi:b.multi===true,two:b.two===true,four:b.four===true,host:key,choice:['Classica','Veloce','Squadre','Sopravvivenza','HARD','Random'].includes(b.choice)?b.choice:'Classica',max:[2,3,4,5,6,7,8].includes(b.max)?b.max:4,auto:!!b.auto,tournament:!!b.tournament,open:!!b.open,p:[],phase:'wait',chat:[]}:JSON.parse(row.data)
 if(r.choice==='Caos')r.choice='Classica'
 if(r.mode==='Caos')r.mode='Classica'
 if(r.choice==='Survival')r.choice='Sopravvivenza'
@@ -31,14 +55,14 @@ if(r.closed)return json({error:'Stanza chiusa'})
 let v=row?.v||0,was=r.phase,dirty
 let seat=r.p.find(x=>x.key===key),change=seat&&JSON.stringify(seat.avatar)!==JSON.stringify(b.avatar)
 if(change)seat.avatar=b.avatar
-try{dirty=step(r,fresh?{...b,a:'join'}:b,key,t)}catch(e){return json({error:e.message})}
+try{dirty=step(r,fresh?{...b,a:'join'}:b,key,Date.now())}catch(e){return json({error:e.message})}
 if(dirty||change){
 let ops=[fresh?q('insert into rooms values(?,?,?,?)',id,1,JSON.stringify(r),t):q('update rooms set data=?,ts=?,v=v+1 where id=? and v=?',JSON.stringify(r),t,id,v)]
 if(was==='play'&&r.phase==='done')for(let x of r.p.filter(x=>!x.bot))ops.push(q("insert into results(id,player,name,win,survival_points) select ?,?,?,?::int,?::int where exists(select 1 from rooms where id=? and v=? and data::jsonb->>'phase'='done' and data=?) on conflict do nothing",id+'-'+r.round+'-'+x.key,x.key,x.name,+(r.mode==='Sopravvivenza'?x.out:r.winners.includes(x.name)),r.standings?.find(y=>y.name===x.name)?.points??null,id,v+1,JSON.stringify(r)))
-let [res]=await db.batch(ops);if(!res.meta.changes)continue;v++
+let [res]=await db.batch(ops);if(!res.meta.changes)continue;v++;schedule(id,r)
 }
 let mine=r.p.findIndex(x=>x.key===key)
-return json({id,v,now:t,mine,host:key===r.host,hand:r.p[mine]?.hand||[],...Object.fromEntries(['multi','two','four','drawn','shout','standings','phase','mode','choice','max','auto','tournament','open','chat','seq','end','alarm','grace','dir','turn','last','winners','champion','debt','sound','round'].map(k=>[k,r[k]])),tops:r.piles?.map(l=>l.at(-1)),players:r.p.map(({avatar,name,bot,hand,score,out,called,team,away})=>({avatar,name,bot,count:hand.length,score,out,called,team,away}))})
+return json({id,v,now:Date.now(),due:r.p[mine]?.due||0,discard:r.piles?.[0]?.slice(-4),mine,host:key===r.host,hand:r.p[mine]?.hand||[],...Object.fromEntries(['sameColor','history','multi','two','four','drawn','shout','standings','phase','mode','choice','max','auto','tournament','open','chat','seq','end','alarm','grace','dir','turn','last','winners','champion','debt','sound','round'].map(k=>[k,r[k]])),tops:r.piles?.map(l=>l.at(-1)),players:r.p.map(({avatar,name,bot,hand,score,out,called,team,away})=>({avatar,name,bot,count:hand.length,score,out,called,team,away}))})
 }
 return json({error:'Riprova'})
 }

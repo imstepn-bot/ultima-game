@@ -4,7 +4,7 @@ import {tones,hairs,shirts,eyes,full} from './look'
 function shade(color,factor){
 return '#'+color.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*factor).toString(16).padStart(2,'0')).join('')
 }
-export default function Player({avatar,index=0,portrait=false}){
+export default function Player({avatar,index=0,count=5,portrait=false}){
 const [s,h,c,a,g,f,cut,outfit,bg,eye]=avatar?full(avatar):[index%4,index%4,index%5,0,index%2,index%3,index%5,index%4,0,index%5],skin=tones[s],hair=hairs[h],coat=shirts[c],id='toon'+useId().replace(/:/g,'')
 let long=g===1&&[1,2,3].includes(cut);let ref=k=>'url(#'+id+k+')'
 return <svg viewBox="0 0 220 222" className="toon">
@@ -39,6 +39,6 @@ return <svg viewBox="0 0 220 222" className="toon">
 {g?<path d="M108 108l-2 4 5 1M100 121q10 10 20 0" fill="none" stroke="#a03d50" strokeWidth="2.6"/>:<path d="M109 105l-4 8 7 1M97 121Q114 126 124 118" fill="none" stroke="#713e36" strokeWidth="3"/>}
 <Hair g={g} cut={cut} paint={ref(1)}/>
 <Extras g={g} a={a}/>
-{!portrait&&<>{[-2,-1,0,1,2].map(j=><g key={j} transform={'rotate('+j*12+' 110 225)'}><rect x="84" y="123" width="52" height="76" rx="6" fill="white"/><rect x="87" y="126" width="46" height="70" rx="4" fill="#341066" stroke="none"/><path d="M110 139L114 156 127 161 114 165 110 183 106 165 93 161 106 156Z" fill="#a779ff" stroke="none"/></g>)}
+{!portrait&&count>0&&<>{Array.from({length:count},(_,j)=><g key={j} transform={'rotate('+((j-(count-1)/2)*Math.min(14,72/Math.max(1,count-1)))+' 110 225)'}><rect x="84" y="123" width="52" height="76" rx="6" fill="white"/><rect x="87" y="126" width="46" height="70" rx="4" fill="#341066" stroke="none"/><path d="M110 139L114 156 127 161 114 165 110 183 106 165 93 161 106 156Z" fill="#a779ff" stroke="none"/></g>)}
 {[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}><path d="M43 198Q50 164 72 165L93 161Q103 165 92 171Q104 174 95 181Q103 187 86 190Q86 199 65 204Z" fill={ref(0)}/><path d="M92 171L75 174M95 181L77 184M86 190L78 192" stroke={shade(skin,.62)} strokeWidth="2"/><path d="M12 214Q20 192 43 178L72 203 67 214Z" fill={ref(2)}/></g>)}
 </>}</g></svg>}

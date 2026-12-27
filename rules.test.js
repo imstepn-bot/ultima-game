@@ -19,7 +19,7 @@ test('Più carte e ultimo colore',()=>{
 let r=room();r.piles=[[c('5')]];r.p[0].hand=[c('3'),c('3',2),c('5')]
 assert.throws(()=>play(structuredClone(r),{also:[1]}));r.multi=true
 for(let also of [[0],[1,1],[2],[42]])assert.throws(()=>play(structuredClone(r),{also}))
-play(r,{also:[1]});assert.equal(r.piles[0].at(-1).c,2);assert.equal(r.alarm,0)
+play(r,{also:[1]});assert.equal(r.piles[0].at(-1).c,2);assert.equal(r.p[0].due,2010)
 })
 const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD']
 for(let mode of modes)for(let v of ['+2','+4'])test(mode+' contrasto '+v,()=>{
@@ -33,7 +33,7 @@ play(r,{color:1});assert.equal(r.debt,2*Number(v));play(r,{a:'draw'});assert.equ
 })
 test('Partite complete con 2–8 giocatori',()=>{
 for(let n=2;n<=8;n++)for(let mode of ['Classica','Veloce','Sopravvivenza','HARD','Random',...(n%2||n<4?[]:['Squadre'])]){
-let r=room(mode,n);r.two=r.four=r.multi=true
+let r=room(mode,n);r.p.forEach(x=>x.bot=true);r.two=r.four=r.multi=true
 for(let i=0;i<4000&&r.phase==='play';i++)step(r,{a:'sync'},'a',r.end)
 assert.equal(r.phase,'done')
 }})
@@ -80,12 +80,48 @@ test('Ordine e punti',()=>{
 })
 test('Inversione salta i classificati e rivincita azzera i posti',()=>{
  let r=room('Sopravvivenza');r.piles=[[c('1')]];r.p[0].hand=[c('1')];r.p[1].hand=[c('R'),c('3')]
- play(r);play(r);assert.equal(r.turn,1);play(r);assert.equal(r.phase,'done')
+ play(r);play(r);assert.equal(r.turn,1);play(r,{a:'call'});play(r);assert.equal(r.phase,'done')
  step(r,{a:'start'},'a',90);assert.equal(r.standings.length,0);assert(r.p.every(x=>!x.out&&x.hand.length===7))
 })
 test('Una penalità non riapre il turno e un numero incompatibile non si può scartare',()=>{
  const r=room();r.piles=[[c('8')]];r.p[0].hand=[c('3',2)]
  r.deck.push(c('9',3));play(r,{a:'draw'});assert.equal(r.turn,1)
- r.p[1].hand=[c('+2'),c('8')];r.two=true;play(r);r.deck.push(c('R',1),c('S',1))
- play(r,{a:'draw'});assert.equal(r.turn,0);assert.equal(r.drawn,null)
+ r.p[1].hand=[c('+2'),c('8')];r.two=true;r.p[2].hand=[c('9')];play(r);assert.equal(r.p[2].hand.length,3)
+ assert.equal(r.turn,0);assert.equal(r.drawn,null)
+})
+test('La pescata apre una coppia e ULTIMA dura due secondi',()=>{
+ const r=room();r.multi=true;r.piles=[[c('2')]];r.p[0].hand=[c('3',1)];r.deck.push(c('3'))
+ play(r,{a:'draw'});assert.equal(r.p[0].due,2010)
+ assert.throws(()=>play(structuredClone(r),{j:1,also:[0]}))
+ const late=structuredClone(r)
+ step(late,{a:'expire'},null,2010);step(late,{a:'expire'},null,2020);assert.equal(late.p[0].hand.length,5)
+ step(r,{a:'call'},'a',2009)
+ step(r,{a:'play',seq:r.seq,j:1,k:0,also:[0]},'a',2011)
+ assert.equal(r.phase,'done');assert.equal(r.piles[0].at(-1).c,1)
+})
+test('Penalità fuori turno, una sola volta',()=>{
+ const r=room();r.piles=[[c('2')]];r.p[0].hand=[c('3'),c('5')];play(r)
+ for(let t of [2009,2010,2011]){step(r,{a:'sync'},'b',t);assert.equal(r.p[0].hand.length,t<2010?1:4)}
+ assert.equal(r.turn,1)
+})
+test('Stesso colore in ordine, senza mischiare i criteri',()=>{
+ const r=room();r.sameColor=r.multi=true;r.piles=[[c('1')]];r.p[0].hand=[c('2'),c('3'),c('9'),c('2',1)]
+ assert.throws(()=>play(structuredClone(r),{also:[1,3]}))
+ play(r,{also:[2,1]});assert.deepEqual(r.piles[0].map(x=>x.v),['1','2','9','3'])
+})
+test('Scelta colore e pesca facoltativa con +4',()=>{
+ for(let v of ['★','+4']){
+ const r=room();r.piles=[[c('2')]];r.p[0].hand=[c(v,5),c('8',1)];r.four=true;r.p[1].hand=[c('+4',5)]
+ if(v==='+4')play(structuredClone(r),{a:'draw'})
+ assert.throws(()=>play(structuredClone(r),{color:5}))
+ for(let color=0;color<5;color++){
+ const s=structuredClone(r);play(s,{color});assert.equal(s.piles[0].at(-1).color,color)
+ if(v==='+4'){assert.equal(s.p[1].hand.length,5);assert.equal(s.turn,2)}
+ }
+ }
+})
+test('Uscita senza sostituzione e passaggio host',()=>{
+ const r=room();step(r,{a:'leave'},'a',50)
+ assert.deepEqual(r.p.map(x=>x.key),['b','c']);assert.equal(r.host,'b');assert.equal(r.turn,0)
+ step(r,{a:'leave'},'b',51);assert.equal(r.phase,'wait')
 })

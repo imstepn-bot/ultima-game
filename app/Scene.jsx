@@ -63,4 +63,4 @@ function loop(t){id=requestAnimationFrame(loop);cards.forEach((o,i)=>{o.rotation
 loop(0)
 return ()=>{cancelAnimationFrame(id);obs.disconnect();scene.traverse(o=>{o.geometry?.dispose();if(o.material)[o.material].flat().forEach(m=>{m.map?.dispose();m.dispose()})});renderer.dispose();el.replaceChildren()}
 },[n,JSON.stringify(players.map(x=>x.avatar))])
-return <><div className="scene" ref={ref}/>{players.map((x,j)=>{if(!j&&seated)return null;let a=j*2*Math.PI/n;return <div key={j} className="actor" style={{left:j?50-(n>5?42:39)*Math.sin(a)+'%':'10%',top:j?(n>5?49+27*Math.cos(a):52+29*Math.cos(a))+'%':'84%'}}><Player index={j} avatar={x.avatar}/></div>})}</>}
+return <><div className="scene" ref={ref}/>{players.map((x,j)=>{if(!j&&seated)return null;let a=j*2*Math.PI/n;return <div key={j} className="actor" style={{left:j?50-(n>5?42:39)*Math.sin(a)+'%':'10%',top:j?(n>5?49+27*Math.cos(a):52+29*Math.cos(a))+'%':'84%'}}><Player count={x.count} index={j} avatar={x.avatar}/></div>})}</>}

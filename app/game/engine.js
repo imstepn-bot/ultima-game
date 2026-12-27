@@ -1,33 +1,46 @@
-import {legal} from '../hand.js'
+import {legal,compatible,names} from '../hand.js'
 const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD']
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 export function step(r,b,key,t){
 let {p}=r,i=p.findIndex(x=>x.key===key),me=p[i],a=b.a
 function check(ok,msg='Mossa non valida'){if(!ok)throw Error(msg)}
-function say(msg){r.chat=[...r.chat,msg].slice(-30)}
-function timer(){r.end=t+(p[r.turn].bot||p[r.turn].away?1450:r.mode==='Veloce'?5000:10000)}
+function log(msg){r.history=[...(r.history||[]),msg].slice(-150)}
+function say(msg){if(typeof msg==='string')log(msg);r.chat=[...r.chat,msg].slice(-30)}
+function declare(x){
+ x.called=true;x.due=0;r.shout=p.indexOf(x);r.sound=t;say(x.name+' · ULTIMA!')
+}
+function arm(x){
+ if(x.called||x.due||x.out)return
+ if(x.bot)declare(x)
+ else x.due=t+2000
+}
+function timer(){
+ let x=p[r.turn]
+ if(!r.debt&&x.hand.length===2&&r.multi&&/^\d$/.test(x.hand[0].v)&&x.hand[0].v===x.hand[1].v&&x.hand.some((c,j)=>(r.drawn==null||r.drawn===j)&&legal(c,r.piles[0].at(-1),x.hand,r.mode,0)))arm(x)
+ r.end=t+(p[r.turn].bot||p[r.turn].away?1450:r.mode==='Veloce'?5000:10000)}
 function start(){
 check(p.length>=2,'Servono almeno due giocatori')
 let pool=modes.filter(m=>m!=='Squadre'||p.length>=4&&p.length%2===0)
-if(!r.round||!r.tournament||r.champion)r.mode=r.choice==='Random'?shuffle(pool)[0]:r.choice
+if(!r.mode||!r.round||!r.tournament||r.champion)r.mode=r.choice==='Random'?shuffle(pool)[0]:r.choice
 check(pool.includes(r.mode),'Squadre richiede 4, 6 o 8 giocatori')
 if(r.champion||!r.tournament)p.forEach(x=>x.score=0)
-Object.assign(r,{phase:'play',drawn:null,shout:null,standings:[],champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,alarm:-1,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})
+Object.assign(r,{phase:'play',history:[],drawn:null,shout:null,standings:[],champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})
 for(let c=0;c<5;c++)for(let v of '01234567890123456789SSRR22'.split('').map((x,j)=>j>=24?'+2':x))r.deck.push({c,v})
 for(let j=0;j<10;j++)r.deck.push({c:5,v:j%2?'★':'+4'})
 if(r.mode==='HARD')r.deck.push({c:5,v:'+7'},{c:5,v:'+10'})
 shuffle(r.deck)
 for(let pile of r.piles)pile.push(...r.deck.splice(r.deck.findIndex(x=>/^\d$/.test(x.v)),1))
-p.forEach((x,j)=>Object.assign(x,{hand:r.deck.splice(0,7),out:false,called:false,team:r.mode==='Squadre'?j%(p.length/2):j}))
+p.forEach((x,j)=>Object.assign(x,{hand:r.deck.splice(0,7),out:false,due:0,called:false,team:r.mode==='Squadre'?j%(p.length/2):j}))
 timer();say('Giro '+r.round+' · '+r.mode)
 }
 function draw(x,n){
+x.due=0;
 while(n--){
 if(!r.deck.length){
 let cards=r.piles.flatMap(l=>l.splice(0,l.length-1))
 if(!cards.length)break
 r.deck=shuffle(cards)}
-x.hand.push(r.deck.pop());x.called=false}
+const card=r.deck.pop();delete card.color;x.hand.push(card);x.called=false}
 }
 function finish(x){
 r.phase='done';r.winners=p.filter(y=>y.team===x.team).map(y=>{y.score++;return y.name})
@@ -42,21 +55,50 @@ let name=String(b.name||'').trim().slice(0,16)
 check(name&&!p.some(x=>x.name.toLowerCase()===name.toLowerCase()),'Nome occupato o mancante')
 p.push({avatar:b.avatar,key,name,hand:[],score:0})}
 return true}
-if(a==='sync'&&(!r.end||r.end>t))return false
+let expired=false
+if(r.phase==='play')for(const x of p){
+ if(x.due&&t>=x.due){
+  draw(x,3);say(x.name+' · ULTIMA! non dichiarato · +3');expired=true
+ }
+}
+if(a==='expire')return expired
+if(expired&&me&&a==='call'&&!me.due)return true
+if(a==='sync'&&(!r.end||r.end>t))return expired
 if(a==='chat'){check(me&&typeof b.msg==='string');say({name:me.name,msg:b.msg.slice(0,140),color:b.chatcolor});return true}
 if(a==='leave'){
-check(me)
-if(r.phase==='wait')p.splice(i,1);else me.away=true
-if(key===r.host)r.host=p.find(x=>!x.bot&&!x.away)?.key||key
-if(!p.some(x=>!x.bot&&!x.away)&&r.phase==='wait')r.closed=true
-return true}
+ check(me)
+ const playing=r.phase==='play',current=p[r.turn],wasTurn=current===me
+ if(playing&&wasTurn)next()
+ const target=p[r.turn]
+ p.splice(i,1)
+ if(r.host===key)r.host=p.find(x=>!x.bot)?.key
+ if(!r.host){r.closed=true;r.end=0;return true}
+ say(me.name+' ha lasciato il tavolo')
+ r.shout=null;r.seq=(r.seq||0)+1
+ if(r.phase==='wait')return true
+ if(playing&&me.hand.length)r.deck=shuffle(r.deck.concat(me.hand))
+ r.turn=Math.max(0,p.indexOf(target))
+ const live=p.filter(x=>!x.out)
+ if(playing&&r.mode==='Sopravvivenza'&&live.length===1&&r.standings.length){
+  r.standings.push({name:live[0].name,points:0})
+  const first=p.find(x=>x.name===r.standings[0].name)
+  if(first)finish(first)
+  else {r.phase='done';r.winners=[r.standings[0].name];r.end=0}
+ }else if(live.length<2||r.phase==='done'||(r.mode==='Squadre'&&new Set(live.map(x=>x.team)).size<2)){
+  Object.assign(r,{phase:'wait',end:0,mode:null,drawn:null,debt:0,standings:[]})
+  p.forEach(x=>Object.assign(x,{hand:[],out:false,due:0,score:0}))
+  say('Mano interrotta. In attesa di giocatori.')
+ }else if(wasTurn){
+  r.drawn=null;r.debt=0;timer()
+ }
+ return true
+}
 if(a==='bot'){check(key===r.host&&r.phase==='wait'&&p.length<r.max)
 let name=['Niko','Luna','Milo','Aria','Leo','Zoe','Max','Iris','Teo'].find(n=>!p.some(x=>x.name===n))
 p.push({name,bot:true,hand:[],score:0});return true}
 if(a==='start'||a==='sync'&&r.phase==='done'){check(r.phase!=='play'&&(a==='sync'||key===r.host));start();return true}
 check(r.phase==='play')
-if(a==='call'){check(me?.hand.length===1&&!me.called);me.called=true;if(r.alarm===i)r.alarm=-1;say(me.name+' · ULTIMA!');r.shout=i;r.sound=t;return true}
-if(a==='catch'){check(me&&!me.out&&r.alarm>=0&&i!==r.alarm&&t>=r.grace);let x=p[r.alarm];draw(x,2);say(x.name+' · penalità +2');r.alarm=-1;return true}
+if(a==='call'){check(me?.due&&t<me.due&&!me.called);declare(me);return true}
 let x=p[r.turn],moves=[]
 x.hand.forEach((card,j)=>{
 if(r.drawn!=null&&j!==r.drawn)return
@@ -65,14 +107,15 @@ if(legal(card,r.piles[0].at(-1),x.hand,r.mode,r.debt,r.drawn===j))moves.push({j,
 let auto=t>=r.end
 if(!auto)check(i===r.turn&&b.seq===r.seq,'Turno cambiato')
 let move=auto?moves[0]:moves.find(m=>m.j===b.j&&m.k===b.k&&a==='play')
-r.alarm=-1;r.seq++
+if(!auto&&x.due)throw Error('Premi prima ULTIMA!')
+r.seq++
 if(r.drawn!=null&&!auto&&a==='pass'){
-r.drawn=null;next();timer();return true
+log(x.name+' passa');r.drawn=null;next();timer();return true
 }
 if(!move){
-check((!moves.length||r.debt)&&(auto||a==='draw'),'Hai una carta giocabile')
+check((!moves.length||r.debt||(r.drawn==null&&moves.every(m=>x.hand[m.j].v==='+4')))&&(auto||a==='draw'),'Hai una carta giocabile')
 let n=r.debt||1,before=x.hand.length
-draw(x,n);r.debt=0;r.last={from:r.turn,draw:n}
+draw(x,n);log(x.name+' pesca '+n+(n===1?' carta':' carte'));r.debt=0;r.last={from:r.turn,draw:n}
 if(n===1&&!x.out&&x.hand.length>before){
 let card=x.hand[before],top=r.piles[0].at(-1)
 if(legal(card,top,x.hand,r.mode,0,true)){
@@ -84,14 +127,17 @@ let {j,k}=move,card=x.hand[j],{c,v}=card
 const also=auto?[]:(b.also??[])
 check(Array.isArray(also)&&also.length<=x.hand.length)
 if(also.length){
-check(r.multi&&r.drawn==null&&!r.debt&&/^\d$/.test(v)&&new Set([j,...also]).size===1+also.length)
-check(also.every(i=>Number.isInteger(i)&&x.hand[i]?.v===v))
+check(!r.debt&&new Set([j,...also]).size===1+also.length)
+check(also.every(i=>Number.isInteger(i)&&i>=0&&i<x.hand.length))
+check(compatible(r,[card,...also.map(i=>x.hand[i])]))
 }
 let played=[card,...also.map(i=>x.hand[i])]
 for(let idx of [j,...also].sort((a,b)=>b-a))x.hand.splice(idx,1)
 r.drawn=null
 if(c===5){card.color=auto?Math.floor(Math.random()*5):b.color;check([0,1,2,3,4].includes(card.color))}
-r.last={from:r.turn,k};r.piles[k].push(...played);if(also.length)say(x.name+" · "+played.length+" carte da "+v)
+r.last={from:r.turn,k};r.piles[k].push(...played)
+const label=y=>(({R:'Inversione',S:'Blocco','★':'Jolly'})[y.v]||y.v)+' '+names[y.color??y.c]
+log(x.name+' → '+played.map(label).join(' · '))
 if(!x.hand.length){
  if(r.mode!=='Sopravvivenza'){finish(x);return true}
  const points=r.standings.length?1:3
@@ -102,15 +148,23 @@ if(!x.hand.length){
  if(active.length>1){next();timer();return true}
  r.standings.push({name:active[0].name,points:0})
  say(active[0].name+' perde la mano')
- finish(p.find(y=>y.name===r.standings[0].name))
+ const first=p.find(y=>y.name===r.standings[0].name)
+ if(first)finish(first)
+ else {r.phase='done';r.winners=[r.standings[0].name];r.end=0}
  return true
 }
-if(x.hand.length===1){x.called=!!x.bot;if(!x.called){r.alarm=r.turn;r.grace=t+900}else {r.sound=t;r.shout=r.turn}}
-if(v==='R')r.dir*=-1
+if(x.hand.length===1)arm(x)
+if(v==='R'){r.dir*=-1;log('Giro '+(r.dir===1?'orario':'antiorario'))}
 next()
-if(v==='S'||v==='R'&&p.filter(y=>!y.out).length===2)next()
-if(v.startsWith('+')){r.debt+=Number(v)
-if(!(v==='+2'&&r.two)&&!(v==='+4'&&r.four)){draw(p[r.turn],r.debt);r.debt=0;next()}}
+if(v==='S'||v==='R'&&p.filter(y=>!y.out).length===2){log(x.name+' salta '+p[r.turn].name);next()}
+if(v.startsWith('+')){
+ r.debt+=Number(v)
+ const y=p[r.turn],enabled=v==='+2'?r.two:v==='+4'?r.four:false
+ if(!enabled||!y.hand.some(z=>legal(z,card,y.hand,r.mode,r.debt))){
+  log(x.name+' → '+y.name+' pesca '+r.debt+' e salta')
+  draw(y,r.debt);r.debt=0;next()
+ }else log(y.name+' può rispondere o pescare '+r.debt)
+}
 }
 timer()
 return true
