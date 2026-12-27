@@ -7,7 +7,7 @@ function check(ok,msg='Mossa non valida'){if(!ok)throw Error(msg)}
 function log(msg){r.history=[...(r.history||[]),msg].slice(-150)}
 function say(msg){if(typeof msg==='string')log(msg);r.chat=[...r.chat,msg].slice(-30)}
 function declare(x){
- x.called=true;x.due=0;r.shout=p.indexOf(x);r.sound=t;say(x.name+' · ULTIMA!')
+ if(!x.bot)x.calls=(x.calls||0)+1;x.called=true;x.due=0;r.shout=p.indexOf(x);r.sound=t;say(x.name+' · ULTIMA!')
 }
 function arm(x){
  if(x.called||x.due||x.out)return
@@ -30,7 +30,7 @@ for(let j=0;j<10;j++)r.deck.push({c:5,v:j%2?'★':'+4'})
 if(r.mode==='HARD')r.deck.push({c:5,v:'+7'},{c:5,v:'+10'})
 shuffle(r.deck)
 for(let pile of r.piles)pile.push(...r.deck.splice(r.deck.findIndex(x=>/^\d$/.test(x.v)),1))
-p.forEach((x,j)=>Object.assign(x,{hand:r.deck.splice(0,7),out:false,due:0,called:false,team:r.mode==='Squadre'?j%(p.length/2):j}))
+p.forEach((x,j)=>Object.assign(x,{calls:0,multiCount:0,hand:r.deck.splice(0,7),out:false,due:0,called:false,team:r.mode==='Squadre'?j%(p.length/2):j}))
 timer();say('Giro '+r.round+' · '+r.mode)
 }
 function draw(x,n){
@@ -131,7 +131,7 @@ check(!r.debt&&new Set([j,...also]).size===1+also.length)
 check(also.every(i=>Number.isInteger(i)&&i>=0&&i<x.hand.length))
 check(compatible(r,[card,...also.map(i=>x.hand[i])]))
 }
-let played=[card,...also.map(i=>x.hand[i])]
+if(also.length)x.multiCount=(x.multiCount||0)+1;let played=[card,...also.map(i=>x.hand[i])]
 for(let idx of [j,...also].sort((a,b)=>b-a))x.hand.splice(idx,1)
 r.drawn=null
 if(c===5){card.color=auto?Math.floor(Math.random()*5):b.color;check([0,1,2,3,4].includes(card.color))}

@@ -1,0 +1,23 @@
+import {useState} from 'react'
+import {catalog,dress,slots} from './shop'
+import {wardrobe} from './look'
+import Player from './Player'
+export default function Store({h,send,challenges}){
+ const [gender,G]=useState(h.avatar?.[4]||0),[owned,O]=useState(false),[busy,B]=useState(false)
+ const w=h.account
+ if(!w)return <p>Caricamento…</p>
+ const both=wardrobe(h.avatars),base=both[4]===gender?both:both.slice(10)
+ return <div className="store"><div className="funds"><b>🪙 {w.coins}</b> +50 per vittoria</div>
+ {challenges?<><p>Premi automatici a fine partita. Rinnovo a mezzanotte, ora italiana.</p>{w.challenges.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali · da lunedì','Mensili · dal primo'][i]}</h3>{list.map(x=><div className="quest" key={x.title}><b>{x.title}</b><span>{x.value===x.target?'✓ +': '+'}{x.price} 🪙</span><progress max={x.target} value={x.value}/><small>{x.value} / {x.target}</small></div>)}</div>)}</>:<>
+ <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={i} className={gender===i?'active':''} onClick={()=>G(i)}>{l}</button>)}<button className={owned?'active':''} onClick={()=>O(!owned)}>I miei</button></div>
+ <p>Ogni acquisto viene indossato subito. Puoi rimuoverlo senza perderlo. Cambia personaggio da Modifica avatar.</p>
+ {owned&&!catalog.some(x=>x.g===gender&&w.owned.includes(x.id))&&<p>Ancora nessun acquisto per questo personaggio.</p>}
+ {slots.map((label,i)=>{
+ const items=catalog.filter(x=>x.g===gender&&x.slot===i&&(!owned||w.owned.includes(x.id)))
+ return items.length?<div key={i}><h3>{label}</h3><div className="goods">{items.map(x=>{
+ const key=gender+'-'+i,on=w.gear[key]===x.id,has=w.owned.includes(x.id)
+ return <div key={x.id} style={{'--tint':x.color}}><Player portrait avatar={dress(base,{...w.gear,[key]:x.id})}/><b>{x.name}</b>
+ <button disabled={busy||(!has&&w.coins<x.price)} onClick={async()=>{B(true);try{await send(on?'remove':has?'equip':'buy',{item:x.id})}finally{B(false)}}}>{on?'✓ Rimuovi':has?'Indossa':(w.coins<x.price?'🔒 ':'Compra ')+x.price+' 🪙'}</button></div>
+ })}</div></div>:null})}</>}
+ </div>
+}

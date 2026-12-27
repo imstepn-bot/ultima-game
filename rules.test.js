@@ -125,3 +125,31 @@ test('Uscita senza sostituzione e passaggio host',()=>{
  assert.deepEqual(r.p.map(x=>x.key),['b','c']);assert.equal(r.host,'b');assert.equal(r.turn,0)
  step(r,{a:'leave'},'b',51);assert.equal(r.phase,'wait')
 })
+import {wallet,change,view,periods,updateWallet} from './app/game/rewards.js'
+import {catalog,dress,equipped} from './app/shop.js'
+test('Premi automatici una volta per periodo, ora italiana',()=>{
+ const t=Date.parse('2026-03-29T21:59Z'),match={win:true,mode:'HARD',calls:1,multi:1}
+ let w=wallet({},t,match)
+ assert.equal(w.coins,235)
+ w=wallet(w,t,match);assert.equal(w.coins,310)
+ w=wallet(w,t,match);assert.equal(w.coins,380)
+ assert.deepEqual(periods(t+60000),['2026-03-30','2026-03-30','2026-03'])
+ w=wallet(w,t+60000,match);assert.equal(w.coins,465)
+ assert.deepEqual(view(w).challenges.map(l=>l[0].value),[1,1,4])
+ assert.equal(wallet(w,Date.parse('2026-04-01')).periods[2].games,0)
+})
+test('Acquisti controllati, inventari separati e rimozione gratuita',()=>{
+ let w=wallet()
+ assert.throws(()=>change(w,{a:'buy',item:catalog.at(-1).id,price:0}))
+ assert.throws(()=>change(w,{a:'equip',item:catalog[0].id}))
+ const item=catalog[0].id
+ for(let i=0;i<2;i++)change(w,{a:'buy',item,price:0})
+ assert.equal(w.coins,50)
+ assert.equal(equipped(dress([0,1,2,3],w.gear),0).id,item)
+ assert.equal(equipped(dress([0,1,2,3,1,0,1,0,1,0],w.gear),0),undefined)
+ change(w,{a:'remove',item});assert.deepEqual(w.owned,[item]);assert.deepEqual(w.gear,{})
+})
+test('Risultato duplicato non accredita monete',async()=>{
+ const op=updateWallet('a',null,{run:async()=>({meta:{changes:0}})},{win:true})
+ await op.run({query:()=>assert.fail()})
+})

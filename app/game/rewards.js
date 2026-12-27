@@ -1,0 +1,60 @@
+import {catalog} from '../shop.js'
+const format=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'})
+export function periods(t){
+ const day=format.format(t),monday=new Date(day)
+ monday.setUTCDate(monday.getUTCDate()-(monday.getUTCDay()+6)%7)
+ return [day,monday.toISOString().slice(0,10),day.slice(0,7)]
+}
+const goals=[
+ [['games',2,25,'Completa 2 partite'],['wins',1,35,'Vinci una partita'],['calls',3,20,'Dichiara ULTIMA! 3 volte']],
+ [['games',12,100,'Completa 12 partite'],['wins',5,140,'Ottieni 5 vittorie'],['modes',3,80,'Prova 3 modalità']],
+ [['games',40,300,'Completa 40 partite'],['wins',15,450,'Ottieni 15 vittorie'],['multi',30,200,'Gioca 30 combinazioni']]
+]
+export function wallet(data={},t=Date.now(),result){
+ const w={coins:150,owned:[],gear:{},...data}
+ w.periods=periods(t).map((id,i)=>{
+  const p=w.periods?.[i]?.id===id?w.periods[i]:{id,games:0,wins:0,calls:0,multi:0,modes:[]}
+  if(result){
+   p.games++;p.wins+=Number(result.win);p.calls+=result.calls||0;p.multi+=result.multi||0
+   if(!p.modes.includes(result.mode))p.modes.push(result.mode)
+  }
+  return p
+ })
+ if(result){
+  let base=result.win?50:0,bonus=0,completed=[]
+  w.periods.forEach((p,i)=>goals[i].forEach(([k,target,price,title])=>{
+   if(progress(p,k)>=target&&!p[k+'Paid']){p[k+'Paid']=true;bonus+=price;completed.push(title)}
+  }))
+  w.coins+=base+bonus
+  w.last={base,bonus,completed,match:result.match}
+ }
+ return w
+}
+function progress(p,k){return k==='modes'?p.modes.length:p[k]}
+export function view(w){
+ return {...w,challenges:w.periods.map((p,i)=>goals[i].map(([k,target,price,title])=>({title,target,price,value:Math.min(target,progress(p,k))})))}
+}
+export function change(w,b){
+ const item=catalog.find(x=>x.id===b.item)
+ if(!item)throw Error('Articolo sconosciuto')
+ const key=item.g+'-'+item.slot
+ if(b.a==='buy'&&!w.owned.includes(item.id)){
+  if(w.coins<item.price)throw Error('Monete insufficienti')
+  w.coins-=item.price;w.owned.push(item.id)
+ }
+ if(!w.owned.includes(item.id))throw Error('Articolo da acquistare')
+ if(b.a==='remove'){if(w.gear[key]===item.id)delete w.gear[key]}
+ else w.gear[key]=item.id
+ return w
+}
+export function updateWallet(key,b,insert,result){
+ return {async run(client){
+  if(insert&&!(await insert.run(client)).meta.changes)return {}
+  const row=(await client.query('select wallet from accounts where id=$1 for update',[key])).rows[0]
+  if(!row)return {}
+  const w=wallet(row.wallet,Date.now(),result)
+  if(!result)change(w,b)
+  await client.query('update accounts set wallet=$1 where id=$2',[w,key])
+  return view(w)
+ }}
+}
