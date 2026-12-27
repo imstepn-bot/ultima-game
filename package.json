@@ -1,0 +1,1 @@
+{"name":"ultima-card-game","private":true,"type":"module","engines":{"node":"22.x"},"scripts":{"build":"node build.js","start":"node server.js","test":"node --test"},"dependencies":{"react":"19.2.4","react-dom":"19.2.4","three":"0.188.0","pg":"8.16.3","@fontsource-variable/nunito":"6.0.1","esbuild":"0.27.3"}}

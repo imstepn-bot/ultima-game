@@ -1,0 +1,73 @@
+'use client'
+import {useEffect,useState,useRef} from 'react'
+import Back from './Back'
+import {chatColors} from './look'
+function Rank({rows=[],short=false}){
+return <section className="rank">{short&&<h3>🏆 Classifica</h3>}{!rows.length&&<p>Il podio aspetta il primo vincitore.</p>}{rows.slice(0,short?3:10).map((x,i)=><div key={i}><strong>{['🥇','🥈','🥉'][i]||i+1}</strong><b>{x.name}</b><span>{x.wins} {x.wins===1?'vittoria':'vittorie'} · {x.games} giocate</span></div>)}</section>}
+import Avatar from './Avatar'
+import Scene,{colors,art} from './Scene'
+const modes=['Classica','Caos','Veloce','Squadre','Survival','HARD','Random'],desc=['10 secondi per giocare.','Somma i +2 e i +4 oppure pesca il totale.','Solo 5 secondi per turno.','Coppie contrapposte, da 4 a 8 in numero pari.','Limite iniziale 14, poi scende ogni due giri teorici. A parità finale prevale il primo posto al tavolo. Svuota la mano per ripartire con 5 e dare +2 agli altri.','Un solo +7 e un solo +10 nel mazzo. Scegli il colore e fai pescare il prossimo.', 'La modalità viene estratta alla partenza.']
+const cache={}
+function Card({card,on,style,disabled}){let {c,v}=card,k=c+v
+return <button disabled={disabled} className="card" style={style} onClick={on}><img alt={({S:'Blocco',R:'Inverti','★':'Cambio colore','✦':'Pesca'})[v]||v} src={cache[k]??=art(c,v).toDataURL()}/>{v==='✦'&&<small>Pesca</small>}</button>}
+export default function Game(){
+let [multi,setMulti]=useState(false),[two,setTwo]=useState(false),[four,setFour]=useState(false),[batch,B]=useState([])
+let [r,R]=useState(null),[h,H]=useState({}),[name,N]=useState(''),[choice,C]=useState('Classica'),[max,M]=useState(4),[open,O]=useState(false),[auto,A]=useState(false),[tournament,T]=useState(false),[id,I]=useState(''),[modal,D]=useState(''),[err,E]=useState(''),[msg,Q]=useState(''),[sel,S]=useState(null),[time,U]=useState(0),[chat,F]=useState(false)
+let key=useRef(),current=useRef(''),audio=useRef(),log=useRef(),clock=useRef(0),toast=useRef()
+function note(s){E(s);clearTimeout(toast.current);toast.current=setTimeout(()=>E(''),2800)}
+async function send(a,extras={}){
+if(['create','join','watch'].includes(a)){if(a!=='watch'&&!name.trim())return note('Inserisci il tuo nome');audio.current??=new AudioContext();audio.current.resume()}
+let room=current.current
+try{
+let z=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:a==='watch'?'sync':a,id:room||id.trim().toUpperCase(),name,multi,two,four,max,open,choice,auto,tournament,seq:r?.seq,...extras})}).then(x=>x.json())
+if(room!==current.current)return
+if(z.login){location.replace('/profilo'+location.hash);return}
+if(z.error){if(a==='sync'&&z.error.startsWith('Stanza'))home();return note(z.error)}
+if(a==='home'){N(z.name);return H(z)}
+if(a==='leave')return home()
+if(!room){history.replaceState(null,'',location.pathname);D('');sessionStorage.orbitRoom=current.current=z.id}
+clock.current=z.now-Date.now()
+R(old=>old&&old.v>=z.v?old:z)
+}catch{note('Connessione assente · riprovo al tavolo')}}
+function home(){current.current='';sessionStorage.removeItem('orbitRoom');R(null);send('home')}
+useEffect(()=>{let code=location.hash.slice(1);I(code);if(sessionStorage.orbitRoom&&!code)send('sync',{id:sessionStorage.orbitRoom});else send('home');let t=setInterval(()=>U(Date.now()+clock.current),100);return()=>clearInterval(t)},[])
+useEffect(()=>{if(!r)return;let busy=false,t=setInterval(async()=>{if(busy)return;busy=true;await send('sync');busy=false},r.phase==='wait'?1100:600);return()=>clearInterval(t)},[r?.id,r?.phase])
+useEffect(()=>{S(null);B([])},[r?.seq,r?.phase])
+useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[r?.chat,chat])
+useEffect(()=>{let ctx=audio.current;if(!ctx||!r?.sound||Date.now()+clock.current-r.sound>2500)return;[550,825,1100].forEach((f,i)=>{let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.09;o.connect(g).connect(ctx.destination);o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.start(t);o.stop(t+.3)})},[r?.sound])
+let mine=r?.mine,me=r?.players[mine],turn=r?.turn===mine&&r?.phase==='play',left=Math.max(0,Math.ceil(((r?.end||0)-time)/1000)),n=r?.players.length
+function valid(c,k){let top=r.tops[k];if(!r.debt&&c.v==='+4'&&r.hand.some(x=>x.c===(top.color??top.c)))return false;return r.debt?(r.mode==='Caos'?c.v.startsWith('+'):c.v===top.v):c.c===5||c.c===(top.color??top.c)||c.v===top.v}
+function move(j,k,color){if(r.hand[j].c===5&&color==null)return S({j,k});send('play',{j,k,color})}
+function select(j){
+if(batch.length){if(j===batch[0])return B([]);return B(batch.includes(j)?batch.filter(x=>x!==j):[...batch,j])}
+let v=r.hand[j].v
+if(r.multi&&r.drawn==null&&/^\d$/.test(v)&&r.hand.filter(x=>x.v===v).length>1)return B([j])
+move(j,0)}
+function copy(){navigator.clipboard.writeText(location.origin+'/#'+r.id).then(()=>note('Invito copiato'),()=>note(r.id))}
+return <><header><b className="logo">✦ Ultima Card Game</b>{r&&<button onClick={copy}># {r.id} ⧉</button>}<span className="gap"/>{!r&&<button onClick={()=>{send('home');D('Classifica')}}>🏆 Classifica</button>}<button onClick={()=>D('Regole')}>? <span>Regole</span></button>{r&&<button onClick={()=>me?send('leave'):home()}>Esci</button>}</header>
+{!r?<main><section className="hero"><div className="art"><Scene/></div><h1>ULTIMA</h1><b className="subbrand">CARD GAME</b><p>Sette carte. Chi finisce per primo?</p><div className="stats">{['Partite','Vittorie','Sconfitte'].map((l,i)=><div key={l}><strong>{[h.stats?.games,h.stats?.wins,(h.stats?.games||0)-(h.stats?.wins||0)][i]||0}</strong>{l}</div>)}</div><Rank rows={h.rank} short/></section>
+<section className="panel"><h2>Nuova partita</h2><button className="user" onClick={()=>location.href="/profilo"}><Avatar value={h.avatar}/>{name} · Modifica avatar</button><label>Giocatori</label><div className="row">{[2,3,4,5,6,7,8].map(x=><button key={x} className={max===x?'active':''} onClick={()=>M(x)}>{x}</button>)}</div><label>Modalità</label><div className="grid">{modes.map((x,i)=><button className={choice===x?'active':''} key={x} onClick={()=>C(x)}>{['♠','✹','ϟ','♟','♜','🔥','⤨'][i]} {x}</button>)}</div><small>{desc[modes.indexOf(choice)]}</small>
+<div className="row">{['Privata','Pubblica'].map((l,i)=><button key={l} className={+open===i?'active':''} onClick={()=>O(!!i)}>{l}</button>)}</div>
+<div className="rulebox"><label><input type="checkbox" checked={multi} onChange={()=>setMulti(!multi)}/> Più carte dello stesso numero</label>{choice==='Caos'?<small>Caos · Accumulo misto sempre attivo</small>:<div className="checks"><label><input type="checkbox" checked={two} onChange={()=>setTwo(!two)}/> +2 su +2</label><label><input type="checkbox" checked={four} onChange={()=>setFour(!four)}/> +4 su +4</label></div>}</div><div className="checks"><label><input type="checkbox" checked={tournament} onChange={()=>T(!tournament)}/> Torneo</label><label><input type="checkbox" checked={auto} onChange={()=>A(!auto)}/> Rivincita automatica</label></div>
+<button className="main" onClick={()=>send('create')}>Crea stanza →</button>
+<div className="row join"><input value={id} onChange={e=>I(e.target.value)} placeholder="Codice stanza"/><button onClick={()=>send('join')}>Entra</button><button title="Osserva" onClick={()=>send('watch')}>Osserva</button></div><button className="link" onClick={()=>{send('home');D('Stanze pubbliche')}}>Sfoglia stanze pubbliche ({h.rooms?.length||0})</button></section></main>:
+<div className="layout"><section className="board">
+{r.phase==='wait'?<div className="panel lobby"><label>{r.open?'Pubblica':'Privata'} · {r.choice} {r.tournament?'· Torneo':''}</label><h2>{r.id} <button onClick={copy}>Copia invito</button></h2><small>{[r.multi&&'Numeri multipli',r.choice==='Caos'?'Accumulo misto':r.two&&'+2 su +2',r.choice!=='Caos'&&r.four&&'+4 su +4'].filter(Boolean).join(' · ')}</small><p>Giocatori {n} / {r.max}</p>{r.players.map((x,i)=><div className="line" key={i}>{x.bot?'🤖':<Avatar value={x.avatar}/>} {x.name} {mine===i?' · Tu':''}</div>)}{r.host?<><div className="row"><button disabled={n===r.max} onClick={()=>send('bot')}>+ Aggiungi bot</button></div><button disabled={n<2} className="main" onClick={()=>send('start')}>Inizia partita</button></>:<p>In attesa dell'host…</p>}</div>:
+<><div className={n>5?'arena packed':'arena'}><Scene seated={!!me} players={r.players.map((_,j)=>r.players[(j+Math.max(0,mine))%n])}/>{r.players.map((x,i)=>{let j=(i-Math.max(0,mine)+n)%n,a=j*2*Math.PI/n,show=r.shout===i&&time-r.sound<3000&&r.phase==='play'
+if(i===mine)return null;return <div className={'seat '+(!j?'self':'')+(show&&mine!==i?' shouting':'')} key={i} style={{left:j?50-(n>5?42:39)*Math.sin(a)+'%':'10%',top:j?(n>5?38+27*Math.cos(a):52-12+29*Math.cos(a))+'%':'72%'}}>
+<div className={'plate '+(r.turn===i?'lit':'')}><strong>{i===mine?'Tu':x.name}</strong><span>{x.out?'OUT':x.count+(x.count===1?' carta':' carte')}{r.mode==='Squadre'?' · S'+(x.team+1):''}{r.tournament?' 🏆'+x.score:''}</span></div>
+{show&&i!==mine&&<b className="yell" key={r.sound}>ULTIMA!</b>}</div>})}
+</div>
+{mine>=0&&r.shout===mine&&time-r.sound<3000&&r.phase==='play'&&<b key={r.sound} className="yell local">ULTIMA!</b>}
+<div className="status">{r.mode} {r.mode==='Survival'?r.cap:''} {r.dir===1?'↻':'↺'} · {turn?'Tocca a te':r.players[r.turn].name} · {left}s {r.debt?' +'+r.debt:''}</div>
+<div className="center"><Card card={{c:5,v:'✦'}} on={()=>send('draw')} disabled={!turn||r.drawn!=null}/>{r.tops.map((c,k)=><div key={k} className={r.last?.k===k?'fly':''} style={{borderRadius:10,boxShadow:'0 0 0 4px '+colors[c.color??c.c]}}><Card key={r.last?.k===k?r.seq:'top'} card={c} disabled={true}/>{c.c===5&&<span className="pilecolor">{['Rosso','Blu','Giallo','Verde','Viola'][c.color]}</span>}</div>)}</div>
+{turn&&r.drawn!=null&&!sel&&<div className="afterdraw">Gioca la carta pescata <button onClick={()=>send('pass')}>Passa →</button></div>}
+ {me&&<><Back avatar={me.avatar}/><small className="mycount">Tu · {me.count} {me.count===1?'carta':'carte'} {r.mode==='Squadre'?'· S'+(me.team+1):''} {r.tournament?'🏆 '+me.score:''}</small>
+{turn&&batch.length>0&&<div className="afterdraw groupplay"><button onClick={()=>B([])}>×</button> Scegli altri {r.hand[batch[0]]?.v} <button onClick={()=>send('play',{k:0,j:batch[0],also:batch.slice(1)})}>Gioca ({batch.length})</button></div>}
+<div className={'hand '+(turn?'pulse':'')}>{r.hand.map((c,j)=><Card key={j} card={c} style={{translate:batch.includes(j)?'0 -18%':undefined,outline:batch.includes(j)?'3px solid gold':undefined,transform:'rotate('+((j-(me.count-1)/2)*Math.min(4,32/me.count))+'deg)',marginLeft:j?'-'+Math.max(0,1-6/me.count)*10+'cqw':0}} disabled={!turn||(batch.length?c.v!==r.hand[batch[0]]?.v:!valid(c,0))||(r.drawn!=null&&j!==r.drawn)} on={()=>select(j)}/>)}</div><button className="call" disabled={me.count!==1||me.called} onClick={()=>send('call')}>ULTIMA!</button>{r.alarm>=0&&mine!==r.alarm&&time>=r.grace&&<button className="catch" onClick={()=>send('catch')}>Scopri +2</button>}</>}
+{sel&&turn&&<div className="pick">{colors.slice(0,5).map((c,i)=><button key={c} title={['Rosso','Blu','Giallo','Verde','Viola'][i]} style={{background:c}} onClick={()=>move(sel.j,sel.k,i)}>●</button>)}<button onClick={()=>S(null)}>×</button></div>}
+{r.phase==='done'&&<div className="victory"><label>{r.tournament&&r.champion?'Torneo concluso':'Fine mano'}</label><h2>{r.winners.join(' e ')}</h2><strong data-text={r.winners.length>1?'HANNO VINTO!':'HA VINTO!'}>{r.winners.length>1?'HANNO VINTO!':'HA VINTO!'}</strong>{r.end?<p>Si riparte tra {left}s</p>:r.host&&<button className="main" onClick={()=>send('start')}>Rigioca</button>}</div>}</>}
+</section><button className="mobile" onClick={()=>F(!chat)}>💬</button><aside className={chat?'show':''}><h3>Chat del tavolo</h3><div ref={log} className="log">{r.chat.map((s,i)=>typeof s==='string'?<p key={i}>{s}</p>:<p key={i} className={me?.name===s.name?'mymsg':''}><strong style={{color:chatColors[s.color]}}>{s.name}</strong><br/>{s.msg}</p>)}</div>{me?<><div className="row">{['👏','😂','🔥','😭','😎'].map(x=><button key={x} onClick={()=>send('chat',{msg:x})}>{x}</button>)}</div><form onSubmit={e=>{e.preventDefault();if(msg.trim())send('chat',{msg});Q('')}}><input value={msg} maxLength={140} onChange={e=>Q(e.target.value)} placeholder="Messaggio…"/><button>➤</button></form></>:<p>Modalità spettatore</p>}</aside></div>}
+{modal&&<div className="veil" onClick={()=>D('')}><section className="panel" onClick={e=>e.stopPropagation()}><button style={{float:'right'}} onClick={()=>D('')}>×</button><h2>{modal}</h2>
+{modal==='Regole'?<><p>Parti con 7 carte. Gioca sulla pila degli scarti per colore, numero o simbolo. Se non puoi, pesca dal mazzo scuro. In Classica, se la carta è valida, puoi giocarla subito oppure passare. A tempo scaduto decide il server.</p><p>Il +4 è giocabile solo se non hai il colore attivo. Con numeri multipli scegli la prima carta valida, poi le altre dello stesso numero e premi Gioca. Vale il colore dell’ultima scelta. Se attivo, rispondi con la stessa penalità o pesca il totale. In Caos puoi rispondere a una penalità con un altro +2 o +4.</p><p>⊘ blocca, ⇄ inverte, il disco multicolore cambia colore. +2 e +4 fanno pescare e saltare. Con +4 scegli anche il colore.</p><p>A una carta premi ULTIMA! Chi ti scopre prima della prossima mossa ti fa pescare 2 carte. Vince chi finisce la mano, salvo in Survival.</p><p>Torneo · Vince chi conquista 3 mani. In coppia basta la vittoria di uno dei due.</p>{modes.map((m,i)=><p key={m}>{m} · {desc[i]}</p>)}</>:modal==='Classifica'?<Rank rows={h.rank}/>: h.rooms?.length?h.rooms.map(x=><div key={x.id}><p>{x.name} · {x.mode} · {x.count}/{x.max}</p>{x.phase==='wait'&&<button onClick={()=>send('join',{id:x.id})}>Entra</button>}<button onClick={()=>send('watch',{id:x.id})}>Osserva</button></div>):'Nessuna stanza aperta.'}</section></div>}
+{err&&<div className="toast">{err}</div>}</>}
