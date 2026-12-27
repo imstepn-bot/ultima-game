@@ -1,9 +1,10 @@
 import Back from './Back'
 import {useState} from 'react'
-import {catalog,dress,slots} from './shop'
-import {wardrobe} from './look'
+import {catalog,dress,slots,previewHair} from './shop'
+import {wardrobe,styles} from './look'
 import Player from './Player'
 export default function Store({h,send,challenges,closet,open}){
+ const [cut,C]=useState(''),[dye,D]=useState(''),[hide,H]=useState(true)
  const [tab,T]=useState(0),[gender,G]=useState(h.avatar?.[4]||0),[owned,O]=useState(!!closet),[back,flip]=useState(false),[busy,B]=useState(false)
  const w=h.account
  if(!w)return <p>Caricamento…</p>
@@ -11,7 +12,7 @@ export default function Store({h,send,challenges,closet,open}){
  const look=dress(base,w.gear)
  return <div className="store"><div className="funds"><b>🪙 {w.coins}</b> +50 per vittoria</div>
  {challenges?<><p>Premi automatici a fine partita. Rinnovo a mezzanotte, ora italiana.</p>{w.challenges.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali · da lunedì','Mensili · dal primo'][i]}</h3>{list.map(x=><div className="quest" key={x.title}><b>{x.title}</b><span>{x.value===x.target?'✓ +': '+'}{x.price} 🪙</span><progress max={x.target} value={x.value}/><small>{x.value} / {x.target}</small></div>)}</div>)}</>:<>
- <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={i} className={gender===i?'active':''} onClick={()=>G(i)}>{l}</button>)}{closet?<button onClick={()=>open('Negozio')}>Negozio</button>:<button className={owned?'active':''} onClick={()=>O(!owned)}>I miei</button>}</div>
+ <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={i} className={gender===i?'active':''} onClick={()=>{G(i);C('');D('')}}>{l}</button>)}{closet?<button onClick={()=>open('Negozio')}>Negozio</button>:<button className={owned?'active':''} onClick={()=>O(!owned)}>I miei</button>}</div>
  {closet&&<><div className="fitting"><button className="mirror" onClick={()=>flip(!back)}>{back?<Back avatar={look}/>:<Player portrait avatar={look}/>}↻ {back?'Di fronte':'Di spalle'}</button>
  <div>{slots.map((l,i)=>{
  const item=catalog.find(x=>x.id===look[10+i])
@@ -19,13 +20,22 @@ export default function Store({h,send,challenges,closet,open}){
  <button className="baseEdit" onClick={()=>location.href='/profilo'}>Modifica viso, taglio e personaggio →</button></>}
  <div className="filters categories">{slots.map((l,i)=><button key={i} className={tab===i?'active':''} onClick={()=>T(i)}>{l}</button>)}</div>
  {closet?<p>{gender===h.avatar?.[4]?'Personaggio attivo':'Anteprima del secondo personaggio'} · Le modifiche si salvano subito. Rimuovi un articolo per vedere lo stile base.</p>:<p>Ogni acquisto viene indossato subito. Puoi rimuoverlo senza perderlo. Cambia personaggio dal Guardaroba.</p>}
+ {(tab===1||tab===3)&&<div className="tryHair">
+ <label>{tab===1?'Prova le tinte sul taglio':'Prova i tagli con la tinta'}
+ <select value={tab===1?cut:dye} onChange={e=>tab===1?C(e.target.value):D(e.target.value)}>
+ <option value="">Come indossato</option>
+ <optgroup label="Base">{(tab===1?styles[gender][6]:['Nero','Castano','Biondo','Ramato','Viola','Rosa','Argento','Blu']).map((name,i)=><option key={i} value={'base-'+i}>{name}</option>)}</optgroup>
+ <optgroup label="Negozio">{catalog.filter(x=>x.g===gender&&x.slot===(tab===1?3:1)).map(x=><option key={x.id} value={x.id}>{x.name}{w.owned.includes(x.id)?' ✓':''}</option>)}</optgroup>
+ </select></label>
+ <label><input type="checkbox" checked={hide} onChange={()=>H(!hide)}/> Nascondi accessori in anteprima</label>
+ <small>Prova gratis. Una tinta vale per tutti i tagli del personaggio. Il prezzo si riferisce solo all’articolo nella scheda.</small></div>}
  {owned&&!catalog.some(x=>x.g===gender&&x.slot===tab&&w.owned.includes(x.id))&&<p>Ancora nessun acquisto in questa categoria.</p>}
  {slots.map((label,i)=>{
  if(tab!==i)return null
  const items=catalog.filter(x=>x.g===gender&&x.slot===i&&(!owned||w.owned.includes(x.id))).sort((a,b)=>a.price-b.price)
  return items.length?<div key={i}><h3>{label}</h3><div className="goods">{items.map(x=>{
  const key=gender+'-'+i,on=w.gear[key]===x.id,has=w.owned.includes(x.id)
- return <div key={x.id} style={{'--tint':x.color}}><Player portrait avatar={dress(base,{...w.gear,[key]:x.id})}/><b>{x.name}</b>{i===1&&<i className="dye" style={{background:'linear-gradient(100deg,'+x.color+','+(x.accent||x.color)+')'}}/>}
+ return <div key={x.id} style={{'--tint':x.color}}><Player portrait avatar={i===1||i===3?previewHair(base,w.gear,i===1?cut:x.id,i===1?x.id:dye,hide):dress(base,{...w.gear,[key]:x.id})}/><b>{x.name}</b>{i===1&&<i className="dye" style={{background:'linear-gradient(100deg,'+x.color+','+(x.accent||x.color)+')'}}/>}
  <button disabled={busy||(!has&&w.coins<x.price)} onClick={async()=>{B(true);try{await send(on?'remove':has?'equip':'buy',{item:x.id})}finally{B(false)}}}>{on?'✓ Rimuovi':has?'Indossa':(w.coins<x.price?'🔒 ':'Compra ')+x.price+' 🪙'}</button></div>
  })}</div></div>:null})}</>}
  </div>

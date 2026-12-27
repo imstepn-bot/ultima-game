@@ -7,10 +7,10 @@ if(v.length!==4)return v
 const cut=(v[1]+v[2])%2
 return [...v,0,0,cut,0,0,0]
 }
-export const limits=[6,8,8,6,2,3,9,5,6,5]
+export const limits=[6,8,8,8,2,3,9,7,6,5]
 export const styles=[
-{3:['Nessuno','Rettangolari','Aviatore','Corona','Cuffie','Bandana'],5:['Classico','Morbido','Angolare'],6:['Spettinato','Riga laterale','Rasato','Riccio corto','Cresta','Pompadour','Tendina','Afro','Man bun'],7:['Felpa','College','Biker','Canotta','Smoking']},
-{3:['Nessuno','Tondi','Cat-eye','Tiara','Fiocco','Fiori'],5:['Ovale','Tondo','Definito'],6:['Caschetto','Lunghi','Frangia','Mossi','Doppio chignon','Trecce','Pixie','Coda alta','Ricci voluminosi'],7:['Maglia a barca','Blusa','Blazer','Marinara','Abito']}
+{3:['Nessuno','Rettangolari','Aviatore','Corona','Cuffie','Bandana','Fascia sport','Occhiali tondi'],5:['Classico','Morbido','Angolare'],6:['Spettinato','Riga laterale','Rasato','Riccio corto','Cresta','Pompadour','Tendina','Afro','Man bun'],7:['Felpa','College','Biker','Canotta','Smoking','Polo','Gilet']},
+{3:['Nessuno','Tondi','Cat-eye','Tiara','Fiocco','Fiori','Cerchietto','Fermagli'],5:['Ovale','Tondo','Definito'],6:['Caschetto','Lunghi','Frangia','Mossi','Doppio chignon','Trecce','Pixie','Coda alta','Ricci voluminosi'],7:['Maglia a barca','Blusa','Blazer','Marinara','Abito','Dolcevita','Salopette']}
 ]
 export function wardrobe(raw){
 const active=full(raw)

@@ -3,6 +3,9 @@ export default function Accessories({item,back=false}){
  const {g,variant:v}=item
  const c=item.color
  const mirror=fn=>[0,1].map(i=><g key={i} transform={i?'translate(220 0) scale(-1 1)':''}>{fn(i)}</g>)
+ if(v===11)return back?null:g?<g fill={c}>{mirror(()=><path d="M110 90L47 68Q47 125 82 110Q94 128 110 90Z" fillOpacity=".56" stroke="#ffe0a2"/>)}</g>:<g><rect x="39" y="75" width="142" height="38" rx="18" fill={c} stroke="#132142" strokeWidth="7"/><path d="M56 96L69 84M74 96L87 84" stroke="white" strokeWidth="5"/></g>
+ if(v===12)return <g fill={c}><path d={g?'M47 54Q46 6 110 6T173 54Z':'M49 55L65 8L110 22L155 8L171 55Z'}/><path d="M54 43H166" stroke={g?'#eb518c':'#5a3327'} strokeWidth="11"/><path d={g?'M7 64Q110 22 213 64Q110 47 7 64Z':'M10 32Q110 68 210 32Q183 80 110 58Q31 78 10 32Z'}/></g>
+ if(v===13)return <g fill={c}>{mirror(()=><path d={g?'M47 51L22 7L61 29L70 4L105 43Z':'M59 61Q12 53 18 8L42 34L43 14L72 42Z'}/>)}<path d="M49 51L110 15L171 51L110 63Z"/><circle cx="110" cy="40" r="13" fill={g?'#fff5b4':'#4fffee'}/></g>
  if(v===8)return back?null:g?<g fill={c} stroke="#ffdc72">{mirror(()=><path fillRule="evenodd" d="M110 90Q86 73 42 73Q62 135 110 103ZM64 91Q79 84 96 94Q83 106 64 91Z"/>)}</g>:<g fill={c}><path d="M50 98L164 49" strokeWidth="6"/><path d="M56 84H102Q106 119 78 117Q59 117 56 84Z"/><path d="M74 94L87 105M87 94L74 105" stroke="white"/></g>
  if(v===9)return <g fill={c}><path d={g?'M55 54L81 12L158 2L134 21L165 54Z':'M55 54L110 2L165 54Z'}/><path d="M58 44H162" stroke="gold" strokeWidth="9"/><ellipse cx="110" cy="55" rx="99" ry="12"/><path d="M106 14L110 22L119 25L111 29L106 36L102 29L95 25L103 22Z" fill="#ffdd86"/></g>
  if(v===10)return <g><ellipse cx="110" cy="16" rx="69" ry="10" stroke={c} strokeWidth="8" fill="none"/>{mirror(()=><path d="M44 4L49 15L60 20L49 24L44 36L39 24L28 20L39 15Z" fill="white" stroke={c}/>)}</g>

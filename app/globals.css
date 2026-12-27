@@ -170,3 +170,8 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .board .victory{overflow:auto;justify-content:safe center;padding:10px}
 .board .victory .changeMode{margin:9px auto;padding:10px 18px;font-size:14px;background:#321660;border:1px solid #e6d3ff}
 .goods .dye{height:8px;width:72%;border-radius:8px;box-shadow:0 0 0 1px #fff4}
+.tryHair{margin:12px 0;padding:12px;border-radius:16px;background:#120a2b99}
+.tryHair label{display:block;margin:4px 0;font-size:13px}
+.tryHair select{width:100%;margin:6px 0;padding:10px;border-radius:12px;border:1px solid #986ee8;background:#2c194e;color:#fff;font:inherit}
+.tryHair small{display:block;margin:9px 0 0;color:#d9c9f8}
+.store .categories button{min-width:0;padding:9px 2px;font-size:12px}

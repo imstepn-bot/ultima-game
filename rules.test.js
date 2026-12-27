@@ -13,7 +13,7 @@ let c=(v,col=0)=>({v,c:col})
 test('HARD: limiti e penalità',()=>{
 for(let v of ['+7','+10']){
 let r=room(),all=[...r.deck,...r.p.flatMap(x=>x.hand),...r.piles.flat()]
-assert.equal(all.filter(x=>x.v===v).length,1)
+assert.equal(all.filter(x=>x.v===v).length,3)
 r.p[0].hand=[c(v,5),c('4')];play(r,{color:1});assert.equal(r.turn,2);assert.equal(r.p[1].hand.length,7+Number(v))
 }})
 test('Più carte e ultimo colore',()=>{
@@ -217,5 +217,28 @@ test('Tagli validi e tinte distinte per entrambi i personaggi',()=>{
  assert.equal(styles[g][6].length,limits[6])
  const colors=[...hairs,...catalog.filter(x=>x.slot===1&&x.g===g).map(x=>x.color)]
  assert.equal(new Set(colors).size,colors.length)
+ }
+})
+import {previewHair} from './app/shop.js'
+test('La tinta resta acquistata e indossata cambiando taglio',()=>{
+ for(const g of [0,1]){
+ const w=wallet({coins:5000}),base=[1,1,1,0,g,0,2,0,0,0]
+ const dye=catalog.find(x=>x.g===g&&x.slot===1)
+ change(w,{a:'buy',item:dye.id})
+ for(const cut of catalog.filter(x=>x.g===g&&x.slot===3)){
+ const old=structuredClone(w)
+ const v=previewHair(base,w.gear,cut.id,dye.id,true)
+ assert.equal(equipped(v,3).id,cut.id);assert.deepEqual(w,old)
+ change(w,{a:'buy',item:cut.id});change(w,{a:'buy',item:dye.id})
+ assert.equal(w.coins,old.coins-cut.price)
+ assert.equal(equipped(dress(base,w.gear),1).id,dye.id)
+ assert.equal(previewHair(base,w.gear,'base-5',dye.id,true)[6],5)
+ }
+ }
+})
+test('Le sei penalità HARD non compaiono nelle altre modalità',()=>{
+ for(const mode of modes){
+ const r=room(mode,4)
+ assert.equal([...r.deck,...r.p.flatMap(x=>x.hand),...r.piles.flat()].filter(x=>['+7','+10'].includes(x.v)).length,mode==='HARD'?6:0)
  }
 })

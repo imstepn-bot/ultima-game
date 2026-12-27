@@ -10,6 +10,7 @@ const fields=[
 const tabs=[['Viso',5,0,9],['Capelli',6,1],['Vestiti',7,2],['Extra',3,8]]
 const labels={0:['Porcellana','Pesca','Miele','Ambra','Bronzo','Ebano'],1:['Nero','Castano','Biondo','Ramato','Viola','Rosa','Argento','Blu'],2:['Rosso','Blu','Giallo','Verde','Viola','Bianco','Antracite','Rosa'],8:['Viola','Blu','Rosa','Verde','Notte','Arancio'],9:['Castani','Azzurri','Verdi','Viola','Ambra']}
 function Editor({avatar,A,gear}){
+const haircut=catalog.find(x=>x.id===gear[avatar[4]+'-3'])
 const dye=catalog.find(x=>x.id===gear[avatar[4]+'-1'])
 const [preview,toggle]=useState(false)
 const look=preview?dress(avatar,gear):avatar
@@ -21,7 +22,7 @@ let title=labels[i]?.[j]||v
 return <button key={j} type="button" aria-label={label+' '+title} title={title} aria-pressed={avatar[i]===j} style={labels[i]?{backgroundColor:v}:undefined} onClick={()=>A(edit(avatar,i,j))}>{labels[i]?avatar[i]===j?'✓':'':v}</button>})}</div></div>}
 return <div className="studio"><div className="look">{table?<Player avatar={look}/>:<Avatar value={look}/>}<button type="button" onClick={()=>view(!table)}>{table?'Vedi profilo':'Vedi al tavolo'}</button>{Object.keys(gear).length>0&&<button type="button" onClick={()=>toggle(!preview)}>{preview?'Vedi base':'Con cosmetici'}</button>}</div>
 <div className="tools">{field(4)}<div className="sections">{tabs.map(([name],j)=><button type="button" key={j} className={tab===j?'on':''} onClick={()=>select(j)}>{name}</button>)}</div>
-{tabs[tab].slice(1).map(field)}{tab===1&&dye&&<small>La tinta {dye.name} copre il colore base. Rimuovila nel Guardaroba per mostrare il colore scelto.</small>}<small>Ogni personaggio conserva il suo look. Salva per usare quello in anteprima.</small></div></div>}
+{tabs[tab].slice(1).map(field)}{tab===1&&haircut&&<small>Taglio indossato · {haircut.name}. Rimuovilo nel Guardaroba per mostrare il taglio base.</small>}{tab===1&&dye&&<small>La tinta {dye.name} copre il colore base. Rimuovila nel Guardaroba per mostrare il colore scelto.</small>}<small>Ogni personaggio conserva il suo look. Salva per usare quello in anteprima.</small></div></div>}
 
 import Scene from '../Scene'
 export default function Profile(){

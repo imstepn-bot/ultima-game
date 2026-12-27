@@ -1,5 +1,5 @@
 import {full} from "./look.js"
-export const slots=['Accessori','Capelli','Abiti']
+export const slots=['Accessori','Tinte','Abiti','Tagli']
 export const catalog=[
  ['Visore laser','Orecchie cyber',100,'#36f5ff'],
  ['Corna di lava','Diadema lunare',280,'#ffa446'],
@@ -43,3 +43,21 @@ export function equipped(avatar,i){return catalog.find(x=>x.id===avatar?.[10+i]&
  [['Lime elettrico','Pistacchio',180,'#b3ef06','#80c153'],['Petrolio','Lampone',260,'#03536a','#b4004f'],['Tempesta viola','Cielo stellato',480,'#360d73','#181448','#ff60eb','#79bdff']],
  [['Canotta tramonto','Marinara dorata',240,'#de4760','#e89924'],['Felpa stellare','Maglia celeste',370,'#285ca2','#5787cd'],['Biker al neon','Blazer elettrico',620,'#192e33','#5b2274']]
 ].forEach((list,slot)=>list.forEach(([m,f,price,c,d,u,v],i)=>[m,f].forEach((name,g)=>catalog.push({id:'v3-'+g+'-'+slot+'-'+i,g,name,price,color:g?d:c,accent:g?v:u,slot,variant:i+8}))))
+for(const [slot,list] of [
+ [3,[['Ciuffo ribelle','Coda laterale',170,'#4e8fff'],['Treccine','Doppie code',260,'#e567ff'],['Mullet rock','Onde rétro',350,'#ffb137'],['Picchi di ghiaccio','Treccia a corona',480,'#36e8db']]],
+ [0,[['Maschera da sci','Occhiali farfalla',190,'#27bbed','#dd52ce'],['Cappello western','Cappello Riviera',310,'#ba6e35','#fdba64'],['Elmo del drago','Corona solare',570,'#d44042','#ffcb30']]],
+ [2,[['Polo da pista','Salopette denim',180,'#cc303a','#3774b3'],['Gilet di velluto','Dolcevita perla',330,'#51276d','#d5a5bb'],['Divisa galattica','Abito boreale',680,'#273461','#176267']]]
+])list.forEach(([m,f,price,c,d],i)=>[m,f].forEach((name,g)=>catalog.push({id:'v4-'+g+'-'+slot+'-'+i,g,name,price,color:g&&d?d:c,slot,variant:i+(slot===3?9:11)})))
+export function previewHair(base,gear,cut,dye,hide){
+ const v=base.slice(0,10),g=v[4],items={...gear}
+ if(cut!==''){
+  if(cut.startsWith('base-')){v[6]=Number(cut.slice(5));delete items[g+'-3']}
+  else items[g+'-3']=cut
+ }
+ if(dye!==''){
+  if(dye.startsWith('base-')){v[1]=Number(dye.slice(5));delete items[g+'-1']}
+  else items[g+'-1']=dye
+ }
+ if(hide){v[3]=0;delete items[g+'-0']}
+ return dress(v,items)
+}
