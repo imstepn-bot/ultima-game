@@ -8,6 +8,7 @@ await pool.query(`CREATE TABLE IF NOT EXISTS accounts(id text PRIMARY KEY,userna
 CREATE TABLE IF NOT EXISTS sessions(token text PRIMARY KEY,uid text NOT NULL,expires bigint NOT NULL);
 CREATE TABLE IF NOT EXISTS rooms(id text PRIMARY KEY,v int,data text,ts bigint);
 CREATE TABLE IF NOT EXISTS results(id text PRIMARY KEY,player text,name text,win int);
+ALTER TABLE results ADD COLUMN IF NOT EXISTS survival_points integer;
 CREATE INDEX IF NOT EXISTS score_player ON results(player);
 CREATE INDEX IF NOT EXISTS roomtime ON rooms(ts);`)
 }

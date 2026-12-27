@@ -1,5 +1,5 @@
-import {special,legal} from '../hand.js'
-const modes=['Classica','Caos','Veloce','Squadre','Survival','HARD']
+import {legal} from '../hand.js'
+const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD']
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 export function step(r,b,key,t){
 let {p}=r,i=p.findIndex(x=>x.key===key),me=p[i],a=b.a
@@ -12,7 +12,7 @@ let pool=modes.filter(m=>m!=='Squadre'||p.length>=4&&p.length%2===0)
 if(!r.round||!r.tournament||r.champion)r.mode=r.choice==='Random'?shuffle(pool)[0]:r.choice
 check(pool.includes(r.mode),'Squadre richiede 4, 6 o 8 giocatori')
 if(r.champion||!r.tournament)p.forEach(x=>x.score=0)
-Object.assign(r,{phase:'play',drawn:null,shout:null,steps:0,cap:14,champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,alarm:-1,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})
+Object.assign(r,{phase:'play',drawn:null,shout:null,standings:[],champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,alarm:-1,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})
 for(let c=0;c<5;c++)for(let v of '01234567890123456789SSRR22'.split('').map((x,j)=>j>=24?'+2':x))r.deck.push({c,v})
 for(let j=0;j<10;j++)r.deck.push({c:5,v:j%2?'★':'+4'})
 if(r.mode==='HARD')r.deck.push({c:5,v:'+7'},{c:5,v:'+10'})
@@ -28,7 +28,6 @@ let cards=r.piles.flatMap(l=>l.splice(0,l.length-1))
 if(!cards.length)break
 r.deck=shuffle(cards)}
 x.hand.push(r.deck.pop());x.called=false}
-if(r.mode==='Survival'&&x.hand.length>=r.cap)x.out=true
 }
 function finish(x){
 r.phase='done';r.winners=p.filter(y=>y.team===x.team).map(y=>{y.score++;return y.name})
@@ -76,7 +75,7 @@ let n=r.debt||1,before=x.hand.length
 draw(x,n);r.debt=0;r.last={from:r.turn,draw:n}
 if(n===1&&!x.out&&x.hand.length>before){
 let card=x.hand[before],top=r.piles[0].at(-1)
-if(special(card.v)||(['Classica','HARD'].includes(r.mode)&&legal(card,top,x.hand,r.mode,0,true))){
+if(legal(card,top,x.hand,r.mode,0,true)){
 r.drawn=before;timer();return true
 }}
 next()
@@ -93,17 +92,26 @@ for(let idx of [j,...also].sort((a,b)=>b-a))x.hand.splice(idx,1)
 r.drawn=null
 if(c===5){card.color=auto?Math.floor(Math.random()*5):b.color;check([0,1,2,3,4].includes(card.color))}
 r.last={from:r.turn,k};r.piles[k].push(...played);if(also.length)say(x.name+" · "+played.length+" carte da "+v)
-if(!x.hand.length&&v.startsWith('+')&&r.mode!=='Survival'){next();draw(p[r.turn],Number(v)+r.debt);finish(x);return true}
-if(!x.hand.length){if(r.mode==='Survival'){draw(x,5);p.filter(y=>y!==x&&!y.out).forEach(y=>draw(y,2));if(p.filter(y=>!y.out).length>1){next();timer();return true}}finish(x);return true}
+if(!x.hand.length){
+ if(r.mode!=='Sopravvivenza'){finish(x);return true}
+ const points=r.standings.length?1:3
+ x.out=true
+ r.standings.push({name:x.name,points})
+ say(x.name+' · '+r.standings.length+'° posto · +'+points+' pt')
+ const active=p.filter(y=>!y.out)
+ if(active.length>1){next();timer();return true}
+ r.standings.push({name:active[0].name,points:0})
+ say(active[0].name+' perde la mano')
+ finish(p.find(y=>y.name===r.standings[0].name))
+ return true
+}
 if(x.hand.length===1){x.called=!!x.bot;if(!x.called){r.alarm=r.turn;r.grace=t+900}else {r.sound=t;r.shout=r.turn}}
 if(v==='R')r.dir*=-1
 next()
 if(v==='S'||v==='R'&&p.filter(y=>!y.out).length===2)next()
 if(v.startsWith('+')){r.debt+=Number(v)
-if(r.mode!=='Caos'&&!(v==='+2'&&r.two)&&!(v==='+4'&&r.four)){draw(p[r.turn],r.debt);r.debt=0;next()}}
+if(!(v==='+2'&&r.two)&&!(v==='+4'&&r.four)){draw(p[r.turn],r.debt);r.debt=0;next()}}
 }
-if(r.mode==='Survival'&&++r.steps%(p.length*2)===0){r.cap--;let live=p.filter(y=>!y.out).sort((a,b)=>a.hand.length-b.hand.length);for(let y of live.slice(1))if(y.hand.length>=r.cap)y.out=true}
-let alive=p.filter(y=>!y.out)
-if(alive.length===1)finish(alive[0]);else timer()
+timer()
 return true
 }

@@ -21,17 +21,18 @@ assert.throws(()=>play(structuredClone(r),{also:[1]}));r.multi=true
 for(let also of [[0],[1,1],[2],[42]])assert.throws(()=>play(structuredClone(r),{also}))
 play(r,{also:[1]});assert.equal(r.piles[0].at(-1).c,2);assert.equal(r.alarm,0)
 })
-for(let v of ['+2','+4'])test('Contrasto '+v,()=>{
-let r=room();r.piles=[[c('1')]]
+const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD']
+for(let mode of modes)for(let v of ['+2','+4'])test(mode+' contrasto '+v,()=>{
+let r=room(mode,4);r.piles=[[c('1')]]
 for(let x of r.p)x.hand=[c(v,v==='+2'?0:5),c('9',3)]
 let normal=structuredClone(r);play(normal,{color:1});assert.equal(normal.turn,2)
 r[v==='+2'?'two':'four']=true
 play(r,{color:1});assert.equal(r.turn,1)
-let wrong=structuredClone(r);wrong.p[1].hand=[c(v==='+2'?'+4':'+2',5)];assert.throws(()=>play(wrong,{color:1}))
+let wrong=structuredClone(r);wrong.p[1].hand=[c(v==='+2'?'+4':'+2',5),c('7',2)];assert.throws(()=>play(wrong,{color:1}))
 play(r,{color:1});assert.equal(r.debt,2*Number(v));play(r,{a:'draw'});assert.equal(r.p[2].hand.length,2+2*Number(v))
 })
 test('Partite complete con 2–8 giocatori',()=>{
-for(let n=2;n<=8;n++)for(let mode of ['Classica','Caos','Veloce','Survival','HARD','Random',...(n%2||n<4?[]:['Squadre'])]){
+for(let n=2;n<=8;n++)for(let mode of ['Classica','Veloce','Sopravvivenza','HARD','Random',...(n%2||n<4?[]:['Squadre'])]){
 let r=room(mode,n);r.two=r.four=r.multi=true
 for(let i=0;i<4000&&r.phase==='play';i++)step(r,{a:'sync'},'a',r.end)
 assert.equal(r.phase,'done')
@@ -45,20 +46,42 @@ test('La mano mantiene ordine e indici su due file bilanciate',()=>{
   if(rows.length===2)assert.ok(rows[0].length-rows[1].length<=1)
  }
 })
-test('Speciali appena pescate anche fuori colore, scelta di passare e divieto di ripescare',()=>{
- for(let mode of ['Classica','Caos','Veloce','Squadre','Survival','HARD']){
- for(let value of ['S','R','+2','★','+4',...(mode==='HARD'?['+7','+10']:[])]){
- let r=room(mode,4);r.piles=[[c('8')]];r.p[0].hand=[c('R',2),c('6',1)]
- r.deck.push(c(value,['S','R','+2'].includes(value)?3:5))
+test('Pesca rispetta simbolo, colore e jolly',()=>{
+ for(let mode of modes)for(let value of ['S','R','+2','★','+4','+7','+10'])for(let top of [c('2',3),c('2',2),c(value,3)]){
+ let r=room(mode,4);r.piles=[[top]];r.p[0].hand=[c('6',1)]
+ let wild=['★','+4','+7','+10'].includes(value)
+ r.deck.push(c(value,wild?5:2))
  play(r,{a:'draw'})
- assert.equal(r.drawn,2);assert.equal(r.turn,0)
+ if(!wild&&top.c!==2&&top.v!==value){assert.equal(r.turn,1);assert.equal(r.drawn,null);continue}
+ assert.equal(r.drawn,1)
  assert.throws(()=>play(structuredClone(r),{j:0}))
  assert.throws(()=>play(structuredClone(r),{a:'draw'}))
  let pass=structuredClone(r);play(pass,{a:'pass'});assert.equal(pass.turn,1)
- play(r,{j:2,color:4})
- assert.equal(r.piles[0].at(-1).v,value);assert.equal(r.drawn,null)
+ play(r,{j:1,color:4});assert.equal(r.piles[0].at(-1).v,value)
  }
+})
+test('Speciali vietate alla chiusura anche in risposta',()=>{
+ for(const mode of modes)for(const v of ['S','R','+2','★','+4','+7','+10']){
+ const r=room(mode,4);r.piles=[[c('2')]];r.p[0].hand=[c(v,['S','R','+2'].includes(v)?0:5)]
+ assert.throws(()=>play(structuredClone(r),{color:1}))
+ if(['+2','+4'].includes(v)){r.debt=Number(v);r.piles=[[c(v)]];assert.throws(()=>play(structuredClone(r),{color:1}))}
+ play(r,{a:'draw'});assert.ok(r.p[0].hand.length>=2)
  }
+})
+test('Ordine e punti',()=>{
+ for(let n=2;n<=8;n++){
+ const r=room('Sopravvivenza',n);r.piles=[[c('2')]]
+ r.p.forEach(x=>x.hand=[c('2')])
+ for(let i=0;i<n-1;i++){assert.equal(r.phase,'play');assert.equal(r.turn,i);play(r);assert.equal(r.p[i].out,true)}
+ assert.equal(r.phase,'done')
+ assert.deepEqual(r.standings.map(y=>y.points),[3,...Array(n-2).fill(1),0])
+ assert.equal(r.standings.at(-1).name,'user'+(n-1))
+ }
+})
+test('Inversione salta i classificati e rivincita azzera i posti',()=>{
+ let r=room('Sopravvivenza');r.piles=[[c('1')]];r.p[0].hand=[c('1')];r.p[1].hand=[c('R'),c('3')]
+ play(r);play(r);assert.equal(r.turn,1);play(r);assert.equal(r.phase,'done')
+ step(r,{a:'start'},'a',90);assert.equal(r.standings.length,0);assert(r.p.every(x=>!x.out&&x.hand.length===7))
 })
 test('Una penalità non riapre il turno e un numero incompatibile non si può scartare',()=>{
  const r=room();r.piles=[[c('8')]];r.p[0].hand=[c('3',2)]
