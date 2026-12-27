@@ -12,7 +12,7 @@ export function splitHand(hand){
   return hand.length<10?[hand]:[hand.slice(0,halfway),hand.slice(halfway)]
 }
 export function compatible(r,cards){
-  return cards.length>1&&cards.every(x=>x&&/^\d$/.test(x.v))&&
-    ((r.multi&&cards.every(x=>x.v===cards[0].v))||(r.sameColor&&cards.every(x=>x.c===cards[0].c)))
+  return !!r.multi&&cards.length>1&&cards.every(x=>x&&/^\d$/.test(x.v)&&x.v===cards[0].v)&&
+    new Set(cards.map(x=>x.c)).size===cards.length
 }
 export const names=['Rosso','Blu','Giallo','Verde','Viola']

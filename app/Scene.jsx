@@ -51,16 +51,12 @@ for(let i=0;i<15;i++)ball(scene,[0xffbd36,0xfb87ff,0x68edff][i%3],5.3*Math.cos(i
 }else{
 for(let [z,w,h,c] of [[-4,5.75,3.42,0x1e094a],[-3,5.72,3.22,0x9d58ff],[-2,5.62,3.15,0x481194],[-1,5.34,2.97,0xe29cff],[0,5.29,2.92,0x702ada]]){
 let table=mesh(scene,new T.CylinderGeometry(1,1,.25,128),c,0,-.44,z);table.rotation.x=Math.PI/2;table.scale.set(w*.86,1,h*1.14)}
-for(let j=0;j<2;j++){
-let ring=mesh(scene,new T.TorusGeometry(2.15,.048,10,70,1.05),0xc484ff,0,-.44,.2)
-ring.scale.y=.82;ring.rotation.z=.25+j*Math.PI
-let tip=mesh(scene,new T.ConeGeometry(.17,.43,20),0xc484ff,(j?-1:1)*2.1,-.44+(j?-1:1)*.52,.23);tip.rotation.z=.25+j*Math.PI+Math.PI
-}}
-function resize(){let w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h);cam.top=n?5.4:Math.max(4.6,6*h/w);cam.bottom=-cam.top;cam.updateProjectionMatrix()}
+}
+function resize(){let w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h);cam.top=n?5.4:Math.max(4.6,6*h/w);cam.bottom=-cam.top;cam.updateProjectionMatrix();renderer.render(scene,cam)}
 let obs=new ResizeObserver(resize);obs.observe(el);resize()
 let id
 function loop(t){id=requestAnimationFrame(loop);cards.forEach((o,i)=>{o.rotation.y=.18*Math.sin(t*.001+i);o.position.y=(i===1?.7:.06)+.13*Math.sin(t*.002+i)});faces.forEach((o,i)=>o.rotation.z=.036*Math.sin(i+t*.002));renderer.render(scene,cam)}
-loop(0)
+if(!n)loop(0)
 return ()=>{cancelAnimationFrame(id);obs.disconnect();scene.traverse(o=>{o.geometry?.dispose();if(o.material)[o.material].flat().forEach(m=>{m.map?.dispose();m.dispose()})});renderer.dispose();el.replaceChildren()}
-},[n,JSON.stringify(players.map(x=>x.avatar))])
+},[n])
 return <><div className="scene" ref={ref}/>{players.map((x,j)=>{if(!j&&seated)return null;let a=j*2*Math.PI/n;return <div key={j} className="actor" style={{left:j?50-(n>5?42:39)*Math.sin(a)+'%':'10%',top:j?(n>5?49+27*Math.cos(a):52+29*Math.cos(a))+'%':'84%'}}><Player count={x.count} index={j} avatar={x.avatar}/></div>})}</>}

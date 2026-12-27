@@ -16,7 +16,7 @@ function arm(x){
 }
 function timer(){
  let x=p[r.turn]
- if(!r.debt&&x.hand.length===2&&r.multi&&/^\d$/.test(x.hand[0].v)&&x.hand[0].v===x.hand[1].v&&x.hand.some((c,j)=>(r.drawn==null||r.drawn===j)&&legal(c,r.piles[0].at(-1),x.hand,r.mode,0)))arm(x)
+ if(!r.debt&&x.hand.length===2&&compatible(r,x.hand)&&x.hand.some((c,j)=>(r.drawn==null||r.drawn===j)&&legal(c,r.piles[0].at(-1),x.hand,r.mode,0)))arm(x)
  r.end=t+(p[r.turn].bot||p[r.turn].away?1450:r.mode==='Veloce'?5000:10000)}
 function start(){
 check(p.length>=2,'Servono almeno due giocatori')
@@ -115,7 +115,7 @@ log(x.name+' passa');r.drawn=null;next();timer();return true
 if(!move){
 check((!moves.length||r.debt||(r.drawn==null&&moves.every(m=>x.hand[m.j].v==='+4')))&&(auto||a==='draw'),'Hai una carta giocabile')
 let n=r.debt||1,before=x.hand.length
-draw(x,n);log(x.name+' pesca '+n+(n===1?' carta':' carte'));r.debt=0;r.last={from:r.turn,draw:n}
+draw(x,n);log(x.name+' pesca '+n+(n===1?' carta':' carte'));r.debt=0;r.last={from:r.turn,draw:n,seq:r.seq}
 if(n===1&&!x.out&&x.hand.length>before){
 let card=x.hand[before],top=r.piles[0].at(-1)
 if(legal(card,top,x.hand,r.mode,0,true)){
@@ -135,7 +135,7 @@ if(also.length)x.multiCount=(x.multiCount||0)+1;let played=[card,...also.map(i=>
 for(let idx of [j,...also].sort((a,b)=>b-a))x.hand.splice(idx,1)
 r.drawn=null
 if(c===5){card.color=auto?Math.floor(Math.random()*5):b.color;check([0,1,2,3,4].includes(card.color))}
-r.last={from:r.turn,k};r.piles[k].push(...played)
+r.last={from:r.turn,k,seq:r.seq};r.piles[k].push(...played)
 const label=y=>(({R:'Inversione',S:'Blocco','★':'Jolly'})[y.v]||y.v)+' '+names[y.color??y.c]
 log(x.name+' → '+played.map(label).join(' · '))
 if(!x.hand.length){

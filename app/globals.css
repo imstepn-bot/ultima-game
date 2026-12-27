@@ -94,3 +94,28 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .rulebox[open] summary{border-bottom:1px solid #ffffff25;margin-bottom:8px}
 .categories{margin-top:8px}
 .categories button{font-size:13px}
+.minirank{max-width:410px;margin:18px auto 0}
+.minirank .rank{margin-top:7px}
+.ranktabs button{white-space:nowrap;font-size:clamp(11px,1.2vw,14px)}
+.fitting{display:grid;grid-template-columns:45% 1fr;gap:8px;align-items:center;margin:12px 0;background:radial-gradient(circle at 22% 45%,#7545ae,#1c0c39 65%);border-radius:18px;padding:8px}
+.fitting .mirror{padding:0;background:transparent;border:0;font-size:13px;width:100%;color:#ffe187}
+.mirror .backview{position:static;width:100%;height:auto;aspect-ratio:1;translate:none;display:block}
+.fitting>div>div{display:flex;gap:3px;margin:4px 0}
+.fitting>div button{font-size:12px;padding:6px;min-width:28px}
+.fitting>div button:first-child{text-align:left;flex:1}
+.fitting small{display:block;color:#dcc7ff;font-size:10px;margin:0}
+.fitting .active small{color:inherit}
+.baseEdit{width:100%;font-size:13px;margin-bottom:8px}
+.board .direction{display:inline-block;background:#ffdd79;color:#321440;border-radius:20px;padding:2px 8px;letter-spacing:0;font-weight:950}
+.orbitArrows{position:absolute;pointer-events:none;width:168%;left:50%;top:50%;translate:-50% -50%;color:#ffe393;filter:drop-shadow(0 0 5px #ffae46aa);animation:turnflash .52s ease-out}
+@keyframes turnflash{from{scale:1.13;color:white}to{scale:1}}
+.board .pilecolor{display:flex;align-items:center;gap:6px;bottom:auto;top:0;translate:50% -128%;font-size:clamp(12px,1.6cqw,20px);font-weight:900;border:2px solid var(--chosen);background:#100729;color:white;padding:4px 11px;text-transform:uppercase}
+.pilecolor:before{content:'';width:1em;height:1em;border-radius:50%;background:var(--chosen);box-shadow:0 0 10px var(--chosen)}
+.board .fly .card{animation:land .38s cubic-bezier(.17,.76,.25,1) both}
+@keyframes land{from{transform:translate3d(calc(var(--dx) - 7cqw),var(--dy),0) rotate(-17deg) scale(.74);opacity:.25}65%{opacity:1}to{transform:none}}
+.drawflight{position:absolute;left:0;top:0;width:38%;height:100%;box-sizing:border-box;background:linear-gradient(145deg,#9645f8,#27145d);border:3px solid white;border-radius:8px;pointer-events:none;animation:drawmove .4s ease-in-out both;z-index:3}
+@keyframes drawmove{to{transform:translate3d(calc(var(--dx) + 7cqw),var(--dy),0) rotate(15deg) scale(.62);opacity:0}}
+.rack .card{transition:translate .16s ease-out,scale .16s ease-out,transform .2s ease-out,margin-left .2s ease-out}
+.plate{transition:background .22s,box-shadow .22s}
+@media(max-width:700px){.board .status{font-size:10px;padding:4px 6px;max-width:96%;overflow:hidden;text-overflow:ellipsis}.board .direction{font-size:11px}.board .pilecolor{font-size:10px;padding:3px 6px}.minirank{display:none}}
+@media(prefers-reduced-motion:reduce){.board .fly .card,.orbitArrows{animation:none}.drawflight{display:none}.rack .card,.plate{transition:none}}

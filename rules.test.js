@@ -104,10 +104,13 @@ test('Penalità fuori turno, una sola volta',()=>{
  for(let t of [2009,2010,2011]){step(r,{a:'sync'},'b',t);assert.equal(r.p[0].hand.length,t<2010?1:4)}
  assert.equal(r.turn,1)
 })
-test('Stesso colore in ordine, senza mischiare i criteri',()=>{
+test('Solo stesso numero con colori distinti, anche per stanze precedenti',()=>{
  const r=room();r.sameColor=r.multi=true;r.piles=[[c('1')]];r.p[0].hand=[c('2'),c('3'),c('9'),c('2',1)]
  assert.throws(()=>play(structuredClone(r),{also:[1,3]}))
- play(r,{also:[2,1]});assert.deepEqual(r.piles[0].map(x=>x.v),['1','2','9','3'])
+ assert.throws(()=>play(structuredClone(r),{also:[2,1]}))
+ r.p[0].hand=[c('2'),c('2'),c('2',2),c('2',1)]
+ for(const also of [[1],[3,1],[2,1,3]])assert.throws(()=>play(structuredClone(r),{also}))
+ play(r,{also:[2,3]});assert.deepEqual(r.piles[0].map(x=>x.c),[0,0,2,1])
 })
 test('Scelta colore e pesca facoltativa con +4',()=>{
  for(let v of ['★','+4']){
@@ -152,4 +155,10 @@ test('Acquisti controllati, inventari separati e rimozione gratuita',()=>{
 test('Risultato duplicato non accredita monete',async()=>{
  const op=updateWallet('a',null,{run:async()=>({meta:{changes:0}})},{win:true})
  await op.run({query:()=>assert.fail()})
+})
+test('Doppione identico a inizio turno non attiva ULTIMA e non si può combinare',()=>{
+ const r=room();r.multi=true;r.piles=[[c('1')]]
+ r.p[0].hand=[c('1')];r.p[1].hand=[c('2'),c('2')]
+ r.p[0].hand.push(c('7'),c('8'));play(r)
+ assert.equal(r.p[1].due,0);assert.throws(()=>play(r,{also:[1]}))
 })
