@@ -10,6 +10,13 @@ CREATE TABLE IF NOT EXISTS rooms(id text PRIMARY KEY,v int,data text,ts bigint);
 CREATE TABLE IF NOT EXISTS results(id text PRIMARY KEY,player text,name text,win int);
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS wallet jsonb NOT NULL DEFAULT '{}';
 ALTER TABLE results ADD COLUMN IF NOT EXISTS survival_points integer;
+CREATE TABLE IF NOT EXISTS friendships(id bigserial PRIMARY KEY,sender text NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,recipient text NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,accepted boolean NOT NULL DEFAULT false,CHECK(sender<>recipient));
+CREATE UNIQUE INDEX IF NOT EXISTS friendship_pair ON friendships((least(sender,recipient)),(greatest(sender,recipient)));
+CREATE INDEX IF NOT EXISTS friends_sender ON friendships(sender);
+CREATE INDEX IF NOT EXISTS friends_recipient ON friendships(recipient);
+CREATE TABLE IF NOT EXISTS private_messages(id bigserial PRIMARY KEY,thread bigint NOT NULL REFERENCES friendships(id) ON DELETE CASCADE,author text NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,body text NOT NULL,room text,sent timestamptz NOT NULL DEFAULT now(),seen boolean NOT NULL DEFAULT false);
+CREATE INDEX IF NOT EXISTS private_thread ON private_messages(thread,id);
+CREATE INDEX IF NOT EXISTS private_unread ON private_messages(thread,author) WHERE NOT seen;
 CREATE INDEX IF NOT EXISTS score_player ON results(player);
 CREATE INDEX IF NOT EXISTS roomtime ON rooms(ts);`)
 }

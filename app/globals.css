@@ -132,3 +132,29 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .activeHue{display:flex;align-items:center;gap:5px;font-size:.88em}
 .activeHue:before{content:'';width:1.2em;height:1.2em;border-radius:50%;background:var(--hue);border:1px solid white;box-shadow:0 0 9px var(--hue)}
 @container(max-width:600px){.turnbar{padding:4px 7px;gap:6px;bottom:calc(100% + 10px)}.turnname strong{max-width:33cqw}.turnbar .turnway{font-size:10px}}
+.matchinfo{position:absolute;top:2%;left:1%;width:clamp(154px,22cqw,248px);display:grid;gap:6px;z-index:5;pointer-events:none}
+.matchinfo .moves{position:static;width:100%;pointer-events:auto}
+.matchinfo .moves div{max-height:12cqh}
+.matchinfo .turnbar{position:static;translate:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px;padding:7px;white-space:normal;border-radius:16px;font-size:clamp(11px,1.48cqw,16px)}
+.matchinfo .turnname strong{overflow-wrap:anywhere;max-width:100%}
+.matchinfo .activeHue{grid-column:1/-1;justify-content:center}
+.socialKey{position:relative}
+.socialKey em,.friendEntry em{background:#ff326b;color:white;border:2px solid #351555;border-radius:24px;padding:1px 5px;font:bold 12px sans-serif}
+.socialKey em{position:absolute;right:-6px;top:-7px}
+.socialShade{position:fixed;inset:0;background:#0a03197a;display:flex;justify-content:flex-end;align-items:flex-start;padding:12px;z-index:40}
+.friends.panel{width:min(390px,100%);max-height:92dvh;overflow:auto;padding:17px}
+.friendTitle,.friendEntry{display:flex;align-items:center;gap:7px}
+.friends h2,.friendEntry b{flex:1;min-width:0;overflow-wrap:anywhere;margin:0}
+.friendTitle{margin-bottom:16px}
+.friends h3{font-size:15px;color:#dfc7ff;margin:18px 0 8px}
+.friends button{font-size:13px;padding:9px 11px}
+.friends form input{min-width:0;flex:1}
+.friendEntry{background:#ffffff0b;border-radius:14px;padding:6px;margin:6px 0;font-size:14px}
+.friendEntry .portrait{width:37px;height:37px;flex-shrink:0}
+.direct{height:52dvh;overflow:auto;padding:10px 0;overscroll-behavior:contain}
+.direct>div{background:#463069;padding:9px 13px;border-radius:15px 15px 15px 3px;margin:7px 0;width:fit-content;max-width:90%;overflow-wrap:anywhere;color:white}
+.direct .outgoing{margin-left:auto;background:#17516a;border-radius:15px 15px 3px 15px}
+.direct small{font-size:11px;color:#ddd9ee;display:block;margin:4px 0 0}
+.friends .invite,.direct button{background:#ffda69;color:#291341}
+.toast{z-index:51;pointer-events:none}
+@media(max-width:600px){header:has(.socialKey) .logo{display:none}.matchinfo{width:138px}.matchinfo .turnbar{padding:4px;font-size:11px}.matchinfo .moves div{max-height:9cqh}.matchinfo .turnway{font-size:9px}}

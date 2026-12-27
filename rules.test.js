@@ -170,3 +170,19 @@ for(const n of [2,3,4])test(n+' carte identiche in una giocata',()=>{
  r.multi=true;play(r,{also});assert.equal(r.p[0].hand.length,2)
  assert.equal(r.piles[0].length,n+1)
 })
+import {social,inviteAllowed} from './app/game/social.js'
+test('Inviti riservati ai partecipanti in attesa con un posto libero',()=>{
+ const r={phase:'wait',max:2,p:[{key:'a'}]}
+ assert.ok(inviteAllowed(r,'a','b'))
+ for(const patch of [{phase:'play'},{closed:true},{max:1},{p:[{key:'b'}]},{max:3,p:[{key:'a'},{key:'b'}]}])assert.ok(!inviteAllowed({...r,...patch},'a','b'))
+})
+test('Nessuna lettura, invio o invito senza amicizia confermata',async()=>{
+ for(const op of ['send','invite','sync']){
+ const q=(s,...params)=>{assert.match(s,/friendships where accepted/);assert.deepEqual(params,['a','b','a','b']);return {first:async()=>undefined}}
+ assert.match((await social(q,'a',{op,peer:'b',text:'Ciao'})).error,/amici/)
+ }
+})
+test('Una richiesta verso il proprio account viene rifiutata',async()=>{
+ const q=()=>({first:async()=>({id:'a'})})
+ assert.match((await social(q,'a',{op:'request',username:'Anna'})).error,/te stesso/)
+})

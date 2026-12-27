@@ -1,3 +1,4 @@
+import {social} from './social.js'
 import {wallet,view,updateWallet} from './rewards.js'
 import {dress} from '../shop.js'
 import {env} from '../../db.js'
@@ -33,6 +34,7 @@ let token=req.headers.get('cookie')?.match(/(?:^|; *)orbit_sid=([a-f0-9-]+)/)?.[
 let u=await q('select wallet,id,display,avatar,chatcolor from accounts join sessions on accounts.id=sessions.uid where token=? and expires>?',token,t).first()
 if(!u)return json({login:true})
 let key=u.id
+if(b.a==='social')return json(await social(q,key,b))
 b.chatcolor=u.chatcolor;b.name=u.display;const avatars=JSON.parse(u.avatar)
 b.avatar=dress(avatars,u.wallet.gear)
 if(['buy','equip','remove'].includes(b.a)){
