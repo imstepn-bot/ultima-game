@@ -3,8 +3,8 @@ export const slots=['Accessori','Capelli','Abiti']
 export const catalog=[
  ['Visore laser','Orecchie cyber',100,'#36f5ff'],
  ['Corna di lava','Diadema lunare',280,'#ffa446'],
- ['Blu glaciale','Rosa confetto',120,'#46bcff','#ff67c2'],
- ['Fuoco vivo','Orchidea',210,'#ff5428','#bc50ff'],
+ ['Blu glaciale','Rosa confetto',120,'#46bcff','#ff9ee3'],
+ ['Fuoco vivo','Orchidea',210,'#ff3911','#b521cb'],
  ['Cobalto','Smeraldo',160,'#2546c7','#009784'],
  ['Oro solare','Bordeaux reale',420,'#efa41c','#a61755']
 ].flatMap(([m,f,price,c,d],i)=>[m,f].map((name,g)=>({id:'v1-'+g+'-'+i,g,name,price,color:g&&d?d:c,slot:Math.floor(i/2),variant:i%2})))
@@ -24,9 +24,9 @@ export function equipped(avatar,i){return catalog.find(x=>x.id===avatar?.[10+i]&
  ['Corona abissale','Corona di cristallo',850,'#23edff','#e89dff']
  ],[
  ['Menta polare','Acqua marina',100,'#63ecc5','#23dbd6'],
- ['Rame intenso','Pesca dorata',150,'#cb5027','#ffab79'],
+ ['Rame intenso','Pesca dorata',150,'#c56828','#ffab79'],
  ['Bosco notturno','Malva',180,'#136350','#986098'],
- ['Argento lunare','Platino rosa',260,'#dae9ff','#ffe0ec'],
+ ['Argento lunare','Platino rosa',260,'#e8fbff','#ffe0ec'],
  ['Fiamma blu','Aurora boreale',390,'#2247e7','#5632cc','#61faff','#39ffba'],
  ['Eclissi rossa','Tramonto tropicale',520,'#31142b','#ef337a','#ff3846','#ffce46']
  ],[
@@ -38,3 +38,8 @@ export function equipped(avatar,i){return catalog.find(x=>x.id===avatar?.[10+i]&
  ['Smoking imperiale','Abito di mezzanotte',750,'#222950','#35256c']
  ]
 ].forEach((list,slot)=>list.forEach(([m,f,price,c,d,u,v],i)=>[m,f].forEach((name,g)=>catalog.push({id:'v2-'+g+'-'+slot+'-'+i,g,name,price,color:g?d:c,accent:g?v:u,slot,variant:i+2}))))
+;[
+ [['Benda corsara','Maschera di Venezia',230,'#312041','#ca3cdc'],['Cappello da mago','Cappello da strega',390,'#3345b1','#76299c'],['Aureola di fuoco','Aureola astrale',610,'#ff912a','#85f9ff']],
+ [['Lime elettrico','Pistacchio',180,'#b3ef06','#80c153'],['Petrolio','Lampone',260,'#03536a','#b4004f'],['Tempesta viola','Cielo stellato',480,'#360d73','#181448','#ff60eb','#79bdff']],
+ [['Canotta tramonto','Marinara dorata',240,'#de4760','#e89924'],['Felpa stellare','Maglia celeste',370,'#285ca2','#5787cd'],['Biker al neon','Blazer elettrico',620,'#192e33','#5b2274']]
+].forEach((list,slot)=>list.forEach(([m,f,price,c,d,u,v],i)=>[m,f].forEach((name,g)=>catalog.push({id:'v3-'+g+'-'+slot+'-'+i,g,name,price,color:g?d:c,accent:g?v:u,slot,variant:i+8}))))

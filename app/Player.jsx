@@ -1,6 +1,6 @@
 import Accessories from './Accessories'
 import {equipped} from './shop'
-import {Clothing,Hair,Extras} from './Wardrobe'
+import {Clothing,Hair,Extras,Trim} from './Wardrobe'
 import {useId} from 'react'
 import {tones,hairs,shirts,eyes,full} from './look'
 function shade(color,factor){
@@ -12,11 +12,12 @@ let long=g===1&&[1,2,3].includes(cut);let ref=k=>'url(#'+id+k+')'
 return <svg viewBox="0 0 220 222" className="toon">
 <defs>{[skin,hair,coat].map((v,i)=><linearGradient key={i} id={id+i} x1="0" x2="0" y1="0" y2="1"><stop stopColor={v}/><stop offset="60%" stopColor={v}/><stop offset="100%" stopColor={(i===1&&equipped(avatar,1)?.accent)||shade(v,[.88,.75,.80][i])}/></linearGradient>)}</defs>
 <g stroke="#201025" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+<Trim g={g} cut={cut} paint={ref(1)}/>
 {g===1&&cut===0&&<path d="M42 61Q17 95 39 134L181 134Q203 95 178 61" fill={ref(1)}/> }
 {g===1&&cut===4&&<g fill={ref(1)}><circle cx="48" cy="41" r="31"/><circle cx="172" cy="41" r="31"/></g>}
 {long&&<path d="M56 59Q14 156 28 204L54 190 170 205Q201 135 162 44" fill={ref(1)}/>}
-<Clothing g={g} outfit={suit?([1,4,0,2,3,1,2,4][suit.variant]):outfit} paint={ref(2)} skin={skin} clip={id+"coat"}/>
-{suit?.variant>=2&&<g clipPath={'url(#'+id+'coat)'}>{[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>{suit.variant===7?<path d="M24 205L42 161L63 193L48 185L37 208Z" fill="#ffd770"/>:suit.variant===6?<path d="M32 146L50 221M46 146L64 221" stroke="white" strokeWidth="8"/>:<path d="M8 181L42 192M8 191L42 202" stroke="#fff9" strokeWidth="5"/>}</g>)}</g>}
+<Clothing g={g} outfit={suit?([1,4,0,2,3,1,2,4,3,0,2][suit.variant]):outfit} paint={ref(2)} skin={skin} clip={id+"coat"}/>
+{suit?.variant>=2&&<g clipPath={'url(#'+id+'coat)'}>{[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>{suit.variant>=8?<path d={['M15 195L45 176L68 197L48 190L32 205Z','M21 185L31 163L35 181L56 182L39 190L44 208L28 197L14 204Z','M35 165L68 175L46 181L68 204L26 177L49 174Z'][suit.variant-8]} fill={['#fff9cb','#ffd348','#78ffff'][suit.variant-8]}/>:suit.variant===7?<path d="M24 205L42 161L63 193L48 185L37 208Z" fill="#ffd770"/>:suit.variant===6?<path d="M32 146L50 221M46 146L64 221" stroke="white" strokeWidth="8"/>:<path d="M8 181L42 192M8 191L42 202" stroke="#fff9" strokeWidth="5"/>}</g>)}</g>}
 <path d="M52 83C26 63 31 115 56 113M168 83C194 63 189 115 164 113" fill={skin}/>
 <path d={!g?['M45 79Q45 21 110 21T175 79L171 113Q167 134 132 151Q110 157 88 151Q53 134 49 113Z','M43 79Q43 20 110 20T177 79L175 110Q169 154 110 154T45 110Z','M43 80Q43 21 110 21T177 80L173 124 142 152H78L47 124Z'][f]:['M49 81Q49 22 110 22T171 81L168 108Q166 139 110 152Q54 139 52 108Z','M45 79Q45 21 110 21T175 79Q190 151 110 151T45 79','M49 81Q49 22 110 22T171 81L159 128 132 151H88L61 128Z'][f]} fill={ref(0)}/>
 {[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>

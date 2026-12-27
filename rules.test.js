@@ -5,6 +5,7 @@ function room(choice='HARD',n=3){
 let r={host:'a',max:n,choice,p:[],phase:'wait',chat:[]}
 for(let j=0;j<n;j++)step(r,{a:'join',name:'user'+j},'abcdefgh'[j],0)
 step(r,{a:'start'},'a',1)
+if(r.phase==='teams')step(r,{a:'deal',seq:r.seq},'a',2)
 return r}
 function play(r,b={}){
 step(r,{a:'play',j:0,k:0,seq:r.seq,...b},'abcdefgh'[r.turn],10)}
@@ -185,4 +186,36 @@ test('Nessuna lettura, invio o invito senza amicizia confermata',async()=>{
 test('Una richiesta verso il proprio account viene rifiutata',async()=>{
  const q=()=>({first:async()=>({id:'a'})})
  assert.match((await social(q,'a',{op:'request',username:'Anna'})).error,/te stesso/)
+})
+test('Sorteggio prima della distribuzione, nomi, torneo e cambio modalità',()=>{
+ for(const n of [4,6,8]){
+ const r=room('Classica',n);r.phase='done';r.tournament=true;r.auto=true;r.end=600
+ const act=(a,b={},key='a')=>step(r,{a,seq:r.seq,...b},key,20)
+ assert.throws(()=>act('newGame',{},'b'))
+ act('newGame');assert.equal(r.end,0)
+ act('setMode',{mode:'Squadre'});act('start')
+ assert.equal(r.phase,'teams');assert(r.p.every(x=>!x.hand.length))
+ const pair=r.p[0].team
+ for(let j=0;j<n/2;j++)assert.equal(r.p.filter(x=>x.team===j).length,2)
+ assert.throws(()=>act('renameTeam',{team:(pair+1)%(n/2),label:'Invasori'}))
+ act('renameTeam',{team:pair,label:'Leoni'})
+ assert.throws(()=>act('deal',{},'b'))
+ act('deal');assert.equal(r.teamNames[pair],'Leoni')
+ assert(r.p.every(x=>x.hand.length===7))
+ r.p[0].hand=[c('2')];r.piles=[[c('2')]];play(r)
+ assert.equal(r.winners.length,2)
+ act('start');assert.equal(r.phase,'play');assert.equal(r.p[0].team,pair)
+ assert.equal(r.teamNames[pair],'Leoni')
+ r.p[0].hand=[c('2')];r.piles=[[c('2')]];play(r)
+ act('newGame');act('setMode',{mode:'HARD'});act('start')
+ assert.equal(r.mode,'HARD');assert.equal(r.p.length,n);assert.equal(r.teamNames,null);assert.equal(r.round,4)
+ }
+})
+import {styles,limits,hairs} from './app/look.js'
+test('Tagli validi e tinte distinte per entrambi i personaggi',()=>{
+ for(const g of [0,1]){
+ assert.equal(styles[g][6].length,limits[6])
+ const colors=[...hairs,...catalog.filter(x=>x.slot===1&&x.g===g).map(x=>x.color)]
+ assert.equal(new Set(colors).size,colors.length)
+ }
 })

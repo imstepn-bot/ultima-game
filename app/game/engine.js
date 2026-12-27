@@ -21,8 +21,17 @@ function timer(){
 function start(){
 check(p.length>=2,'Servono almeno due giocatori')
 let pool=modes.filter(m=>m!=='Squadre'||p.length>=4&&p.length%2===0)
-if(!r.mode||!r.round||!r.tournament||r.champion)r.mode=r.choice==='Random'?shuffle(pool)[0]:r.choice
+const fresh=r.phase!=='teams'&&(!r.mode||!r.round||!r.tournament||r.champion)
+if(fresh)r.mode=r.choice==='Random'?shuffle(pool)[0]:r.choice
 check(pool.includes(r.mode),'Squadre richiede 4, 6 o 8 giocatori')
+if(r.mode==='Squadre'&&fresh){
+ const ids=shuffle(p.map((_,j)=>j%(p.length/2)))
+ p.forEach((x,j)=>Object.assign(x,{team:ids[j],hand:[],out:false,due:0,score:0}))
+ Object.assign(r,{phase:'teams',teamNames:['Comete','Fulmini','Draghi','Fenici'].slice(0,p.length/2),end:0,seq:(r.seq||0)+1})
+ say('Coppie sorteggiate. Scegliete il nome della squadra.')
+ return
+}
+if(r.mode!=='Squadre')r.teamNames=null
 if(r.champion||!r.tournament)p.forEach(x=>x.score=0)
 Object.assign(r,{phase:'play',history:[],drawn:null,shout:null,standings:[],champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})
 for(let c=0;c<5;c++)for(let v of '01234567890123456789SSRR22'.split('').map((x,j)=>j>=24?'+2':x))r.deck.push({c,v})
@@ -30,7 +39,7 @@ for(let j=0;j<10;j++)r.deck.push({c:5,v:j%2?'★':'+4'})
 if(r.mode==='HARD')r.deck.push({c:5,v:'+7'},{c:5,v:'+10'})
 shuffle(r.deck)
 for(let pile of r.piles)pile.push(...r.deck.splice(r.deck.findIndex(x=>/^\d$/.test(x.v)),1))
-p.forEach((x,j)=>Object.assign(x,{calls:0,multiCount:0,hand:r.deck.splice(0,7),out:false,due:0,called:false,team:r.mode==='Squadre'?j%(p.length/2):j}))
+p.forEach((x,j)=>Object.assign(x,{calls:0,multiCount:0,hand:r.deck.splice(0,7),out:false,due:0,called:false,team:r.mode==='Squadre'?x.team:j}))
 timer();say('Giro '+r.round+' · '+r.mode)
 }
 function draw(x,n){
@@ -84,7 +93,7 @@ if(a==='leave'){
   const first=p.find(x=>x.name===r.standings[0].name)
   if(first)finish(first)
   else {r.phase='done';r.winners=[r.standings[0].name];r.end=0}
- }else if(live.length<2||r.phase==='done'||(r.mode==='Squadre'&&new Set(live.map(x=>x.team)).size<2)){
+ }else if(live.length<2||r.phase==='done'||r.phase==='teams'||r.mode==='Squadre'){
   Object.assign(r,{phase:'wait',end:0,mode:null,drawn:null,debt:0,standings:[]})
   p.forEach(x=>Object.assign(x,{hand:[],out:false,due:0,score:0}))
   say('Mano interrotta. In attesa di giocatori.')
@@ -93,10 +102,31 @@ if(a==='leave'){
  }
  return true
 }
+if(a==='renameTeam'){
+ check(r.phase==='teams'&&me&&Number.isInteger(b.team)&&r.teamNames[b.team]&&b.seq===r.seq)
+ check(me.team===b.team||key===r.host&&p.filter(x=>x.team===b.team).every(x=>x.bot))
+ const label=typeof b.label==='string'?b.label.trim().replace(/\s+/g,' '):''
+ check(label.length>=1&&label.length<=18,'Usa da 1 a 18 caratteri')
+ check(!r.teamNames.some((x,j)=>j!==b.team&&x.toLowerCase()===label.toLowerCase()),'Nome squadra già usato')
+ r.teamNames[b.team]=label
+ return true
+}
+if(a==='newGame'){
+ check(key===r.host&&r.phase==='done'&&b.seq===r.seq)
+ Object.assign(r,{phase:'wait',mode:null,end:0,teamNames:null,champion:false,standings:[],debt:0,drawn:null,seq:r.seq+1})
+ p.forEach(x=>Object.assign(x,{hand:[],out:false,due:0,score:0}))
+ say('Nuova partita · scegliete la modalità')
+ return true
+}
+if(a==='setMode'){
+ check(r.phase==='wait'&&key===r.host&&[...modes,'Random'].includes(b.mode))
+ r.choice=b.mode;return true
+}
 if(a==='bot'){check(key===r.host&&r.phase==='wait'&&p.length<r.max)
 let name=['Niko','Luna','Milo','Aria','Leo','Zoe','Max','Iris','Teo'].find(n=>!p.some(x=>x.name===n))
 p.push({name,bot:true,hand:[],score:0});return true}
-if(a==='start'||a==='sync'&&r.phase==='done'){check(r.phase!=='play'&&(a==='sync'||key===r.host));start();return true}
+if(a==='deal'){check(r.phase==='teams'&&key===r.host&&b.seq===r.seq);start();return true}
+if(a==='start'||a==='sync'&&r.phase==='done'){check(['wait','done'].includes(r.phase)&&(a==='sync'||key===r.host));start();return true}
 check(r.phase==='play')
 if(a==='call'){check(me?.due&&t<me.due&&!me.called);declare(me);return true}
 let x=p[r.turn],moves=[]

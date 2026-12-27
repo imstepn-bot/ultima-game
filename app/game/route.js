@@ -73,7 +73,7 @@ let [res]=await db.batch(ops);if(!res.meta.changes)continue;v++;schedule(id,r)
 }
 let mine=r.p.findIndex(x=>x.key===key)
 const reward=r.phase==='done'&&mine>=0?(await q('select wallet from accounts where id=?',key).first()).wallet.last:null
-return json({reward:reward?.match===id+'-'+r.round?reward:null,id,v,now:Date.now(),due:r.p[mine]?.due||0,discard:r.piles?.[0]?.slice(-4),mine,host:key===r.host,hand:r.p[mine]?.hand||[],...Object.fromEntries(['history','multi','two','four','drawn','shout','standings','phase','mode','choice','max','auto','tournament','open','chat','seq','end','alarm','grace','dir','turn','last','winners','champion','debt','sound','round'].map(k=>[k,r[k]])),tops:r.piles?.map(l=>l.at(-1)),players:r.p.map(({avatar,name,bot,hand,score,out,called,team,away})=>({avatar,name,bot,count:hand.length,score,out,called,team,away}))})
+return json({reward:reward?.match===id+'-'+r.round?reward:null,id,v,now:Date.now(),due:r.p[mine]?.due||0,discard:r.piles?.[0]?.slice(-4),mine,host:key===r.host,hand:r.p[mine]?.hand||[],...Object.fromEntries(['teamNames','history','multi','two','four','drawn','shout','standings','phase','mode','choice','max','auto','tournament','open','chat','seq','end','alarm','grace','dir','turn','last','winners','champion','debt','sound','round'].map(k=>[k,r[k]])),tops:r.piles?.map(l=>l.at(-1)),players:r.p.map(({avatar,name,bot,hand,score,out,called,team,away})=>({avatar,name,bot,count:hand.length,score,out,called,team,away}))})
 }
 return json({error:'Riprova'})
 }

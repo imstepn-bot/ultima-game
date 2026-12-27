@@ -25,7 +25,7 @@ export default function Store({h,send,challenges,closet,open}){
  const items=catalog.filter(x=>x.g===gender&&x.slot===i&&(!owned||w.owned.includes(x.id))).sort((a,b)=>a.price-b.price)
  return items.length?<div key={i}><h3>{label}</h3><div className="goods">{items.map(x=>{
  const key=gender+'-'+i,on=w.gear[key]===x.id,has=w.owned.includes(x.id)
- return <div key={x.id} style={{'--tint':x.color}}><Player portrait avatar={dress(base,{...w.gear,[key]:x.id})}/><b>{x.name}</b>
+ return <div key={x.id} style={{'--tint':x.color}}><Player portrait avatar={dress(base,{...w.gear,[key]:x.id})}/><b>{x.name}</b>{i===1&&<i className="dye" style={{background:'linear-gradient(100deg,'+x.color+','+(x.accent||x.color)+')'}}/>}
  <button disabled={busy||(!has&&w.coins<x.price)} onClick={async()=>{B(true);try{await send(on?'remove':has?'equip':'buy',{item:x.id})}finally{B(false)}}}>{on?'✓ Rimuovi':has?'Indossa':(w.coins<x.price?'🔒 ':'Compra ')+x.price+' 🪙'}</button></div>
  })}</div></div>:null})}</>}
  </div>

@@ -158,3 +158,15 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .friends .invite,.direct button{background:#ffda69;color:#291341}
 .toast{z-index:51;pointer-events:none}
 @media(max-width:600px){header:has(.socialKey) .logo{display:none}.matchinfo{width:138px}.matchinfo .turnbar{padding:4px;font-size:11px}.matchinfo .moves div{max-height:9cqh}.matchinfo .turnway{font-size:9px}}
+.teams h2,.teams p{margin:5px 0}
+.teams section{background:#140c3299;border-radius:14px;border-left:4px solid var(--pair);padding:9px 12px;margin:9px 0;animation:pop .4s ease-out}
+.teams section b{color:var(--pair);font-size:18px;overflow-wrap:anywhere}
+.teams section>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.teams section span{display:flex;align-items:center;font-size:14px;overflow-wrap:anywhere;min-width:0}
+.teams section .portrait{width:34px;height:34px;flex-shrink:0}
+.teams input{min-width:0;width:100%;padding:8px}
+.teams form button{padding:9px}
+.lobby .grid{margin-top:10px}
+.board .victory{overflow:auto;justify-content:safe center;padding:10px}
+.board .victory .changeMode{margin:9px auto;padding:10px 18px;font-size:14px;background:#321660;border:1px solid #e6d3ff}
+.goods .dye{height:8px;width:72%;border-radius:8px;box-shadow:0 0 0 1px #fff4}

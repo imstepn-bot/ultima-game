@@ -9,11 +9,29 @@ const cuts=[
 'M47 98Q21 60 41 35Q63 3 114 10Q172 9 182 54L171 98 154 62 143 64 139 43 130 65 84 65 78 46 72 66 57 65Z',
 'M42 104Q18 91 30 55Q21 22 65 19Q90 -1 109 15Q149 -2 167 26Q203 37 178 101L152 55Q129 69 105 38Q94 64 56 63Z',
 'M47 95Q25 37 61 24Q91 3 110 16Q138 3 161 24Q193 42 173 95L155 58Q124 61 110 40Q96 61 65 58Z']]
+cuts[0].push(
+'M45 90L38 53C6 23 48 -3 87 12Q161 -3 180 38L172 91L157 56Q116 40 77 57L58 53Z',
+'M49 91Q15 7 110 16Q197 5 171 94L157 63L168 76Q123 65 110 32Q102 66 53 73L64 57Z',
+'M48 94Q26 94 29 74Q6 61 24 42Q22 17 51 24Q61 2 80 14Q96 -6 113 12Q137 -1 150 17Q184 8 182 34Q215 44 191 68Q198 93 171 93L159 64Q142 74 132 55Q111 71 96 55Q76 73 60 60Z',
+'M47 89Q28 21 110 24Q195 19 173 88L153 56Q111 69 70 49Z')
+cuts[1].push(
+'M45 103Q21 9 110 10Q202 11 175 103L159 70Q121 63 110 33Q91 62 60 68Z',
+'M49 93Q29 68 39 36Q59 7 99 14Q161 -6 185 44L169 91L152 52L119 72L126 53Q94 77 55 74L72 56Z',
+'M46 101Q21 22 107 24Q190 15 176 98L153 65L154 40Q121 74 71 66L88 49L58 68Z',
+'M47 110Q11 97 25 76Q4 47 29 35Q32 8 68 17Q87 -4 110 11Q150 -5 164 21Q198 10 193 49Q219 68 192 82Q202 102 172 110L155 58Q135 74 117 44Q93 78 67 63Z')
+export function Trim({g,cut,paint}){
+ if(cut<5)return null
+ if(!g&&cut===8)return <g fill={paint}><ellipse cx="110" cy="21" rx="33" ry="19"/><path d="M92 8Q79 25 101 31M112 6Q98 25 120 33" fill="none" stroke="#fff4"/></g>
+ if(g&&cut===7)return <g fill={paint}><path d="M83 31Q102 -17 163 14Q210 43 187 107L208 153Q147 147 155 79Q160 30 83 31Z"/><path d="M90 25L130 24" stroke="#ffd04b" strokeWidth="8"/></g>
+ if(g&&cut===5)return <g fill={paint}>{[38,182].map(x=><g key={x}>{[0,1,2,3,4,5].map(i=><ellipse key={i} cx={x} cy={97+i*16} rx={17-i} ry="15" transform={'rotate('+(i%2?34:-34)+' '+x+' '+(97+i*16)+')'}/>)}<path d={'M'+(x-10)+' 185h20'} stroke="#ff619d" strokeWidth="6"/></g>)}</g>
+ if(g&&cut===8)return <g fill={paint}>{[39,181].map(x=><g key={x}>{[0,1,2,3].map(i=><circle key={i} cx={x} cy={83+25*i} r="23"/>)}</g>)}</g>
+ return null
+}
 export function Hair({g,cut,paint}){
 const shine=['M50 41Q74 38 81 29M104 32Q126 32 139 25M158 36L172 35','M56 39Q77 16 117 20M152 25Q166 33 169 48','M69 37Q106 16 151 37','M45 46Q56 25 72 32M95 27Q113 14 131 28M154 32Q169 32 170 47','M54 49Q57 39 71 36M105 22L112 32M152 38L164 47']
 return <g fill={paint}><path d={cuts[g][cut]}/>
-<path d={!g?shine[cut]:'M52 48Q64 48 81 33M100 34Q115 20 130 27M153 36Q166 38 169 53'} opacity=".22" stroke="#fff3cd" strokeWidth="6" fill="none"/>
-{g===1&&cut!==4&&[0,1].map(k=><path key={k} transform={k?'translate(220 0) scale(-1 1)':''} d={cut===3?'M50 46Q26 74 42 103T32 164Q68 150 53 109T61 51':'M44 54Q26 114 61 138Q44 100 56 62'} strokeWidth="2"/>)}</g>}
+<path d={!g?(shine[cut]||shine[1]):'M52 48Q64 48 81 33M100 34Q115 20 130 27M153 36Q166 38 169 53'} opacity=".22" stroke="#fff3cd" strokeWidth="6" fill="none"/>
+{g===1&&cut<4&&[0,1].map(k=><path key={k} transform={k?'translate(220 0) scale(-1 1)':''} d={cut===3?'M50 46Q26 74 42 103T32 164Q68 150 53 109T61 51':'M44 54Q26 114 61 138Q44 100 56 62'} strokeWidth="2"/>)}</g>}
 export function Extras({g,a}){
 if(!a)return null
 if(a===1||a===2)return <g fill={a===1?'#fff2':'#17112c'} strokeWidth="4">

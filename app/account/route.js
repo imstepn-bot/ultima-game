@@ -12,8 +12,8 @@ if(!req.headers.get('content-type')?.startsWith('application/json'))return fail(
 let {action,name,password,avatar,chatcolor=0}=await req.json()
 let sid=req.headers.get('cookie')?.match(/(?:^|; *)orbit_sid=([a-f0-9-]+)/)?.[1]||''
 if(action==='logout'){await q('delete from sessions where token=?',sid).run();return json({},'')}
-let user=await q('select id,display,avatar,chatcolor from accounts join sessions on accounts.id=sessions.uid where token=? and expires>?',sid,t).first()
-if(action==='me')return json(user?{name:user.display,chatcolor:user.chatcolor,avatar:JSON.parse(user.avatar)}:{})
+let user=await q('select wallet,id,display,avatar,chatcolor from accounts join sessions on accounts.id=sessions.uid where token=? and expires>?',sid,t).first()
+if(action==='me')return json(user?{gear:user.wallet?.gear,name:user.display,chatcolor:user.chatcolor,avatar:JSON.parse(user.avatar)}:{})
 if(action==='save'||action==='register'){
 if(!Number.isInteger(chatcolor)||chatcolor<0||chatcolor>7)return fail('Colore non valido')
 if(!Array.isArray(avatar)||![4,10,20].includes(avatar.length)||(avatar.length===20&&avatar[4]===avatar[14])||!avatar.every((v,i)=>Number.isInteger(v)&&v>=0&&v<limits[i%10]))return fail('Avatar non valido')
@@ -37,3 +37,4 @@ let token=crypto.randomUUID()
 await db.batch([q('delete from sessions where expires<? or token=?',t,sid),q('insert into sessions values(?,?,?)',token,uid,t+2592000000)])
 return json({ok:true},token)
 }
+
