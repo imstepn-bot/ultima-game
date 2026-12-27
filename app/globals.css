@@ -25,3 +25,20 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 @media(max-width:640px){.studio{display:block}.look{flex-direction:row;padding:8px;margin-bottom:12px}.look .portrait,.look>.toon{width:102px}.sections button,.cuts button{font-size:13px;padding:7px 4px}.swatches{gap:6px}.swatches button{width:calc((100% - 46px)/8);max-width:34px}.customize .panel{padding:14px}.customize{padding-top:10px}}
 .rank{margin:20px auto 0;max-width:410px;text-align:left}.rank h3{margin:0 0 6px}.rank>div{display:flex;align-items:center;gap:12px;padding:5px 12px;border-radius:12px;margin:4px 0;background:#ffffff0b}.rank>div:first-of-type{background:linear-gradient(90deg,#ffbd2730,#ffcc4708);color:#ffe28d}.rank strong{font-size:23px}.rank span{margin-left:auto;font-size:13px}.rank b{overflow:hidden;text-overflow:ellipsis}.hero .art{height:min(32vh,320px)}.hero p{margin:20px 0}.grid button:last-child{grid-column:span 3;padding:6px}.rulebox{margin-top:10px;padding:5px 10px;background:#170937;border-radius:12px}.rulebox label{margin:5px 0}.rulebox small{margin:0}.backview{position:absolute;width:min(23cqw,26cqh);bottom:-3%;left:50%;translate:-50%;pointer-events:none;z-index:2;filter:drop-shadow(0 -3px 6px #16082b66)}.board{overflow:hidden}.board .hand{top:76%;z-index:3;max-width:85%;overflow:visible}.hand .card{width:min(9cqw,11cqh);transform-origin:center 100%}.mycount{position:absolute;bottom:2%;left:6%;color:white;font-weight:900}.afterdraw,.pick{top:63%;z-index:7}.center{top:47%}.call{z-index:5}.log .mymsg{background:#193952}.hand .card:enabled:hover{z-index:6}.board .groupplay button:first-child{margin:0 8px 0 0;padding:4px 9px}.groupplay{padding:5px}.grid button:nth-child(6){color:#ffb573}
 @media(max-width:720px){.hero .art{height:150px}.hero .rank{display:none}.board .hand{top:75%;overflow-x:auto;max-width:98%;padding:22px 4px}.hand .card{width:12cqw}.backview{width:36cqw;bottom:0}.board .call{top:90%}.mycount{font-size:11px;bottom:7%}.rank span{font-size:11px}.arena{top:43%}.afterdraw,.pick{top:61%}}
+.clubMarks,.feltMarks{pointer-events:none;position:absolute;display:block;color:#ecd3ff;user-select:none}
+.clubMarks{position:fixed;inset:0;width:100%;height:100%;opacity:.085;z-index:-1}
+.feltMarks{inset:22% 10% 14%;width:80%;height:64%;border-radius:50%;overflow:hidden;opacity:.105;mask-image:radial-gradient(ellipse closest-side,#0005 20%,black 78%,transparent 100%)}
+.actor{z-index:1}
+.board .hand.rack{--cw:clamp(50px,min(9.4cqw,11.4cqh),108px);width:76%;max-width:none;display:flex;flex-direction:column;align-items:stretch;gap:0;overflow:auto hidden;scrollbar-width:thin;scrollbar-color:#ce9cff77 transparent;padding:calc(.29 * var(--cw)) 0 calc(.21 * var(--cw));overscroll-behavior-x:contain;touch-action:pan-x;isolation:isolate}
+.board .hand.rack.stacked{top:78%;--cw:clamp(48px,min(9.4cqw,11.4cqh),108px)}
+.rack .tier{display:flex;align-items:center;width:max-content;min-width:100%;justify-content:center;padding:0 6px}
+.rack .tier+.tier{margin-top:calc(-.29 * var(--cw))}
+.board .hand.rack .card{width:var(--cw);flex:none;margin:0;transform-origin:50% 100%}
+.board .hand.rack .card+.card{margin-left:clamp(calc(-.52 * var(--cw)),calc((74cqw - 14px - var(--cw)) / max(1,var(--n) - 1) - var(--cw)),0px)}
+.board .hand.rack .card:enabled:is(:hover,:focus-visible){translate:0 -10%;scale:1.04;z-index:9}
+.board:has(.stacked) .afterdraw,.board:has(.stacked) .pick{top:58%;padding:3px 6px}
+.board:has(.stacked) :is(.afterdraw,.pick) button{padding:7px}
+.board:has(.stacked) .center{top:44%}
+.board:has(.stacked) .backview{height:16%;bottom:-4%;z-index:4}
+.backview{pointer-events:none}
+@media(max-width:720px){.board .hand.rack{width:96%;--cw:clamp(48px,min(15cqw,11cqh),80px)}.board .hand.rack.stacked{top:74%;--cw:clamp(46px,min(15cqw,10cqh),80px)}.board .hand.rack .card+.card{margin-left:clamp(calc(-.52 * var(--cw)),calc((94cqw - 14px - var(--cw)) / max(1,var(--n) - 1) - var(--cw)),0px)}.board:has(.stacked) .afterdraw,.board:has(.stacked) .pick{top:56%}.board:has(.stacked) .backview{height:19%;bottom:-3%}.clubMarks{opacity:.07}}

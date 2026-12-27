@@ -36,3 +36,33 @@ let r=room(mode,n);r.two=r.four=r.multi=true
 for(let i=0;i<4000&&r.phase==='play';i++)step(r,{a:'sync'},'a',r.end)
 assert.equal(r.phase,'done')
 }})
+import {splitHand} from './app/hand.js'
+test('La mano mantiene ordine e indici su due file bilanciate',()=>{
+ for(let n=1;n<=142;n++){
+  let cards=Array.from({length:n},(_,i)=>i),rows=splitHand(cards)
+  assert.equal(rows.length,n<10?1:2)
+  assert.deepEqual(rows.flat(),cards)
+  if(rows.length===2)assert.ok(rows[0].length-rows[1].length<=1)
+ }
+})
+test('Speciali appena pescate anche fuori colore, scelta di passare e divieto di ripescare',()=>{
+ for(let mode of ['Classica','Caos','Veloce','Squadre','Survival','HARD']){
+ for(let value of ['S','R','+2','★','+4',...(mode==='HARD'?['+7','+10']:[])]){
+ let r=room(mode,4);r.piles=[[c('8')]];r.p[0].hand=[c('R',2),c('6',1)]
+ r.deck.push(c(value,['S','R','+2'].includes(value)?3:5))
+ play(r,{a:'draw'})
+ assert.equal(r.drawn,2);assert.equal(r.turn,0)
+ assert.throws(()=>play(structuredClone(r),{j:0}))
+ assert.throws(()=>play(structuredClone(r),{a:'draw'}))
+ let pass=structuredClone(r);play(pass,{a:'pass'});assert.equal(pass.turn,1)
+ play(r,{j:2,color:4})
+ assert.equal(r.piles[0].at(-1).v,value);assert.equal(r.drawn,null)
+ }
+ }
+})
+test('Una penalità non riapre il turno e un numero incompatibile non si può scartare',()=>{
+ const r=room();r.piles=[[c('8')]];r.p[0].hand=[c('3',2)]
+ r.deck.push(c('9',3));play(r,{a:'draw'});assert.equal(r.turn,1)
+ r.p[1].hand=[c('+2'),c('8')];r.two=true;play(r);r.deck.push(c('R',1),c('S',1))
+ play(r,{a:'draw'});assert.equal(r.turn,0);assert.equal(r.drawn,null)
+})

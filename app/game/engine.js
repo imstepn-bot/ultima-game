@@ -1,3 +1,4 @@
+import {special,legal} from '../hand.js'
 const modes=['Classica','Caos','Veloce','Squadre','Survival','HARD']
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 export function step(r,b,key,t){
@@ -58,11 +59,10 @@ check(r.phase==='play')
 if(a==='call'){check(me?.hand.length===1&&!me.called);me.called=true;if(r.alarm===i)r.alarm=-1;say(me.name+' · ULTIMA!');r.shout=i;r.sound=t;return true}
 if(a==='catch'){check(me&&!me.out&&r.alarm>=0&&i!==r.alarm&&t>=r.grace);let x=p[r.alarm];draw(x,2);say(x.name+' · penalità +2');r.alarm=-1;return true}
 let x=p[r.turn],moves=[]
-x.hand.forEach(({c,v},j)=>r.piles.forEach((l,k)=>{
-let top=l.at(-1)
-if(!r.debt&&v==='+4'&&x.hand.some(card=>card.c===(top.color??top.c)))return
-if(r.debt?(r.mode==='Caos'?v.startsWith('+'):v===top.v):c===5||c===(top.color??top.c)||v===top.v)moves.push({j,k})}))
-if(r.drawn!=null)moves=moves.filter(m=>m.j===r.drawn)
+x.hand.forEach((card,j)=>{
+if(r.drawn!=null&&j!==r.drawn)return
+if(legal(card,r.piles[0].at(-1),x.hand,r.mode,r.debt,r.drawn===j))moves.push({j,k:0})
+})
 let auto=t>=r.end
 if(!auto)check(i===r.turn&&b.seq===r.seq,'Turno cambiato')
 let move=auto?moves[0]:moves.find(m=>m.j===b.j&&m.k===b.k&&a==='play')
@@ -74,9 +74,9 @@ if(!move){
 check((!moves.length||r.debt)&&(auto||a==='draw'),'Hai una carta giocabile')
 let n=r.debt||1,before=x.hand.length
 draw(x,n);r.debt=0;r.last={from:r.turn,draw:n}
-if(['Classica','HARD'].includes(r.mode)&&n===1&&x.hand.length>before){
+if(n===1&&!x.out&&x.hand.length>before){
 let card=x.hand[before],top=r.piles[0].at(-1)
-if(card.c===5||card.c===(top.color??top.c)||card.v===top.v){
+if(special(card.v)||(['Classica','HARD'].includes(r.mode)&&legal(card,top,x.hand,r.mode,0,true))){
 r.drawn=before;timer();return true
 }}
 next()
