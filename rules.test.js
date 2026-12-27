@@ -104,12 +104,12 @@ test('Penalità fuori turno, una sola volta',()=>{
  for(let t of [2009,2010,2011]){step(r,{a:'sync'},'b',t);assert.equal(r.p[0].hand.length,t<2010?1:4)}
  assert.equal(r.turn,1)
 })
-test('Solo stesso numero con colori distinti, anche per stanze precedenti',()=>{
+test('Solo stesso numero con colori anche ripetuti, anche per stanze precedenti',()=>{
  const r=room();r.sameColor=r.multi=true;r.piles=[[c('1')]];r.p[0].hand=[c('2'),c('3'),c('9'),c('2',1)]
  assert.throws(()=>play(structuredClone(r),{also:[1,3]}))
  assert.throws(()=>play(structuredClone(r),{also:[2,1]}))
  r.p[0].hand=[c('2'),c('2'),c('2',2),c('2',1)]
- for(const also of [[1],[3,1],[2,1,3]])assert.throws(()=>play(structuredClone(r),{also}))
+ for(const also of [[1],[3,1],[2,1,3]])play(structuredClone(r),{also})
  play(r,{also:[2,3]});assert.deepEqual(r.piles[0].map(x=>x.c),[0,0,2,1])
 })
 test('Scelta colore e pesca facoltativa con +4',()=>{
@@ -156,9 +156,17 @@ test('Risultato duplicato non accredita monete',async()=>{
  const op=updateWallet('a',null,{run:async()=>({meta:{changes:0}})},{win:true})
  await op.run({query:()=>assert.fail()})
 })
-test('Doppione identico a inizio turno non attiva ULTIMA e non si può combinare',()=>{
- const r=room();r.multi=true;r.piles=[[c('1')]]
- r.p[0].hand=[c('1')];r.p[1].hand=[c('2'),c('2')]
- r.p[0].hand.push(c('7'),c('8'));play(r)
- assert.equal(r.p[1].due,0);assert.throws(()=>play(r,{also:[1]}))
+test('Due 3 verdi attivano ULTIMA e permettono la chiusura',()=>{
+ const r=room();r.multi=true;r.piles=[[c('1',3)]]
+ r.p[0].hand=[c('1',3),c('7'),c('8')];r.p[1].hand=[c('3',3),c('3',3)]
+ play(r);assert.equal(r.p[1].due,2010)
+ play(r,{a:'call'});play(r,{also:[1]});assert.equal(r.phase,'done')
+})
+for(const n of [2,3,4])test(n+' carte identiche in una giocata',()=>{
+ const r=room();r.piles=[[c('3',2)]]
+ r.p[0].hand=[...Array.from({length:n},()=>c('3',3)),c('5'),c('6')]
+ const also=Array.from({length:n-1},(_,i)=>i+1)
+ assert.throws(()=>play(structuredClone(r),{also}))
+ r.multi=true;play(r,{also});assert.equal(r.p[0].hand.length,2)
+ assert.equal(r.piles[0].length,n+1)
 })
