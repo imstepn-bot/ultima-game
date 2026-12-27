@@ -265,3 +265,15 @@ test('Rinomina solo il titolare e rifiuta modifiche concorrenti',async()=>{
  }}
  await assert.rejects(op.run(client),/stale/)
 })
+for(const mode of modes)test(mode+' · pesca volontaria con carte giocabili',()=>{
+ const r=room(mode,4);r.piles=[[c('5')]]
+ r.p[0].hand=[c('8'),c('5',1),c('★',5)]
+ r.deck.push(c('7'))
+ play(r,{a:'draw'})
+ assert.equal(r.drawn,3);assert.equal(r.turn,0)
+ for(const action of [{a:'draw'},{j:0}])assert.throws(()=>play(structuredClone(r),action))
+ const pass=structuredClone(r);play(pass,{a:'pass'});assert.equal(pass.turn,1)
+ play(r,{j:3});assert.equal(r.piles[0].at(-1).v,'7')
+ r.p[1].hand=[c('4'),c('7',2)];r.deck.push(c('6',1))
+ play(r,{a:'draw'});assert.equal(r.turn,2);assert.equal(r.p[1].hand.length,3)
+})

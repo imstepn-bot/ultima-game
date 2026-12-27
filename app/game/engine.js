@@ -143,7 +143,8 @@ if(r.drawn!=null&&!auto&&a==='pass'){
 log(x.name+' passa');r.drawn=null;next();timer();return true
 }
 if(!move){
-check((!moves.length||r.debt||(r.drawn==null&&moves.every(m=>x.hand[m.j].v==='+4')))&&(auto||a==='draw'),'Hai una carta giocabile')
+check(auto||a==='draw','Mossa non valida')
+check(r.drawn==null,'Hai già pescato in questo turno')
 let n=r.debt||1,before=x.hand.length
 draw(x,n);log(x.name+' pesca '+n+(n===1?' carta':' carte'));r.debt=0;r.last={from:r.turn,draw:n,seq:r.seq}
 if(n===1&&!x.out&&x.hand.length>before){
