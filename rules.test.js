@@ -8,7 +8,7 @@ step(r,{a:'start'},'a',1)
 if(r.phase==='teams')step(r,{a:'deal',seq:r.seq},'a',2)
 return r}
 function play(r,b={}){
-step(r,{a:'play',j:0,k:0,seq:r.seq,...b},'abcdefgh'[r.turn],10)}
+step(r,{a:'play',j:0,k:0,seq:r.seq,...b},r.p[r.turn].key,10)}
 let c=(v,col=0)=>({v,c:col})
 test('HARD: limiti e penalità',()=>{
 for(let v of ['+7','+10']){
@@ -204,7 +204,7 @@ test('Sorteggio prima della distribuzione, nomi, torneo e cambio modalità',()=>
  assert(r.p.every(x=>x.hand.length===7))
  r.p[0].hand=[c('2')];r.piles=[[c('2')]];play(r)
  assert.equal(r.winners.length,2)
- act('start');assert.equal(r.phase,'play');assert.equal(r.p[0].team,pair)
+ act('start');assert.equal(r.phase,'play');assert.equal(r.p.find(x=>x.key==='a').team,pair)
  assert.equal(r.teamNames[pair],'Leoni')
  r.p[0].hand=[c('2')];r.piles=[[c('2')]];play(r)
  act('newGame');act('setMode',{mode:'HARD'});act('start')
@@ -276,4 +276,20 @@ for(const mode of modes)test(mode+' · pesca volontaria con carte giocabili',()=
  play(r,{j:3});assert.equal(r.piles[0].at(-1).v,'7')
  r.p[1].hand=[c('4'),c('7',2)];r.deck.push(c('6',1))
  play(r,{a:'draw'});assert.equal(r.turn,2);assert.equal(r.p[1].hand.length,3)
+})
+test('Rivincite manuali e automatiche cambiano primo e ordine circolare da 2 a 8',()=>{
+ for(let n=2;n<=8;n++){
+  const r=room('Classica',n)
+  for(let i=0;i<30;i++){
+   const prev=r.p.slice()
+   r.auto=i%2===0
+   r.p[0].hand=[c('2')];r.piles=[[c('2')]];play(r)
+   step(r,{a:r.auto?'sync':'start'},r.host,r.auto?r.end:20)
+   assert.equal(r.host,'a');assert.equal(r.turn,0)
+   assert.notEqual(r.p[0],prev[0])
+   assert.deepEqual(new Set(r.p),new Set(prev))
+   const shift=prev.indexOf(r.p[0])
+   if(n>2)assert(r.p.some((x,j)=>x!==prev[(shift+j)%n]))
+  }
+ }
 })

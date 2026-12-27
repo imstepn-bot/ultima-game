@@ -1,6 +1,15 @@
 import {legal,compatible,names} from '../hand.js'
 const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD']
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function shuffleSeats(players){
+ const first=1+Math.floor(Math.random()*(players.length-1))
+ const rest=shuffle(players.filter((_,i)=>i!==first))
+ // Una semplice rotazione lascia gli stessi vicini sullo schermo.
+ if(rest.length>1&&rest.every((x,j)=>x===players[(first+j+1)%players.length])){
+  ;[rest[0],rest[1]]=[rest[1],rest[0]]
+ }
+ players.splice(0,players.length,players[first],...rest)
+}
 export function step(r,b,key,t){
 let {p}=r,i=p.findIndex(x=>x.key===key),me=p[i],a=b.a
 function check(ok,msg='Mossa non valida'){if(!ok)throw Error(msg)}
@@ -31,6 +40,7 @@ if(r.mode==='Squadre'&&fresh){
  say('Coppie sorteggiate. Scegliete il nome della squadra.')
  return
 }
+if(r.round)shuffleSeats(p)
 if(r.mode!=='Squadre')r.teamNames=null
 if(r.champion||!r.tournament)p.forEach(x=>x.score=0)
 Object.assign(r,{phase:'play',history:[],drawn:null,shout:null,standings:[],champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})
@@ -41,6 +51,7 @@ shuffle(r.deck)
 for(let pile of r.piles)pile.push(...r.deck.splice(r.deck.findIndex(x=>/^\d$/.test(x.v)),1))
 p.forEach((x,j)=>Object.assign(x,{calls:0,multiCount:0,hand:r.deck.splice(0,7),out:false,due:0,called:false,team:r.mode==='Squadre'?x.team:j}))
 timer();say('Giro '+r.round+' · '+r.mode)
+if(r.round>1)say('Posti sorteggiati · Inizia '+p[0].name)
 }
 function draw(x,n){
 x.due=0;
