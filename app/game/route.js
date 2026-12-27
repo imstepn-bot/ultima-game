@@ -44,8 +44,8 @@ if(['buy','equip','remove'].includes(b.a)){
 }
 if(b.a==='home'){
 let stats=await q('select coalesce(sum(survival_points),0) points,count(*) games,coalesce(sum(win),0) wins from results where player=?',key).first()
-let rank=(await q('select max(name) name,sum(win) wins,count(*) games from results group by player order by wins desc, count(*) asc,max(name) limit 10').all()).results
-let survival=(await q('select max(name) name,sum(survival_points) points,count(*) games from results where survival_points is not null group by player order by points desc,count(*) asc,max(name) limit 10').all()).results
+let rank=(await q('select a.display as name,sum(win) wins,count(*) games from results join accounts a on a.id=player group by player,a.display order by wins desc, count(*) asc,a.display limit 10').all()).results
+let survival=(await q('select a.display as name,sum(survival_points) points,count(*) games from results join accounts a on a.id=player where survival_points is not null group by player,a.display order by points desc,count(*) asc,a.display limit 10').all()).results
 let rooms=(await q("select id,data from rooms where ts>? and data::jsonb->>'open'='true' order by ts desc limit 40",t-7200000).all()).results.map(({id,data})=>{let r=JSON.parse(data);return {id,name:r.p[0]?.name,count:r.p.length,max:r.max,mode:r.choice==='Survival'?'Sopravvivenza':r.choice==='Caos'?'Classica':r.choice,phase:r.phase,closed:r.closed}}).filter(x=>!x.closed)
 return json({account:view(wallet(u.wallet)),avatars,stats,rank,survival,rooms,name:u.display,avatar:b.avatar})}
 let fresh=b.a==='create',id=fresh?crypto.randomUUID().replaceAll('-','').slice(0,8).toUpperCase():b.id

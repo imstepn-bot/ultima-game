@@ -242,3 +242,26 @@ test('Le sei penalità HARD non compaiono nelle altre modalità',()=>{
  assert.equal([...r.deck,...r.p.flatMap(x=>x.hand),...r.piles.flat()].filter(x=>['+7','+10'].includes(x.v)).length,mode==='HARD'?6:0)
  }
 })
+import {validName,renameSeat,renameOperation} from './app/account/rename.js'
+test('Nome utente con gli stessi limiti della registrazione',()=>{
+ for(const x of ['An_na','a-b','Player123'])assert(validName(x))
+ for(const x of ['A','',null,'con spazi','a'.repeat(17)])assert(!validName(x))
+})
+test('Il cambio nome preserva mano, squadra e piazzamento anche con un bot omonimo',()=>{
+ const r=room('Squadre',4),x=r.p[0],before=structuredClone(x)
+ r.p[1].bot=true;r.p[1].name='Niko';r.standings=[{name:x.name,points:3}]
+ r.winners=[x.name];r.chat=[{name:x.name,msg:'ciao'}]
+ renameSeat(r,x.key,'Niko')
+ assert.deepEqual(x,{...before,name:'Niko'})
+ assert.notEqual(r.p[1].name,'Niko')
+ assert.equal(r.winners[0],'Niko');assert.equal(r.standings[0].name,'Niko');assert.equal(r.chat[0].name,'Niko')
+})
+test('Rinomina solo il titolare e rifiuta modifiche concorrenti',async()=>{
+ const op=renameOperation({id:'uid',display:'Prima'},'Dopo')
+ const client={async query(sql,args){
+ if(sql.startsWith('select'))return {rows:[]}
+ assert.deepEqual(args,['dopo','Dopo','uid','Prima'])
+ return {rowCount:0}
+ }}
+ await assert.rejects(op.run(client),/stale/)
+})

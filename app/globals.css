@@ -175,3 +175,9 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .tryHair select{width:100%;margin:6px 0;padding:10px;border-radius:12px;border:1px solid #986ee8;background:#2c194e;color:#fff;font:inherit}
 .tryHair small{display:block;margin:9px 0 0;color:#d9c9f8}
 .store .categories button{min-width:0;padding:9px 2px;font-size:12px}
+.usernameBox{padding:10px 12px;border:1px solid #ffffff25;border-radius:16px;background:#12062888;margin-bottom:12px}
+.usernameBox h2{flex:1;margin:0;font-size:19px;overflow-wrap:anywhere;min-width:0}
+.usernameBox .row button{flex:0 0 auto;white-space:nowrap}
+.usernameBox input{min-width:0;width:100%}
+.usernameBox [role=status]:not(:empty){font-weight:800;font-size:14px;color:#ffd69e;margin:8px 0}
+.usernameBox [role=status].ok{color:#7bffca}

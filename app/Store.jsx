@@ -17,7 +17,7 @@ export default function Store({h,send,challenges,closet,open}){
  <div>{slots.map((l,i)=>{
  const item=catalog.find(x=>x.id===look[10+i])
  return <div key={i}><button className={i===tab?'active':''} onClick={()=>T(i)}><small>{l}</small>{item?.name||'Base'}</button>{item&&<button disabled={busy} aria-label={'Rimuovi '+item.name} onClick={async()=>{B(true);try{await send('remove',{item:item.id})}finally{B(false)}}}>×</button>}</div>})}</div></div>
- <button className="baseEdit" onClick={()=>location.href='/profilo'}>Modifica viso, taglio e personaggio →</button></>}
+ <button className="baseEdit" onClick={()=>location.href='/profilo'}>Modifica nome utente e avatar →</button></>}
  <div className="filters categories">{slots.map((l,i)=><button key={i} className={tab===i?'active':''} onClick={()=>T(i)}>{l}</button>)}</div>
  {closet?<p>{gender===h.avatar?.[4]?'Personaggio attivo':'Anteprima del secondo personaggio'} · Le modifiche si salvano subito. Rimuovi un articolo per vedere lo stile base.</p>:<p>Ogni acquisto viene indossato subito. Puoi rimuoverlo senza perderlo. Cambia personaggio dal Guardaroba.</p>}
  {(tab===1||tab===3)&&<div className="tryHair">

@@ -1,3 +1,4 @@
+import Username from './Username'
 import {catalog,dress} from '../shop'
 import {chatColors} from '../look'
 'use client'
@@ -41,7 +42,7 @@ location.href=action==='logout'?'/profilo?login':'/'+location.hash
 useEffect(()=>{act('me')},[])
 return <main className={mode==="login"?"profile":"profile customize"}><section className="hero"><div className="art"><Scene/></div><h1>ULTIMA</h1><b className="subbrand">CARD GAME</b><p>Il tuo posto al tavolo.</p></section>
 <section className="panel">{mode&&<form className="profileform" onSubmit={e=>{e.preventDefault();act(mode)}}>
-{mode==='save'?<h2>{name}</h2>:<div className="row">{['register','login'].map((m,i)=><button type="button" className={m===mode?'active':''} key={m} onClick={()=>{M(m);E('')}}>{i?'Accedi':'Registrati'}</button>)}</div>}
+{mode==='save'?<Username name={name} onChange={N} busy={busy}/>:<div className="row">{['register','login'].map((m,i)=><button type="button" className={m===mode?'active':''} key={m} onClick={()=>{M(m);E('')}}>{i?'Accedi':'Registrati'}</button>)}</div>}
 {mode!=='login'&&<><Editor avatar={avatar} A={A} gear={gear}/><label>Colore chat · <b style={{color:chatColors[chatcolor]}}>{name||'Il tuo nome'}</b></label><div className="swatches">{chatColors.map((v,i)=><button type="button" key={v} title={['Bianco','Oro','Ciano','Verde','Rosa','Lilla','Pesca','Blu'][i]} aria-pressed={i===chatcolor} style={{backgroundColor:v}} onClick={()=>setChat(i)}>{chatcolor===i?'✓':''}</button>)}</div></>}
 {mode!=='save'&&<><label>Nome utente</label><input required autoComplete="username" value={name} onChange={e=>N(e.target.value)} minLength={3} maxLength={16} placeholder="3–16 caratteri"/><label>Password</label><input type="password" autoComplete={mode==='login'?'current-password':'new-password'} required value={password} onChange={e=>P(e.target.value)} minLength={8} maxLength={128} placeholder="Almeno 8 caratteri"/></>}
 <p role="alert">{error}</p><button className="main" disabled={busy}>{mode==='save'?'Salva avatar':mode==='login'?'Entra':'Crea account'} →</button>
