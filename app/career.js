@@ -6,7 +6,7 @@ export const flair=[
  ['frame','Bordo aurora',240],['frame','Bordo magma',360],['frame','Bordo prisma',500],
  ['entry','Ingresso cometa',300],['entry','Ingresso portale',400],['entry','Ingresso fulmine',550],
  ['call','ULTIMA glaciale',320],['call','ULTIMA solare',420],['call','ULTIMA arcobaleno',600],
- ['frame','Podio mensile',0],null,['entry','Ingresso polvere di stelle',0]
+ ['frame','Podio mensile',0],null,['entry','Ingresso polvere di stelle',0],['call','ULTIMA! Bufera di Natale',0]
 ]
 export const prizes=[20,40,60,25,100,35,75,'Cosmetico']
 export const labels={frame:'Cornice',entry:'Ingresso',call:'ULTIMA'}

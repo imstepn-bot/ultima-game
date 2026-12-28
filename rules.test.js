@@ -641,13 +641,13 @@ test('Spade e picconi rimossi e rimborsati una volta per acquisto',()=>{
 })
 
 import {winter,knit} from './app/winter.js'
-test('Winter Pass · sessanta premi vincolati ai livelli e ai rispettivi slot',()=>{
+test('Winter Pass · premi invernali vincolati ai livelli e ai rispettivi slot',()=>{
  const t=Date.parse('2027-01-05'),w=wallet({coins:9000},t)
- assert.equal(new Set(winter.map(x=>x.id)).size,60)
+ assert.equal(new Set(winter.map(x=>x.id)).size,62)
  for(const x of [...winter,...knit])assert.throws(()=>change(w,{a:'buy',item:x.id}))
  for(let level=1;level<=30;level++){
  const unlocked=wallet({winter:{tokens:level*100}},t)
- assert.equal(unlocked.owned.length,2*level)
+ assert.equal(unlocked.owned.length,2*level+(level===30?2:0))
  for(const x of winter.filter(y=>y.level===level)){
  change(unlocked,{a:'equip',item:x.id})
  assert.equal(equipped(dress([0,1,1,0,x.g,0,1,1,1,1],unlocked.gear),x.slot).id,x.id)
@@ -701,4 +701,14 @@ test('Il giro raro consegna maschera e maglione insieme anche a chi aveva il mag
  assert.equal(w.gear[g+'-'+slot],prefix+g)
  }
  }
+})
+test('Livello 30 · due corone e chiamata esclusiva anche per i veterani',()=>{
+ const t=Date.parse('2027-01-03'),day='2027-01-03'
+ const w=wallet({winter:{tokens:2999}},t)
+ assert.throws(()=>collect(w,{a:'flair',option:12,price:0},day))
+ const v=wallet(wallet({winter:{tokens:3000},owned:['winter27-0-30','winter27-1-30']},t),t)
+ assert.deepEqual(v.flair,[12])
+ collect(v,{a:'flair',option:12,price:0},day)
+ assert.equal(v.extras.call,13)
+ for(const g of [0,1])assert(v.owned.includes('summit-crown-'+g))
 })

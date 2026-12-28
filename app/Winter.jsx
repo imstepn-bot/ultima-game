@@ -7,6 +7,7 @@ export function Cap({item,back}){
  const {level:n,g}=item,c=g?lilac:n>=16?fire:ice
  if(n===19||n===24&&!g||n===29&&g||n===25||n===4&&!g||n===18&&!g||n===20&&g)return <Headwear n={n} g={g} back={back}/>
  if(n===5&&!g)return <g><path fill="#683d2c" d="M25 92V42Q38 5 110 6T195 43V103L166 80H54Z"/><Pair><rect x="17" y="46" width="32" height="75" rx="14" fill="#b98352"/><circle cx="33" cy="93" r="13" fill="#422e27"/><path d="M33 87V99" stroke="#fdc35d"/></Pair><path d="M32 63Q18 32 48 34Q50 17 75 24Q92 9 110 22Q129 9 147 25Q166 15 174 34Q199 32 188 63L166 58L154 67L133 60L113 66L93 59L72 66L59 58Z" fill="#f3debd"/></g>
+ if(n===30)return <SummitCrown g={g} back={back}/>
  if(n===23)return <WinterHead g={g} back={back}/>
  if(n===4&&g)return <g><path d="M34 89C15 -19 205 -19 186 89" fill="none" stroke={n===4?'white':navy} strokeWidth="11"/><Pair><rect x="17" y="61" width="36" height="55" rx="17" fill={n===4?'#ede7ff':navy}/><Star x={35} y={88} r={13} c={n===4?'#8f62cc':ice}/></Pair>{!g&&!back&&<path d="M186 98Q187 131 131 129h-9" fill="none" strokeWidth="6"/>}</g>
  if(n===6||n===24&&g)return <g><path fill={n===6?(g?'#a16aea':'#667795'):navy} d={g||back?'M41 122Q110 157 179 122L183 155Q110 195 37 155Z':'M46 96L110 113L174 96L162 146L110 166L58 146Z'}/>{g?<><path d="M48 143Q117 178 172 142" stroke={ice} fill="none"/><Star y={151} r={11}/></>:!back&&<path d="M60 116L78 143L82 122L98 142L104 126L117 143L127 123L140 145L159 115L110 129Z" fill="white" strokeWidth="1"/>}</g>
@@ -165,5 +166,20 @@ function Outerwear({n,g,back}){
  <path d="M23 208L55 194" stroke={trim} strokeWidth="7"/></Pair>
  {tech?<><rect x="61" y="164" width="98" height="45" rx="9" fill={navy}/><path d="M66 176H154" stroke={trim} strokeWidth="5"/><path d="M86 202L110 180L120 194L126 187L141 202Z" fill="white"/></>:<><path d="M53 210L110 164L167 210Z" fill={navy}/><path d="M89 184L110 164L134 186L111 180L105 189Z" fill="white"/><Pair><path d="M83 146L79 190" stroke={trim} strokeWidth="5"/></Pair></>}
  </>}
+ </g>
+}
+
+function SummitCrown({g,back}){
+ const rim=g?'#d9fbff':'#ffd466'
+ return <g stroke={g?'#463279':'#402030'} strokeWidth="2.5">
+ <path fill={g?'#ac80ec':'#123f4a'} d={g?'M37 33Q70 58 65 15Q98 55 110 4Q122 55 155 15Q150 58 183 33L166 65Q110 46 54 65Z':'M33 17L66 39L75 10L93 32L110 4L127 32L145 10L154 39L187 17L173 65H47Z'}/>
+ <Pair><path d={g?'M50 54L39 26L74 50L66 13L96 44':'M45 56L34 16L69 43L76 11L98 43'} stroke={rim} strokeWidth="5" fill="none"/>
+ <circle cx="65" cy="29" r="5" fill="#ed345b"/>
+ <path fill="#23a37d" d="M66 31L45 28L50 21L42 11L57 16Z"/></Pair>
+ <path d="M40 49Q110 32 180 49L175 69Q110 54 45 69Z" fill={g?'#693987':'#ad1a38'} stroke={rim} strokeWidth="4"/>
+ <Pair><path d="M52 56L76 51L63 60L89 53" stroke="white" fill="none"/></Pair>
+ <path d="M110 8L134 46L110 71L86 46Z" fill={g?'#5598ed':'#113949'} stroke={rim}/>
+ {!back&&(g?<Star y={43} r={18}/>:<path d="M93 50L107 27L113 38L118 33L128 50Z" fill="white" stroke="none"/>)}
+ <Pair><circle cx="36" cy="17" r="5" fill={rim}/><Star x={80} y={17} r={6}/></Pair>
  </g>
 }

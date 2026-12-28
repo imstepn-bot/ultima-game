@@ -14,3 +14,4 @@ export const winter=names.flatMap((line,g)=>line.split('|').map((name,i)=>{
 export const knit=[0,1].map(g=>({id:'lime-knit-'+g,g,name:'Natale alpino',wheel:true,slot:2,color:'#ba193b',variant:0}))
 export const masks=[0,1].map(g=>({id:'grinch-mask-'+g,g,name:'Maschera del Grinch',wheel:true,slot:0,color:'#85bf36',variant:0}))
 export const holidaySet=[...knit,...masks]
+for(const g of [0,1])winter.push({id:'summit-crown-'+g,g,name:g?'Tiara Aurora':'Corona delle Vette',winter:true,level:30,slot:0,variant:0,color:g?'#a6eeff':'#ffce57'})

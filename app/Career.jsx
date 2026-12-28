@@ -25,9 +25,9 @@ export default function Career({h,send,wheel=false}){
  <div className="winterJackpot"><Player portrait avatar={dress([1,1,1,0,h.avatar?.[4]||0,0,1,1,0,0],{[(h.avatar?.[4]||0)+'-2']:'lime-knit-'+(h.avatar?.[4]||0),[(h.avatar?.[4]||0)+'-0']:'grinch-mask-'+(h.avatar?.[4]||0)})}/><div><b>Grinch + Natale alpino · 10%</b></div></div>
  </div>}
  {tab===2&&<><h3>Vetrina del giorno</h3><small>Cambia a mezzanotte. Gli stili acquistati restano disponibili.</small>
- {[...new Set([...today,...(w.flair||[]),9,11])].filter(i=>flair[i]).map(i=>{
+ {[...new Set([...today,...(w.flair||[]),9,11,12])].filter(i=>flair[i]).map(i=>{
  const [key,name,price]=flair[i],mine=w.flair?.includes(i),active=w.extras?.[key]===i+1
- return <div className="clubRow" key={i}><div><b className={'sample '+key+(i+1)}>{name}</b><small>{labels[key]} · {mine?'Posseduto':price?'Esclusiva di oggi':['Top 3 mensile',null,'Ruota'][i-9]}</small></div>
+ return <div className="clubRow" key={i}><div><b className={'sample '+key+(i+1)}>{name}</b><small>{labels[key]} · {mine?'Posseduto':price?'Esclusiva di oggi':['Top 3 mensile',null,'Ruota','Winter Pass · LV 30'][i-9]}</small></div>
  {(mine||price>0)&&<button disabled={busy||(!mine&&price>w.coins)} onClick={()=>run('flair',{option:i,price,reset:active})}>{mine?active?'Rimuovi':'Attiva':price+' 🪙'}</button>}</div>
  })}</>}
  {tab===3&&<><h3>Ultime 20 mani</h3>{!w.recent?.length&&<p>Completa una mano per iniziare.</p>}

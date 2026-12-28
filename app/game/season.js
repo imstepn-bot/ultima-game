@@ -41,6 +41,7 @@ export function season(w,r){
  })
  s.tokens=Math.min(3000,s.tokens+tokens)
  s.level=Math.floor(s.tokens/100)
+ if(s.level===30){w.flair=[...new Set([...(w.flair||[]),12])]}
  for(const x of winter)if(x.level<=s.level&&!w.owned.includes(x.id))w.owned.push(x.id)
  return tokens
 }

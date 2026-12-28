@@ -402,3 +402,8 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .wheelShortcut{background:linear-gradient(130deg,#882660,#53246e);color:#fff3ce;border:1px solid #ffc96caa;font-weight:900;padding:8px;border-radius:12px}
 .wheelShortcut span{color:#ffdc76;font-size:20px;vertical-align:middle}
 @media(max-width:550px){.winterShortcuts{grid-template-columns:1fr}}
+.call13{isolation:isolate;border:2px solid #fff9db!important;border-radius:14px;padding:5px 9px;background:linear-gradient(165deg,#1d8d85,#08415e 47%,#971532 48%,#de2842)!important;color:white!important;text-shadow:0 2px 2px #331339;box-shadow:0 -4px 0 #cdf8ff,0 0 18px #65ebff}
+.call13::before,.call13::after{content:'❄';display:inline-block;color:#dcffff;margin:0 3px;animation:ultimaSnow 1.3s ease-in-out infinite alternate}
+.call13::after{animation-delay:-.65s}
+@keyframes ultimaSnow{from{transform:translateY(-5px) rotate(-35deg)}to{transform:translateY(4px) rotate(65deg)}}
+@media(prefers-reduced-motion:reduce){.call13::before,.call13::after{animation:none}}
