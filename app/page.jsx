@@ -11,7 +11,7 @@ function Rank({rows=[],short=false}){
 return <section className="rank">{!rows.length&&<p>Il podio aspetta il primo vincitore.</p>}{rows.slice(0,short?3:10).map((x,i)=><div key={i}><strong>{['🥇','🥈','🥉'][i]||i+1}</strong><b>{x.name}</b><span>{x.points!=null?x.points+' pt':x.wins+' '+(x.wins===1?'vittoria':'vittorie')} · {x.games} giocate</span></div>)}</section>}
 import Avatar from './Avatar'
 import Scene,{colors,art} from './Scene'
-const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD','Random'],desc=['10 secondi per giocare.','Solo 5 secondi per turno.','Coppie contrapposte, da 4 a 8 in numero pari.','Chi finisce esce dal turno. Primo +3 pt, altri +1 pt. L’ultimo rimasto perde e prende 0 pt.','3 carte +7 e 3 carte +10. Puoi sommarle tra loro, anche miste. Scegli il colore e fai pescare il prossimo.', 'La modalità viene estratta alla partenza.']
+const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD','Random'],desc=['10 secondi per giocare.','Solo 5 secondi per turno.','Coppie contrapposte, da 4 a 8 in numero pari.','Chi finisce esce dal turno. Primo +3 pt, altri +1 pt. L’ultimo rimasto perde e prende 0 pt.','3 carte +7 e 3 carte +10. Puoi rispondere solo con +7 su +7 e +10 su +10. Scegli il colore e fai pescare il prossimo.', 'La modalità viene estratta alla partenza.']
 const cache={}
 function Card({card,on,style,disabled,order}){let {c,v}=card,k=c+v
 return <button disabled={disabled} className="card" style={style} onClick={on}>{!!order&&<b className="ordinal">{order}°</b>}<img alt={({S:'Blocco',R:'Inverti','★':'Cambio colore','✦':'Pesca'})[v]||v} src={cache[k]??=art(c,v).toDataURL()}/>{v==='✦'&&<small>Pesca</small>}</button>}

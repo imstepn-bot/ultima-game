@@ -2,7 +2,7 @@ export const special = v => ['S','R','+2','★','+4','+7','+10'].includes(v)
 export function legal(card,top,hand,mode,debt,drawn){
   const {c,v}=card
   if(hand.length===1&&special(v))return false
-  if(debt)return (v===top.v&&['+2','+4'].includes(v))||(mode==='HARD'&&['+7','+10'].includes(top.v)&&['+7','+10'].includes(v))
+  if(debt)return v===top.v&&(['+2','+4'].includes(v)||(mode==='HARD'&&['+7','+10'].includes(v)))
   const active=top.color??top.c
   if(v==='+4'&&hand.some(x=>x.c===active))return false
   return c===5||c===active||v===top.v

@@ -295,7 +295,11 @@ test('Rivincite manuali e automatiche cambiano primo e ordine circolare da 2 a 8
 })
 for(const a of ['+7','+10'])for(const b of ['+7','+10'])test('HARD '+a+' → '+b+', somma e pesca automatica',()=>{
  const r=room();r.p[0].hand=[c(a,5),c('2')];r.p[1].hand=[c(b,5),c('8')];r.p[2].hand=[c('+7',5)]
- play(r,{color:1});assert.equal(r.debt,Number(a));assert.equal(r.turn,1)
+ play(r,{color:1})
+ if(a!==b){
+  assert.equal(r.debt,0);assert.equal(r.turn,2);assert.equal(r.p[1].hand.length,2+Number(a));return
+ }
+ assert.equal(r.debt,Number(a));assert.equal(r.turn,1)
  play(r,{color:2});assert.equal(r.p[2].hand.length,1+Number(a)+Number(b));assert.equal(r.debt,0);assert.equal(r.p[1].counter,1)
 })
 import {relics} from './app/shop.js'
