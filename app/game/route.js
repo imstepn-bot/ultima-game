@@ -65,7 +65,7 @@ if(b.a==='style'){
 if(['buy','equip','remove','extra'].includes(b.a)){
  try{const [account]=await db.batch([updateWallet(key,b)])
  return json({account,avatar:dress(avatars,account.gear)})}
- catch(e){return json({error:['Offerta cambiata','Titolo bloccato','Articolo sconosciuto','Monete insufficienti','Articolo da acquistare'].includes(e.message)?e.message:'Acquisto non riuscito'})}
+ catch(e){return json({error:['Prezzo cambiato, aggiorna la pagina','Titolo bloccato','Articolo sconosciuto','Monete insufficienti','Articolo da acquistare'].includes(e.message)?e.message:'Acquisto non riuscito'})}
 }
 if(b.a==='home'){
 const account=u.wallet.login?.day===periods(t)[0]?view(wallet(u.wallet)):(await db.batch([updateWallet(key,{a:'daily'})]))[0]
@@ -116,3 +116,4 @@ return json({chat:chatFor(r,r.p[mine]),globalChat:r.mode==='Squadre'&&r.phase!==
 }
 return json({error:'Riprova'})
 }
+

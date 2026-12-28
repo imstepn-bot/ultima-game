@@ -11,16 +11,11 @@ export const titles=[
 ]
 export const metrics={wins:'vittorie',streak:'vittorie consecutive',sent:'carte fatte pescare',hard:'vittorie HARD',owned:'cosmetici',rating:'punti in classificata'}
 export const goods=[backs,bursts].flatMap((list,t)=>list.slice(1).map((v,i)=>({id:(t?'fx':'deck')+(i+1),slot:t?'fx':'deck',index:i+1,name:t?v:v[0],price:100+i*120})))
-export function deals(day){
- const n=Math.floor(Date.parse(day)/86400000)
- return [0,2,5].map(i=>goods[(n+i)%goods.length].id)
-}
-export function cost(item,day){return deals(day).includes(item.id)?Math.round(item.price*.6):item.price}
 export function allowedTitle(w,i){
  const t=titles[i]
  return !!t&&(!i||(t[1]==='owned'?w.owned.length:w.records?.[t[1]]||0)>=t[2])
 }
-export function purchase(w,b,day){
+export function purchase(w,b){
  w.extras??={}
  if(b.slot==='title'){
   if(!Number.isInteger(b.index)||!allowedTitle(w,b.index))throw Error('Titolo bloccato')
@@ -32,8 +27,8 @@ export function purchase(w,b,day){
   throw Error('Articolo sconosciuto')
  }
  if(!w.owned.includes(x.id)){
-  const price=cost(x,day)
-  if(price!==b.price)throw Error('Offerta cambiata')
+  const price=x.price
+  if(price!==b.price)throw Error('Prezzo cambiato, aggiorna la pagina')
   if(w.coins<price)throw Error('Monete insufficienti')
   w.coins-=price;w.owned.push(x.id)
  }

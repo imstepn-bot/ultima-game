@@ -358,7 +358,7 @@ test('Il pass esteso riconosce i token già accumulati e accredita le nuove miss
  assert.equal(new Set(relics.map(x=>x.id)).size,60)
 })
 import {chatFor} from './app/game/engine.js'
-import {daily,purchase,record,grade,deals,cost,goods,allowedTitle} from './app/perks.js'
+import {daily,purchase,record,grade,goods,allowedTitle} from './app/perks.js'
 test('Messaggi privati solo alla coppia e ULTIMA solo nel feed',()=>{
  const r=room('Squadre',6),sender=r.p[0]
  step(r,{a:'chat',msg:'segreto',channel:'team'},sender.key,9)
@@ -382,10 +382,11 @@ test('Bonus unico, ripartenza dopo una pausa e prezzi decisi dal server',()=>{
  const w=wallet({coins:3000}),day='2026-12-28'
  assert.equal(daily(w,day),15);assert.equal(daily(w,day),0)
  assert.equal(daily(w,'2026-12-29'),20);assert.equal(daily(w,'2027-01-01'),15)
- const item=goods.find(x=>deals(day).includes(x.id)),price=cost(item,day),before=w.coins
- assert.throws(()=>purchase(w,{item:item.id,price:0},day))
- purchase(w,{item:item.id,price},day);purchase(w,{item:item.id,price},day)
- assert.equal(w.coins,before-price);assert.notDeepEqual(deals(day),deals('2026-12-29'))
+ const item=goods[0],price=item.price,before=w.coins
+ assert.throws(()=>purchase(w,{item:item.id,price:0}))
+ assert.throws(()=>purchase(w,{item:item.id,price:Math.round(price*.6)}))
+ purchase(w,{item:item.id,price});purchase(w,{item:item.id,price})
+ assert.equal(w.coins,before-price)
 })
 test('Gradi e statistiche, niente bot in classificata',()=>{
  const r=room();r.phase='wait';r.ranked=true;r.max=8;assert.throws(()=>step(r,{a:'bot'},'a',100))
@@ -466,5 +467,17 @@ test('I cappelli coprono la chioma, gli accessori aperti mantengono il taglio',(
   for(const variant of [0,1,3,4,5,8,10,11])assert(!coversHair({variant,g},9))
   assert.equal(coversHair({variant:13,g},0),!g)
   assert.equal(coversHair({level:12,g},0),!g)
+ }
+})
+
+test('HARD in stanza passa a coppie e torna individuale',()=>{
+ for(const max of [2,3,4,5,6,7,8]){
+  const r={host:'a',phase:'wait',p:[],chat:[],max,choice:'HARD'}
+  step(r,{a:'join',name:'user0'},'a',0)
+  step(r,{a:'setMode',mode:'HARD a coppie'},'a',1)
+  assert.equal(r.choice,'HARD a coppie')
+  assert.equal(r.max,Math.max(4,max+max%2))
+  step(r,{a:'setMode',mode:'HARD'},'a',2)
+  assert.equal(r.choice,'HARD')
  }
 })

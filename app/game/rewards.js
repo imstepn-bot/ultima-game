@@ -60,7 +60,7 @@ export function updateWallet(key,b,insert,result){
   if(result?.forfeit)record(w,result)
   if(!result){
   if(b.a==='daily'&&!daily(w,w.periods[0].id))return view(w)
-  if(b.a==='extra')purchase(w,b,w.periods[0].id)
+  if(b.a==='extra')purchase(w,b)
   else if(b.a!=='daily')change(w,b)
  }
   await client.query('update accounts set wallet=$1 where id=$2',[w,key])
