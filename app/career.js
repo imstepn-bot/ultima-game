@@ -55,9 +55,9 @@ export function collect(w,b,day,now=Date.now(),random=Math.random){
  if(b.a==='podium'){unlock(w,9);return}
  if(b.a==='spin'){
   if(spinReady(w.spin,day,now)>now)throw Error('Giro già usato')
-  const roll=random(),i=roll<.02?7:Math.floor((roll-.02)/.98*prizes.length)
+  const roll=random(),i=roll<.10?7:Math.floor((roll-.10)/.90*prizes.length)
   let amount=prizes[i]
-  if(roll<.02){
+  if(roll<.10){
    const ids=holidaySet.map(x=>x.id)
    if(ids.every(id=>w.owned.includes(id)))amount=250
    else {for(const id of ids)if(!w.owned.includes(id))w.owned.push(id);amount='Maschera del Grinch + maglione Natale alpino'}
@@ -66,7 +66,7 @@ export function collect(w,b,day,now=Date.now(),random=Math.random){
    else unlock(w,11)
   }
   if(typeof amount==='number')w.coins+=amount
-  w.spin={day,i,at:now,label:roll<.02&&typeof amount==="string"?amount:typeof amount==='number'?amount+' monete':flair[11][1]}
+  w.spin={day,i,at:now,label:roll<.10&&typeof amount==="string"?amount:typeof amount==='number'?amount+' monete':flair[11][1]}
   return
  }
  if(b.a==='preset'){

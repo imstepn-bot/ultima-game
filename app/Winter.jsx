@@ -5,12 +5,14 @@ function Star({x=110,y=180,r=14,c='white'}){
 }
 export function Cap({item,back}){
  const {level:n,g}=item,c=g?lilac:n>=16?fire:ice
+ if(n===19||n===24&&!g||n===29&&g||n===25||n===4&&!g||n===18&&!g||n===20&&g)return <Headwear n={n} g={g} back={back}/>
+ if(n===5&&!g)return <g><path fill="#683d2c" d="M25 92V42Q38 5 110 6T195 43V103L166 80H54Z"/><Pair><rect x="17" y="46" width="32" height="75" rx="14" fill="#b98352"/><circle cx="33" cy="93" r="13" fill="#422e27"/><path d="M33 87V99" stroke="#fdc35d"/></Pair><path d="M32 63Q18 32 48 34Q50 17 75 24Q92 9 110 22Q129 9 147 25Q166 15 174 34Q199 32 188 63L166 58L154 67L133 60L113 66L93 59L72 66L59 58Z" fill="#f3debd"/></g>
  if(n===23)return <WinterHead g={g} back={back}/>
- if(n===4&&g||n===19)return <g><path d="M34 89C15 -19 205 -19 186 89" fill="none" stroke={n===4?'white':navy} strokeWidth="11"/><Pair><rect x="17" y="61" width="36" height="55" rx="17" fill={n===4?'#ede7ff':navy}/><Star x={35} y={88} r={13} c={n===4?'#8f62cc':ice}/></Pair>{!g&&!back&&<path d="M186 98Q187 131 131 129h-9" fill="none" strokeWidth="6"/>}</g>
- if(n===6||n===24)return <g><path fill={n===6?(g?'#a16aea':'#667795'):navy} d={g||back?'M41 122Q110 157 179 122L183 155Q110 195 37 155Z':'M46 96L110 113L174 96L162 146L110 166L58 146Z'}/>{g?<><path d="M48 143Q117 178 172 142" stroke={ice} fill="none"/><Star y={151} r={11}/></>:!back&&<path d="M60 116L78 143L82 122L98 142L104 126L117 143L127 123L140 145L159 115L110 129Z" fill="white" strokeWidth="1"/>}</g>
+ if(n===4&&g)return <g><path d="M34 89C15 -19 205 -19 186 89" fill="none" stroke={n===4?'white':navy} strokeWidth="11"/><Pair><rect x="17" y="61" width="36" height="55" rx="17" fill={n===4?'#ede7ff':navy}/><Star x={35} y={88} r={13} c={n===4?'#8f62cc':ice}/></Pair>{!g&&!back&&<path d="M186 98Q187 131 131 129h-9" fill="none" strokeWidth="6"/>}</g>
+ if(n===6||n===24&&g)return <g><path fill={n===6?(g?'#a16aea':'#667795'):navy} d={g||back?'M41 122Q110 157 179 122L183 155Q110 195 37 155Z':'M46 96L110 113L174 96L162 146L110 166L58 146Z'}/>{g?<><path d="M48 143Q117 178 172 142" stroke={ice} fill="none"/><Star y={151} r={11}/></>:!back&&<path d="M60 116L78 143L82 122L98 142L104 126L117 143L127 123L140 145L159 115L110 129Z" fill="white" strokeWidth="1"/>}</g>
  if(n===7)return <g><circle cx="158" cy="43" r="20" fill="#8061ad"/><Star x={158} y={43} r={23}/><path d="M158 60l-6 15 6 8 6-8Z" fill={ice}/></g>
  if(n===13&&g)return <g><path fill={lilac} d="M46 18L76 35L89 11L110 30L132 11L146 35L175 18L159 58H61Z"/><path fill={ice} d="M110 2L128 32L110 58L92 32Z"/><Star y={33} r={12}/></g>
- if(n===29||g&&n===18)return <g><path d="M33 78L110 70L187 78V101L173 116H132L110 102L88 116H47L33 101Z" fill={back?navy:g?'#5049cc':'#cb4317'} strokeWidth={n===18?8:4}/>{!back&&<><path d="M39 82L108 76L178 82L163 90L72 98L45 108Z" fill={g?ice:'#ffc842'} stroke="none"/><path d="M60 103L81 81M81 98L96 81" stroke="white" strokeWidth="5"/></>}</g>
+ if(n===29&&!g||g&&n===18)return <g><path d="M33 78L110 70L187 78V101L173 116H132L110 102L88 116H47L33 101Z" fill={back?navy:g?'#5049cc':'#cb4317'} strokeWidth={n===18?8:4}/>{!back&&<><path d="M39 82L108 76L178 82L163 90L72 98L45 108Z" fill={g?ice:'#ffc842'} stroke="none"/><path d="M60 103L81 81M81 98L96 81" stroke="white" strokeWidth="5"/></>}</g>
  const hard=n===20||n===13
  return <g>
  {n===5&&g&&<circle cx="110" cy="16" r="15" fill="white"/>}
@@ -24,6 +26,7 @@ export function Cap({item,back}){
 }
 export function Coat({item,back}){
  const {level:n,g,wheel}=item
+ if(!wheel&&[7,8,9,21,28].includes(n)||n===22&&g)return <Outerwear n={n} g={g} back={back}/>
  const c=wheel?'#fff2d6':g?lilac:n>15?fire:ice
  const base=wheel?'#bd1738':g?({8:'#fff8eb',9:'#966ae4',14:'#7d69d8',15:'#efefff',21:'#cddafe',22:'#c597eb',28:'#353754',30:'#e8faff'})[n]:({9:'#5183ac',25:fire,28:fire})[n]||navy
  return <g transform={back?'translate(0 -38)':undefined}>
@@ -111,5 +114,56 @@ function Tailoring({n,g,c,back}){
  {n===25&&<><path d="M33 140L110 180L187 140L140 128H80Z" fill={navy}/><Pair><path d="M14 174L55 192M8 194L51 210" stroke="white" strokeWidth="8"/></Pair></>}
  {n===30&&<Pair><path d="M41 147L17 106L49 115L94 148L84 169Z" fill={g?'#9483d2':fire}/><path d="M32 123L79 160" stroke="white" strokeWidth="4"/></Pair>}
  {n===7&&<path fill="#99afcf" d="M22 172L81 208L95 200L40 169Z"/>}
+ </g>
+}
+
+function Headwear({n,g,back}){
+ if(n===19)return <g>
+ <path d="M29 87C10 -18 210 -18 191 87" stroke={g?'#e08acb':navy} strokeWidth="14" fill="none"/>
+ <path d="M25 67C25 -11 195 -11 195 67" stroke={g?'white':fire} strokeWidth="3" fill="none"/>
+ <Pair>{g?<><path d="M39 42L39 9L75 24Z" fill="#ffbada"/><circle cx="33" cy="83" r="24" fill="#f3edff"/><circle cx="33" cy="83" r="17" fill="#805ec2"/><path d="M41 72Q23 88 45 90Q22 103 20 82Q21 69 41 72" fill={ice} stroke="none"/></>:<><rect x="14" y="52" width="36" height="62" rx="12" fill="#384454"/><rect x="11" y="61" width="28" height="44" rx="8" fill="#101825"/><path d="M18 82V92M24 70V95M30 77V89" stroke={fire}/></>}</Pair></g>
+ if(n===24||n===29)return back?null:<g>
+ <path d="M36 88H184" stroke={g?'#d07887':'#242634'} strokeWidth="6"/>
+ <Pair>{g?<path d="M107 89Q83 77 45 75Q52 119 83 116Q106 115 107 89" fill="#953368" stroke="#ffcba3" strokeWidth="5"/>:<><circle cx="80" cy="93" r="25" fill="#254467" strokeWidth="6"/><circle cx="80" cy="93" r="20" fill="#0b223d" stroke={ice}/></>}
+ <path d="M65 98L80 83M76 102L86 92" stroke={g?'#ffbadf':ice} strokeWidth="4"/></Pair></g>
+ if(n===25)return <g><path fill="#81294e" d="M38 60C-3 16 104 14 150 8Q213 4 200 44L169 66Z"/><path fill="#c95481" d="M33 45Q64 15 163 17Q183 16 192 30Q95 28 33 54Z" stroke="none"/><path d="M36 51Q109 36 183 49L175 66Q110 54 41 68Z" fill="#571743"/><Star x={155} y={45} c="#ffdf91"/></g>
+ if(n===20)return <g><path d="M24 99Q8 5 111 5T196 99L170 87L162 60H58L50 87Z" fill="#effaff"/><Pair><path d="M38 57L68 19L50 58Z" fill={lilac}/><circle cx="35" cy="87" r="16" fill="#755fae"/><path d="M77 23L89 40" stroke={navy} strokeWidth="7"/></Pair><Star y={38} c="#8462bd"/></g>
+ if(n===18)return <g><path d="M32 58Q40 7 110 7Q178 7 187 59Z" fill="#254355"/><path d="M33 53H186L217 69L181 75L102 61H33Z" fill={fire}/><path d="M73 46L99 19L118 38L134 26L149 46Z" fill="white"/></g>
+ return <g><path fill="#26313d" d="M36 60Q26 9 110 7Q186 6 185 60Z"/><rect x="27" y="43" width="166" height="29" rx="9" fill="#141e2e"/>{Array.from({length:16},(_,i)=><path key={i} d={'M'+(35+i*10)+' 49v16'} stroke="#414958"/>)}<rect x="126" y="40" width="28" height="34" rx="3" fill="#de773d"/><path d="M131 63L140 50L149 63Z" fill={navy}/></g>
+}
+function Outerwear({n,g,back}){
+ const leather=n===7||n===22,snow=n===8,coat=n===9,tech=n===28
+ const base=leather?(g?'#702138':'#171e2b'):snow?'#f6fcff':coat?(g?'#ac80cc':'#1c4751'):tech?(g?'#dff9ff':'#ff793d'):g?'#3941a5':'#057d84'
+ const trim=g?'#ffaacc':'#ffb337',metal=g?'#ffe5ac':'#c6daed'
+ return <g transform={back?'translate(0 -38)':undefined} strokeWidth="2.5">
+ <path d="M4 216Q2 147 47 139L74 125H146L173 139Q218 147 216 216Z" fill={base}/>
+ <Pair><path d="M45 145Q64 164 49 216H6Q7 152 45 145" fill={base}/><path d="M16 174L39 153L50 157L31 164L19 190Z" fill="#ffffff49" stroke="none"/><path d="M14 207L53 177L46 211Z" fill="#12224526" stroke="none"/></Pair>
+ {leather&&<>
+ <Pair><path d="M11 174L24 144L55 135L66 154L43 165Z" fill={g?'#9c4155':'#30374a'}/><path d="M25 150L52 145M21 157L55 151M20 164L42 158" stroke={metal} strokeWidth="1.6"/></Pair>
+ <path d="M63 126L141 129L102 213Z" fill="#0d131e"/>
+ <path d="M37 118L76 125L113 182L54 159L71 146L42 148ZM181 119L144 124L89 211L163 164L146 148L174 151Z" fill={g?'#b54665':'#3c4555'} stroke={metal}/>
+ <path d="M91 214L148 135M136 196L162 185" stroke={metal} strokeDasharray="2 3" strokeWidth="4"/>
+ <Pair><circle cx="70" cy="158" r="4" fill={metal}/><path d="M8 189L46 201" stroke={metal}/></Pair>
+ {g&&<path d="M135 170l15 5-10 15-12-9Z" fill="#ffbaca"/>}</>}
+ {snow&&<>
+ <path d="M62 144L32 205L55 214L89 152Z" fill={g?'#c73d85':'#b42a32'}/>
+ <path d="M44 120Q110 146 176 120L184 151Q110 186 36 151Z" fill={g?'#df5894':'#c12432'}/>
+ <path d="M43 143Q110 169 177 143" stroke="white" fill="none" strokeWidth="5"/>
+ <Pair><circle cx="89" cy="179" r="5" fill={navy}/><circle cx="73" cy="189" r="5" fill="#ff9da8" stroke="none"/><Star x={30} y={182} c="#80bfe4" r={12}/></Pair>
+ <path d="M106 181L137 190L105 193Z" fill="#ff8419"/>
+ <path d="M86 196Q110 218 134 196" stroke={navy} strokeWidth="5" strokeDasharray="1 9" fill="none"/>
+ {g&&<path fill="#ffdf8a" d="M144 168L130 158V179L145 174L158 182V158Z"/>}</>}
+ {coat&&<>
+ <Pair><path fill={g?'#f8ebff':'#b9a489'} d={g?'M42 110Q7 125 29 146Q12 173 51 174Q78 197 110 157L64 122Z':'M33 104L79 131L110 161L64 189L72 160L33 154Z'}/>
+ <path d="M47 132L61 148L49 145L60 161" fill="none" stroke="#ffffffa0"/>
+ {[179,201].map(y=><circle key={y} cx="93" cy={y} r="6" fill={metal}/>)}</Pair>
+ <path d="M110 165V216" stroke="#352544"/>{g&&<Star y={163} c="#ffe78d"/>}
+ </>}
+ {g&&n===21?<><path fill="#94f0f3" d="M28 148Q4 105 53 111L110 161L167 111Q216 105 192 148L147 181H73Z"/><path d="M9 199L89 161L121 176L209 149L211 181L134 209L95 193L12 215Z" fill="#e984c2"/><path d="M70 147L85 194M150 147L135 194" stroke="white" strokeWidth="5"/><Star x={155} y={179} r={13}/></>:!coat&&!snow&&!leather&&<>
+ <Pair><path d="M41 145L20 100L63 121L110 157L90 174Z" fill={tech?navy:g?'#89ebed':'#ffb943'}/>
+ <path d="M13 163L55 150L35 172L88 163L21 203Z" fill={tech?g?'#8570e6':'#142232':'white'}/>
+ <path d="M23 208L55 194" stroke={trim} strokeWidth="7"/></Pair>
+ {tech?<><rect x="61" y="164" width="98" height="45" rx="9" fill={navy}/><path d="M66 176H154" stroke={trim} strokeWidth="5"/><path d="M86 202L110 180L120 194L126 187L141 202Z" fill="white"/></>:<><path d="M53 210L110 164L167 210Z" fill={navy}/><path d="M89 184L110 164L134 186L111 180L105 189Z" fill="white"/><Pair><path d="M83 146L79 190" stroke={trim} strokeWidth="5"/></Pair></>}
+ </>}
  </g>
 }

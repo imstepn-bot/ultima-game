@@ -668,14 +668,14 @@ test('Missioni distinte, rotazione Roma e premi una tantum',()=>{
  const end=wallet(w,Date.parse('2027-03-20T23:00Z'),match)
  assert(end.winter.ended);assert.equal(end.winter.tokens,w.winter.tokens)
 })
-test('Ruota · 2%, doppione e intervallo mobile',()=>{
+test('Ruota · 10%, doppione e intervallo mobile',()=>{
  const w=wallet({}),t=Date.parse('2027-01-10T22:59Z')
- collect(w,{a:'spin'},'2027-01-10',t,()=>.01999)
+ collect(w,{a:'spin'},'2027-01-10',t,()=>.09999)
  assert(knit.every(x=>w.owned.includes(x.id)))
  assert.throws(()=>collect(w,{a:'spin'},'2027-01-11',t+86399999))
  collect(w,{a:'spin'},'2027-01-11',t+86400000,()=>0)
  assert.equal(w.coins,400)
- collect(w,{a:'spin'},'2027-01-12',t+172800000,()=>.02)
+ collect(w,{a:'spin'},'2027-01-12',t+172800000,()=>.10)
  assert.equal(w.coins,420)
 })
 test('Premio 23 intero per entrambi, compatibile con i vecchi look',()=>{

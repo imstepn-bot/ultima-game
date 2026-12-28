@@ -22,8 +22,8 @@ export default function Career({h,send,wheel=false}){
  {tab===1&&<div className="wheelRoom"><p>Un giro ogni 24 ore {used&&w.spin.at&&<b>· {[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':')}</b>}</p>
  <div className="wheel" style={{transform:'rotate('+(used?(roll?1440:0)-w.spin.i*45:0)+'deg)'}}>{prizes.map((x,i)=><b key={i} style={{transform:'rotate('+i*45+'deg) translateY(-78px)'}}>{i===7?'✦':x}</b>)}</div>
  <button className="main" disabled={busy||used} onClick={()=>{R(true);run('spin')}}>{used?'Vinto · '+w.spin.label:'Gira gratis'}</button>
- <div className="winterJackpot"><Player portrait avatar={dress([1,1,1,0,h.avatar?.[4]||0,0,1,1,0,0],{[(h.avatar?.[4]||0)+'-2']:'lime-knit-'+(h.avatar?.[4]||0),[(h.avatar?.[4]||0)+'-0']:'grinch-mask-'+(h.avatar?.[4]||0)})}/><div><b>Grinch + Natale alpino · 2%</b><br/><small>{w.owned.includes('grinch-mask-0')?'✓ Guardaroba · Accessori testa e Abiti':'Maschera e maglione in un solo giro'}</small></div></div>
- <p>✦ 2% set completo per entrambi i personaggi (250 monete se già tuo). Il restante 98% è diviso in parti uguali fra i sette premi in monete e l’ingresso Polvere di stelle oppure 150 monete se lo possiedi già.</p></div>}
+ <div className="winterJackpot"><Player portrait avatar={dress([1,1,1,0,h.avatar?.[4]||0,0,1,1,0,0],{[(h.avatar?.[4]||0)+'-2']:'lime-knit-'+(h.avatar?.[4]||0),[(h.avatar?.[4]||0)+'-0']:'grinch-mask-'+(h.avatar?.[4]||0)})}/><div><b>Grinch + Natale alpino · 10%</b></div></div>
+ </div>}
  {tab===2&&<><h3>Vetrina del giorno</h3><small>Cambia a mezzanotte. Gli stili acquistati restano disponibili.</small>
  {[...new Set([...today,...(w.flair||[]),9,11])].filter(i=>flair[i]).map(i=>{
  const [key,name,price]=flair[i],mine=w.flair?.includes(i),active=w.extras?.[key]===i+1

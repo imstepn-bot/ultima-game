@@ -1,6 +1,6 @@
 const names=[
- 'Polar Fade|Blue Hawk|Steel Back|Blackout|Ranger|Fang|Raven|Nordic|Tundra|Wolf Eyes|Blizzard|Howl|Iron Jarl|Frost Arm|Frost Warden|Halfpipe|Static|Rider|Radio|Drop In|Varsity|Summit|Arctic Wolf|Night Run|Switch|Grind|Turbo|Off Piste|Fire Lens|King of Park',
- 'Ice Blue|Snow White|Silver Frost|Polar|Pompon|Aurora|Stella|Snow Knit|Frost|Crystal Eyes|Snowfall|Crystals|Ice Crown|Borealis|Snow Legend|Icy Blonde|Glacier Blue|Alpine|Bass|Summit|Board Rider|Puffer|Aurora Bow|Slalom|Freestyle|Powder|Ice Trail|Avalanche|Neon|Snowboard Champion'
+ 'Polar Fade|Blue Hawk|Steel Back|Blackout|Ranger|Fang|Black Ice · Pelle|Snowman Club|Cappotto Artico|Wolf Eyes|Blizzard|Howl|Iron Jarl|Frost Arm|Frost Warden|Halfpipe|Static|Rider|Studio Bass|Drop In|Slalom Pro|Summit|Arctic Wolf|Glacier Specs|Switch|Grind|Turbo|Off Piste|Fire Lens|King of Park',
+ 'Ice Blue|Snow White|Silver Frost|Polar|Pompon|Aurora|Stella|Miss Snow|Cappotto Aurora|Crystal Eyes|Snowfall|Crystals|Ice Crown|Borealis|Snow Legend|Icy Blonde|Glacier Blue|Alpine|Lunar Beats|Summit|Glacier Ride|Pelle Bordeaux|Aurora Bow|Slalom|Basco Paris|Powder|Ice Trail|Avalanche|Rose Glass|Snowboard Champion'
 ]
 const slots=[
  [3,3,3,0,0,0,2,2,2,13,14,14,0,16,2,3,3,0,0,0,2,2,0,0,2,14,14,2,0,2],
