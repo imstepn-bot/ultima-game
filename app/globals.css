@@ -538,3 +538,8 @@ main.winterHome{gap:32px;justify-content:center}
 }
 .playHub>.stats{display:none}
 @media(max-width:900px){.playHub>.stats{display:flex;gap:22px;margin:18px 0}.playHub>.stats strong{text-align:center}}
+.shopTools{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:12px}
+.shopTools button{background:linear-gradient(130deg,#59349b,#382362);font-size:14px;padding:12px 6px}
+.career .clubTabs{margin:8px 0 16px}
+.career .numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.career .numbers>div{padding:10px 3px;overflow-wrap:anywhere;font-size:12px}

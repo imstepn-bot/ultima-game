@@ -50,7 +50,7 @@ export function Studio({h,send,open}){
  const active=x=>x.creature?gear[g+'-4']===x.id:baseHead(x)?(x.i?gear[g+'-12']==='classic-'+g+'-'+x.i:!gear[g+'-12']):x.base?!(field===9&&gear[g+'-13'])&&(!gear[g+'-'+slot]||slot==null)&&selected===x.i:gear[g+'-'+(gear[g+'-4']&&fits(x,g,12)?12:x.slot)]===x.id
  const [pane,P]=useState(0)
  const nav=<div className="styleLinks wardrobeNav">{[[0,'Avatar'],[2,'★ Titoli'],[4,'✦ Animazioni di vittoria']].map(([id,label])=><button key={id} aria-pressed={pane===id} onClick={()=>P(id)}>{label}</button>)}</div>
- if(pane)return <>{nav}<Club key={pane} embedded start={pane} h={h} send={send}/></>
+ if(pane)return <>{nav}{pane===4&&<button className="tryGift" onClick={()=>open('Animazioni di vittoria')}>Scopri le animazioni in negozio →</button>}<Club key={pane} ownedOnly start={pane} h={h} send={send}/></>
  return <>{nav}<div className="studioGrid"><div className="doll">
  <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={i} className={g===i?'active':''} onClick={()=>V(edit(v,4,i))}>{l}</button>)}</div>
  <div className="stage" style={{'--bg':backgrounds[v[8]]}}>{side===1?<Back avatar={look}/>:<Player portrait={side===0} count={5} avatar={look}/>}</div>

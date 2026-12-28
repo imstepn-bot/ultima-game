@@ -15,6 +15,7 @@ function cleanGear(gear){
 }
 export function wallet(data={},t=Date.now(),result){
  const w={coins:150,owned:[],gear:{},...data}
+ if(w.extras?.deck!=null){w.extras={...w.extras};delete w.extras.deck}
  for(const id of new Set(w.owned))w.coins+=retired.get(id)||0
  w.owned=w.owned.filter(id=>!retired.has(id)&&!retiredSkin(id))
  w.gear=cleanGear(w.gear)
@@ -39,12 +40,12 @@ export function wallet(data={},t=Date.now(),result){
  w.periods=periods(t).map((id,i)=>track(w.periods?.[i],id,result))
  const tokens=season(w,result)
  if(result){
-  let base=result.win?50:0,{bonus,completed,xp}=earn(w,result,t,w.periods[2].id)
+  let base=result.win?50:0,{bonus,completed}=earn(w,result,t,w.periods[2].id)
   w.periods.forEach((p,i)=>missions(p,i).forEach(({k,target,price,title,value})=>{
    if(value>=target&&!p[k+'Paid']){p[k+'Paid']=true;bonus+=price;completed.push(title)}
   }))
   w.coins+=base+bonus
-  w.last={xp,winterTokens:tokens,rating:record(w,result),base,bonus,completed,match:result.match}
+  w.last={winterTokens:tokens,rating:record(w,result),base,bonus,completed,match:result.match}
  }
  return w
 }

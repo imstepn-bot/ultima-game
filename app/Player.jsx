@@ -12,7 +12,7 @@ import {tones,hairs,shirts,eyes,eyeColor,eyeShape,full,coversHair} from './look'
 function shade(color,factor){
 return '#'+color.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*factor).toString(16).padStart(2,'0')).join('')
 }
-export default function Player({mood,avatar,deck=0,index=0,count=5,portrait=false,garment=false}){
+export default function Player({mood,avatar,index=0,count=5,portrait=false,garment=false}){
 const [s,h,c,a,g,f,baseCut,outfit,bg,eye]=avatar?full(avatar):[index%4,index%4,index%5,0,index%2,index%3,index%5,index%4,0,index%5],skin=tones[s],cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||(equipped(avatar,3)?.winter?equipped(avatar,3).color:hairs[h]),coat=suit?.color||shirts[c],id='toon'+useId().replace(/:/g,'')
 const special=equipped(avatar,13)
 const shape=special?(g?1:2):eyeShape(eye),iris=special?(g?'#9061ff':'#33dbff'):eyes[eyeColor(eye)]
@@ -66,7 +66,7 @@ return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 {!fitted&&equipped(avatar,3)?.winter&&<g fill="none" strokeWidth="4" stroke={equipped(avatar,3).level===17?'#ff7b12':'#fff9'}><path d={equipped(avatar,3).level===1?'M46 57L60 45L64 53L80 41':equipped(avatar,3).level===17?'M56 40L68 28L79 38L90 21L101 33L117 20L131 31L148 23':'M64 42L84 31M96 35L114 24'}/></g>}
  {helmet&&<Helmet/>}{glasses&&<Glasses/>}{!helmet&&!glasses&&(hat?<Accessories item={hat}/>:<Extras g={g} a={a}/>)}
 <Aura item={equipped(avatar,14)}/></>}
-{!portrait&&count>0&&<>{Array.from({length:count},(_,j)=><g key={j} transform={'rotate('+((j-(count-1)/2)*Math.min(14,72/Math.max(1,count-1)))+' 110 225)'}><rect x="84" y="123" width="52" height="76" rx="6" fill="white"/><rect x="87" y="126" width="46" height="70" rx="4" fill={backs[deck][1]} stroke="none"/><text x="110" y="172" textAnchor="middle" fontSize="30" fill={backs[deck][2]} stroke="none">{backs[deck][3]}</text></g>)}
+{!portrait&&count>0&&<>{Array.from({length:count},(_,j)=><g key={j} transform={'rotate('+((j-(count-1)/2)*Math.min(14,72/Math.max(1,count-1)))+' 110 225)'}><rect x="84" y="123" width="52" height="76" rx="6" fill="white"/><rect x="87" y="126" width="46" height="70" rx="4" fill={backs[0][1]} stroke="none"/><text x="110" y="172" textAnchor="middle" fontSize="30" fill={backs[0][2]} stroke="none">{backs[0][3]}</text></g>)}
 {mob?.racing&&<Gloves item={mob} count={count}/>}
 {!mob&&[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}><path d="M43 198Q50 164 72 165L93 161Q103 165 92 171Q104 174 95 181Q103 187 86 190Q86 199 65 204Z" fill={ref(0)}/><path d="M92 171L75 174M95 181L77 184M86 190L78 192" stroke={shade(skin,.62)} strokeWidth="2"/><path d="M12 214Q20 192 43 178L72 203 67 214Z" fill={ref(2)}/></g>)}
 </>}</g></svg>}

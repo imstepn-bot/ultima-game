@@ -19,8 +19,7 @@ export function earn(w,result,t,month){
  const c=w.career??={}
  const add=(k,n)=>c[k]=(c[k]||0)+n
  const m=result.metrics||{}
- const xp=20+(result.win?30:0)+(result.mvp?15:0)
- add('xp',xp);add('games',1);add('wins',+result.win);add('mvp',+!!result.mvp)
+ add('games',1);add('wins',+result.win);add('mvp',+!!result.mvp)
  for(const k of ['played','draws','hits','misses','time','turns','sent'])add(k,m[k]||0)
  if(!result.win&&m.near)add('near',1)
 
@@ -39,14 +38,14 @@ export function earn(w,result,t,month){
   pair.history=[{time:t,mode:result.hardPair?'HARD a coppie':result.mode,win:result.win},...(pair.history||[])].slice(0,10)
   pair.games++;pair.wins+=+result.win
  }
- w.recent=[{time:t,mode:result.hardPair?'HARD a coppie':result.mode,win:result.win,versus:result.versus,mvp:result.mvp,xp,played:m.played,draws:m.draws},...(w.recent||[])].slice(0,20)
+ w.recent=[{time:t,mode:result.hardPair?'HARD a coppie':result.mode,win:result.win,versus:result.versus,mvp:result.mvp,played:m.played,draws:m.draws},...(w.recent||[])].slice(0,20)
  let bonus=0
  const completed=[]
  w.badges??=[]
  milestones.forEach(([key,n,coins,title],i)=>{
   if(c[key]>=n&&!w.badges.includes(i)){bonus+=coins;w.badges.push(i);completed.push(title)}
  })
- return {bonus,completed,xp}
+ return {bonus,completed}
 }
 function unlock(w,id){
  const ids=w.flair??=[]
