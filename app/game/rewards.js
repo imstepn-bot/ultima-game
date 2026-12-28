@@ -1,7 +1,7 @@
 import {wear} from '../creatures.js'
 import {earn,collect} from '../career.js'
 import {daily,purchase,record} from '../perks.js'
-import {retiredSkin,missions,track,season} from './season.js'
+import {creditMission,retiredSkin,missions,track,season} from './season.js'
 import {catalog,fits,putOn} from '../shop.js'
 const format=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'})
 export function periods(t){
@@ -47,7 +47,7 @@ export function wallet(data={},t=Date.now(),result){
  if(result){
   let base=result.win?50:0,{bonus,completed}=earn(w,result,t,w.periods[2].id)
   w.periods.forEach((p,i)=>missions(p,i).forEach(({k,target,price,title,value})=>{
-   if(value>=target&&!p[k+'Paid']){p[k+'Paid']=true;bonus+=price;completed.push(title)}
+   if(value>=target&&creditMission(p,k)){bonus+=price;completed.push(title)}
   }))
   w.coins+=base+bonus
   w.last={winterTokens:tokens,rating:record(w,result),base,bonus,completed,match:result.match}

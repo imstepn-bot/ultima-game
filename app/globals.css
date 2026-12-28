@@ -643,3 +643,10 @@ main.winterHome{gap:32px;justify-content:center}
 .inventory .wardrobeZones.withJewels button:nth-child(n){grid-column:span 3;font-size:clamp(11px,3vw,14px);padding:10px 0}
 .inventory .wardrobeZones.withJewels button:nth-child(n+5){grid-column:span 4}
 .inventory .wardrobeZones.withJewels button:nth-child(n+6):not([aria-pressed=true]){color:#ffcae9;background:#502450}
+.colorGuide{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.colorGuide span{display:flex;align-items:center;gap:6px;font-size:14px;background:#ffffff0d;padding:5px 9px;border-radius:12px}
+.colorGuide b,.board .card .colorMark{display:grid;place-items:center;line-height:1;color:#fff;background:#100b25;border:1px solid #fff;border-radius:5px;font-family:Arial,sans-serif;font-style:normal}
+.colorGuide b{height:24px;width:24px}
+.board .card .colorMark{position:absolute;left:4%;bottom:6%;width:40%;aspect-ratio:1;font-size:clamp(11px,2.1cqw,22px);pointer-events:none}
+.board .rack .card:disabled:has(.colorMark){filter:none}
+.board .rack .card:disabled:has(.colorMark) img{filter:brightness(.58)}

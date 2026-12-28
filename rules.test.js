@@ -669,14 +669,14 @@ test('Missioni distinte, rotazione Roma e premi una tantum',()=>{
  const end=wallet(w,Date.parse('2027-01-31T23:00Z'),match)
  assert(end.winter.ended);assert.equal(end.winter.tokens,w.winter.tokens)
 })
-test('Ruota · 10%, doppione e intervallo mobile',()=>{
+test('Ruota · 20%, doppione e intervallo mobile',()=>{
  const w=wallet({}),t=Date.parse('2027-01-10T22:59Z')
- collect(w,{a:'spin'},'2027-01-10',t,()=>.09999)
+ collect(w,{a:'spin'},'2027-01-10',t,()=>.19999)
  assert(knit.every(x=>w.owned.includes(x.id)))
  assert.throws(()=>collect(w,{a:'spin'},'2027-01-11',t+86399999))
  collect(w,{a:'spin'},'2027-01-11',t+86400000,()=>0)
  assert.equal(w.coins,400)
- collect(w,{a:'spin'},'2027-01-12',t+172800000,()=>.10)
+ collect(w,{a:'spin'},'2027-01-12',t+172800000,()=>.20)
  assert.equal(w.coins,420)
 })
 test('Premio 23 intero per entrambi, compatibile con i vecchi look',()=>{
@@ -913,4 +913,49 @@ test('Missioni · tutte e 18 ottenibili una volta per periodo dopo il reset',()=
  assert.equal(next.last.winterTokens,0)
  assert.equal(next.last.bonus,0)
  assert.equal(next.winter.tokens,75+1080)
+})
+
+test('Bis · le 18 missioni già pagate ripartono una sola volta e le originali restano salvate',()=>{
+ const t=Date.parse('2026-12-29T11:00Z')
+ const play=i=>({win:true,mode:['Classica','Veloce','Squadre','HARD'][i%4],calls:3,multi:3,metrics:{turns:10,played:12}})
+ let w=wallet({},t)
+ for(let i=0;i<30;i++)w=wallet(w,t,play(i))
+ for(const p of [...w.periods,...w.winter.periods])delete p.replay
+ const original=structuredClone(w)
+ w=wallet(w,t)
+ assert.equal(w.coins,original.coins)
+ assert.equal(w.winter.tokens,original.winter.tokens)
+ for(const list of [view(w).challenges,view(w).winterMissions])assert.ok(list.flat().every(m=>m.title.includes('Bis')&&m.value===0))
+ for(let i=0;i<30;i++)w=wallet(w,t,play(i))
+ assert.equal(w.winter.tokens,original.winter.tokens+1080)
+ for(const p of [...w.periods,...w.winter.periods]){
+  for(const key of p.replay.keys)assert.ok(p[key+'Paid']&&p.replay[key+'Paid'])
+ }
+ const next=wallet(w,t,play(0))
+ assert.equal(next.last.bonus,0)
+ assert.equal(next.last.winterTokens,0)
+ const tomorrow=view(wallet(w,t+86400000))
+ for(const list of [tomorrow.challenges,tomorrow.winterMissions]){
+  assert.ok(list[0].every(m=>m.value===0&&!m.title.includes('Bis')))
+  assert.ok(list[1].every(m=>m.value===m.target))
+ }
+})
+test('Il bis non tocca gli obiettivi in corso',()=>{
+ const t=Date.parse('2026-12-29T11:00Z')
+ const w=wallet({},t,{mode:'Classica',metrics:{played:1,turns:1}})
+ for(const p of [...w.periods,...w.winter.periods])delete p.replay
+ const old=view(w),updated=view(wallet(w,t))
+ assert.deepEqual(updated.challenges,old.challenges)
+ assert.deepEqual(updated.winterMissions,old.winterMissions)
+})
+test('Ruota · un giro sbloccato, poi 24 ore e 20% esatto su 1000 estrazioni uniformi',()=>{
+ let won=0
+ const t=Date.parse('2026-12-29T11:00Z'),day='2026-12-29'
+ for(let i=0;i<1000;i++){
+  const w={owned:[],coins:0,spin:{day,at:t-1,free:true}}
+  collect(w,{a:'spin'},day,t,()=>(i+.5)/1000)
+  if(w.owned.includes('grinch-mask-0'))won++
+  if(i===0)assert.throws(()=>collect(w,{a:'spin'},day,t+86399999))
+ }
+ assert.equal(won,200)
 })

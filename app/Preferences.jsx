@@ -1,5 +1,5 @@
 import {useState,useEffect} from 'react'
-import {clothColors} from './hand'
+import {clothColors,names} from './hand'
 import {titles} from './perks'
 import Player from './Player'
 
@@ -8,9 +8,12 @@ export function useDevice(key,initial){
  useEffect(()=>{try{localStorage.setItem('ultima.'+key,JSON.stringify(value))}catch{}},[value,key])
  return [value,set]
 }
+export const colorMarks=['●','▲','☀','■','◆']
 export function Settings({prefs,set}){
  const toggle=(k,label)=><label className="prefToggle"><span>{label}</span><input type="checkbox" checked={!!prefs[k]} onChange={()=>set({...prefs,[k]:!prefs[k]})}/></label>
  return <div className="prefs">
+ <h3>Accessibilità</h3>{toggle('colorAid','Modalità daltonici')}
+ {prefs.colorAid&&<div className="colorGuide">{names.map((name,i)=><span key={name}><b>{colorMarks[i]}</b> {name}</span>)}</div>}
  <h3>Notifiche</h3>{typeof navigator.vibrate==='function'?toggle('buzz','Vibra al mio turno'):<small>Vibrazione non supportata da questo browser.</small>}
  <h3>Grafica</h3>{toggle('lite','Modalità leggera')}{!prefs.lite&&toggle('effects','Espressioni ed effetti penalità')}
  </div>

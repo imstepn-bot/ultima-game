@@ -8,6 +8,7 @@ export const flair=[
  ['call','ULTIMA glaciale',320],['call','ULTIMA solare',420],['call','ULTIMA arcobaleno',600],
  ['frame','Podio mensile',0],null,['entry','Ingresso polvere di stelle',0],['call','ULTIMA! Bufera di Natale',0],['frame','Corona astrale',0]
 ]
+export const grinchChance=0.20
 export const prizes=[20,40,60,25,100,35,75,'Cosmetico']
 export const labels={frame:'Cornice',entry:'Ingresso',call:'ULTIMA'}
 export const shame={draws:'🧲 Calamita',hits:'💀 Bersaglio',sent:'😈 Infame',misses:'🧠 Smemorato',near:'🤡 Illuso',slow:'🐌 Lumaca'}
@@ -52,6 +53,7 @@ function unlock(w,id){
  if(!ids.includes(id))ids.push(id)
 }
 export function spinReady(spin,day,now){
+ if(spin?.free===true)return 0
  return spin?.at!=null?spin.at+86400000:spin?.day===day?now+1:0
 }
 export function collect(w,b,day,now=Date.now(),random=Math.random){
@@ -59,9 +61,9 @@ export function collect(w,b,day,now=Date.now(),random=Math.random){
  if(b.a==='podium'){if(b.monthly!==false)unlock(w,9);if(b.season)unlock(w,13);return}
  if(b.a==='spin'){
   if(spinReady(w.spin,day,now)>now)throw Error('Giro già usato')
-  const roll=random(),i=roll<.10?7:Math.floor((roll-.10)/.90*prizes.length)
+  const roll=random(),i=roll<grinchChance?7:Math.min(prizes.length-1,Math.floor((roll-grinchChance)/(1-grinchChance)*prizes.length))
   let amount=prizes[i]
-  if(roll<.10){
+  if(roll<grinchChance){
    const ids=holidaySet.map(x=>x.id)
    if(ids.every(id=>w.owned.includes(id)))amount=250
    else {for(const id of ids)if(!w.owned.includes(id))w.owned.push(id);amount='Maschera del Grinch + maglione Natale alpino'}
@@ -70,7 +72,7 @@ export function collect(w,b,day,now=Date.now(),random=Math.random){
    else unlock(w,11)
   }
   if(typeof amount==='number')w.coins+=amount
-  w.spin={day,i,at:now,label:roll<.10&&typeof amount==="string"?amount:typeof amount==='number'?amount+' monete':flair[11][1]}
+  w.spin={day,i,at:now,label:roll<grinchChance&&typeof amount==="string"?amount:typeof amount==='number'?amount+' monete':flair[11][1]}
   return
  }
  if(b.a==='preset'){

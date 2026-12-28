@@ -3,7 +3,7 @@ import {Club} from './Club'
 import Player from './Player'
 import {dress} from './shop'
 import {useState,useEffect} from 'react'
-import {spinReady,milestones,flair,labels,rotation,prizes,shame} from './career.js'
+import {grinchChance,spinReady,milestones,flair,labels,rotation,prizes,shame} from './career.js'
 const tabs=['Statistiche','Ruota','Stili','Storico','Rivalità','Mensile','Hall of Shame','Trimestrale']
 export default function Career({h,send,section,open}){
  const [tab,set]=useState(section==='Ruota giornaliera'?1:section==='Stili'?2:section==='Classifiche'?5:0),[busy,B]=useState(false),[roll,R]=useState(false)
@@ -25,7 +25,7 @@ export default function Career({h,send,section,open}){
  {tab===1&&<div className="wheelRoom"><p>Un giro ogni 24 ore {used&&w.spin.at&&<b>· {[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':')}</b>}</p>
  <div className="wheel" style={{transform:'rotate('+(used?(roll?1440:0)-w.spin.i*45:0)+'deg)'}}>{prizes.map((x,i)=><b key={i} style={{transform:'rotate('+i*45+'deg) translateY(-78px)'}}>{i===7?'✦':x}</b>)}</div>
  <button className="main" disabled={busy||used} onClick={()=>{R(true);run('spin')}}>{used?'Vinto · '+w.spin.label:'Gira gratis'}</button>
- <div className="winterJackpot"><Player portrait avatar={dress([1,1,1,0,h.avatar?.[4]||0,0,1,1,0,0],{[(h.avatar?.[4]||0)+'-2']:'lime-knit-'+(h.avatar?.[4]||0),[(h.avatar?.[4]||0)+'-0']:'grinch-mask-'+(h.avatar?.[4]||0)})}/><div><b>Grinch + Natale alpino · 10%</b></div></div>
+ <div className="winterJackpot"><Player portrait avatar={dress([1,1,1,0,h.avatar?.[4]||0,0,1,1,0,0],{[(h.avatar?.[4]||0)+'-2']:'lime-knit-'+(h.avatar?.[4]||0),[(h.avatar?.[4]||0)+'-0']:'grinch-mask-'+(h.avatar?.[4]||0)})}/><div><b>Grinch + Natale alpino · {grinchChance*100}%</b></div></div>
  </div>}
  {tab===2&&<><h3>Vetrina del giorno</h3><small>Rinnovo a mezzanotte.</small>
  {[...new Set([...today,...(w.flair||[]),9,11,12,13])].filter(i=>flair[i]).map(i=>{
