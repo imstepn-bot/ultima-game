@@ -6,12 +6,13 @@ import Accessories from './Accessories'
 import {equipped} from './shop'
 import {Clothing,Hair,Extras,Trim,HatFit} from './Wardrobe'
 import {useId} from 'react'
-import {tones,hairs,shirts,eyes,full,coversHair} from './look'
+import {tones,hairs,shirts,eyes,eyeColor,eyeShape,full,coversHair} from './look'
 function shade(color,factor){
 return '#'+color.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*factor).toString(16).padStart(2,'0')).join('')
 }
 export default function Player({mood,avatar,deck=0,index=0,count=5,portrait=false,garment=false}){
 const [s,h,c,a,g,f,baseCut,outfit,bg,eye]=avatar?full(avatar):[index%4,index%4,index%5,0,index%2,index%3,index%5,index%4,0,index%5],skin=tones[s],cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||hairs[h],coat=suit?.color||shirts[c],id='toon'+useId().replace(/:/g,'')
+const shape=eyeShape(eye),iris=eyes[eyeColor(eye)]
 let long=g===1&&[1,2,3,14,15,18].includes(cut);let ref=k=>'url(#'+id+k+')'
 const dye=equipped(avatar,1),mob=equipped(avatar,4)
 const helmet=equipped(avatar,8),armor=equipped(avatar,9),glasses=equipped(avatar,11)
@@ -29,9 +30,16 @@ return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 <path d="M52 83C26 63 31 115 56 113M168 83C194 63 189 115 164 113" fill={skin}/>
 <path d={!g?['M45 79Q45 21 110 21T175 79L171 113Q167 134 132 151Q110 157 88 151Q53 134 49 113Z','M43 79Q43 20 110 20T177 79L175 110Q169 154 110 154T45 110Z','M43 80Q43 21 110 21T177 80L173 124 142 152H78L47 124Z'][f%3]:['M49 81Q49 22 110 22T171 81L168 108Q166 139 110 152Q54 139 52 108Z','M45 79Q45 21 110 21T175 79Q190 151 110 151T45 79','M49 81Q49 22 110 22T171 81L159 128 132 151H88L61 128Z'][f%3]} fill={ref(0)}/>
 {!mob&&[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>
-{f===6&&k===0?null:!g?<g>
+{f===6&&k===0?null:shape>0?<g>
+ <path d={shape===1?'M64 96Q64 81 82 81Q100 81 100 96Q100 112 82 112Q64 112 64 96Z':'M60 89Q81 81 101 96Q82 115 60 89Z'} fill="white" strokeWidth="2"/>
+ <ellipse cx="82" cy="96" rx={shape===1?11:8} ry={shape===1?14:7} fill={iris} strokeWidth="1.5"/>
+ <circle cx="82" cy="96" r={shape===1?6:4.5} fill="#171326"/>
+ <circle cx="79" cy="93" r="3" fill="white" stroke="none"/>
+ <path d={shape===1?'M64 94Q69 74 99 90':'M60 89Q81 81 101 96'} fill="none" strokeWidth="3.5"/>
+ <path d="M61 77Q76 67 98 77" fill="none" stroke={shade(hair,.58)} strokeWidth={g?3:5}/>
+ </g>:!g?<g>
 <path d="M63 92 Q79 84 98 94 Q96 107 81 107 Q68 107 63 92" fill="white" strokeWidth="2"/>
-<ellipse cx="83" cy="97" rx="9" ry="9.5" fill={eyes[eye]} strokeWidth="2"/>
+<ellipse cx="83" cy="97" rx="9" ry="9.5" fill={iris} strokeWidth="2"/>
 <circle cx="84" cy="97" r="5.6" fill="#171326"/>
 <circle cx="80" cy="94" r="2.8" fill="white" stroke="none"/>
 <path d="M63 92 Q76 85 98 93" fill="none" strokeWidth="3.5"/>
@@ -39,7 +47,7 @@ return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 
 </g>:<>
 <path d="M63 91Q78 77 98 93Q92 116 75 109Q68 106 63 91" fill="#fff" strokeWidth="1.5"/>
-<ellipse cx="85" cy="98" rx="10" ry="12" fill={eyes[eye]}/><ellipse cx="86" cy="97" rx="6" ry="9" fill="#201125"/>
+<ellipse cx="85" cy="98" rx="10" ry="12" fill={iris}/><ellipse cx="86" cy="97" rx="6" ry="9" fill="#201125"/>
 <circle cx="82" cy="93" r="4" fill="white" stroke="none"/><circle cx="89" cy="102" r="2" fill="white" stroke="none"/>
 <path d="M60 86Q69 89 73 86Q87 83 98 93Q78 85 64 95Z" fill="#241227"/>
 <path d="M65 76Q76 66 96 78" stroke={shade(hair,.62)} strokeWidth="4" fill="none"/>

@@ -5,7 +5,7 @@ import {chatColors} from '../look'
 import {useState,useEffect} from 'react'
 import Avatar from '../Avatar'
 import Player from '../Player'
-import {tones,hairs,shirts,eyes,backgrounds,wardrobe,edit,styles} from '../look'
+import {tones,hairs,shirts,eyes,eyeColor,eyeShape,eyeValue,backgrounds,wardrobe,edit,styles} from '../look'
 const fields=[
 ['Carnagione',tones],['Colore capelli',hairs],['Colore maglia',shirts],['Accessori',null],['Personaggio',['Ragazzo','Ragazza']],['Viso',null],['Taglio',null],['Abbigliamento',null],['Sfondo profilo',backgrounds],['Occhi',eyes]]
 const tabs=[['Viso',5,0,9],['Capelli',6,1],['Vestiti',7,2],['Extra',3,8]]
@@ -20,7 +20,7 @@ function field(i){
 let [label,base]=fields[i],choices=styles[avatar[4]][i]||base
 return <div key={i} className="choice"><label>{label}</label><div className={labels[i]?'swatches':'cuts'}>{choices.map((v,j)=>{
 let title=labels[i]?.[j]||v
-return <button key={j} type="button" aria-label={label+' '+title} title={title} aria-pressed={avatar[i]===j} style={labels[i]?{backgroundColor:v}:undefined} onClick={()=>A(edit(avatar,i,j))}>{labels[i]?avatar[i]===j?'✓':'':v}</button>})}</div></div>}
+return <button key={j} type="button" aria-label={label+' '+title} title={title} aria-pressed={(i===9?eyeColor(avatar[i]):avatar[i])===j} style={labels[i]?{backgroundColor:v}:undefined} onClick={()=>A(edit(avatar,i,i===9?eyeValue(eyeShape(avatar[i]),j):j))}>{labels[i]?(i===9?eyeColor(avatar[i]):avatar[i])===j?'✓':'':v}</button>})}</div></div>}
 return <div className="studio"><div className="look">{table?<Player avatar={look}/>:<Avatar value={look}/>}<button type="button" onClick={()=>view(!table)}>{table?'Vedi profilo':'Vedi al tavolo'}</button>{Object.keys(gear).length>0&&<button type="button" onClick={()=>toggle(!preview)}>{preview?'Vedi base':'Con cosmetici'}</button>}</div>
 <div className="tools">{field(4)}<div className="sections">{tabs.map(([name],j)=><button type="button" key={j} className={tab===j?'on':''} onClick={()=>select(j)}>{name}</button>)}</div>
 {tabs[tab].slice(1).map(field)}{tab===1&&haircut&&<small>Taglio indossato · {haircut.name}. Rimuovilo nel Guardaroba per mostrare il taglio base.</small>}{tab===1&&dye&&<small>La tinta {dye.name} copre il colore base. Rimuovila nel Guardaroba per mostrare il colore scelto.</small>}<small>Ogni personaggio conserva il suo look. Salva per usare quello in anteprima.</small></div></div>}
