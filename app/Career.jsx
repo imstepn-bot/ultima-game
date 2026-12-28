@@ -13,16 +13,16 @@ export default function Career({h,send}){
  <progress max={300} value={xp%300}/>
  <div className="clubTabs">{tabs.map((name,i)=><button key={i} className={tab===i?'active':''} onClick={()=>set(i)}>{name}</button>)}</div>
  {tab===0&&<><p>+20 XP a mano, +30 se vinci, +15 se sei MVP.</p><h3>Obiettivi permanenti</h3>
- {milestones.map(([k,n,coins,title],i)=><div className="clubRow" key={i}><div><b>{title}</b><small>{Math.min(n,c[k]||0)} / {n} · {({games:'mani',wins:'vittorie',mvp:'MVP',played:'carte giocate',pass:'Pass completato'})[k]}</small></div><b>{w.badges?.includes(i)?'✓ ':''}{coins} 🪙</b></div>)}
- <small>Premi automatici dalle nuove mani. Al livello 30 del Pass ricevi anche la cornice Eclissi.</small></>}
+ {milestones.map(([k,n,coins,title],i)=><div className="clubRow" key={i}><div><b>{title}</b><small>{Math.min(n,c[k]||0)} / {n} · {({games:'mani',wins:'vittorie',mvp:'MVP',played:'carte giocate'})[k]}</small></div><b>{w.badges?.includes(i)?'✓ ':''}{coins} 🪙</b></div>)}
+ <small>Premi automatici dalle nuove mani.</small></>}
  {tab===1&&<div className="wheelRoom"><p>Un giro gratuito al giorno · ora italiana</p>
  <div className="wheel" style={{transform:'rotate('+(used?(roll?1440:0)-w.spin.i*45:0)+'deg)'}}>{prizes.map((x,i)=><b key={i} style={{transform:'rotate('+i*45+'deg) translateY(-78px)'}}>{i===7?'✦':x}</b>)}</div>
  <button className="main" disabled={busy||used} onClick={()=>{R(true);run('spin')}}>{used?'Vinto · '+w.spin.label:'Gira gratis'}</button>
  <p>8 spicchi con uguale probabilità. ✦ sblocca l’ingresso Polvere di stelle oppure 150 monete se lo possiedi già.</p></div>}
  {tab===2&&<><h3>Vetrina del giorno</h3><small>Cambia a mezzanotte. Gli stili acquistati restano disponibili.</small>
- {[...new Set([...today,...(w.flair||[]),9,10,11])].map(i=>{
+ {[...new Set([...today,...(w.flair||[]),9,11])].filter(i=>flair[i]).map(i=>{
  const [key,name,price]=flair[i],mine=w.flair?.includes(i),active=w.extras?.[key]===i+1
- return <div className="clubRow" key={i}><div><b className={'sample '+key+(i+1)}>{name}</b><small>{labels[key]} · {mine?'Posseduto':price?'Esclusiva di oggi':['Top 3 mensile','Pass livello 30','Ruota'][i-9]}</small></div>
+ return <div className="clubRow" key={i}><div><b className={'sample '+key+(i+1)}>{name}</b><small>{labels[key]} · {mine?'Posseduto':price?'Esclusiva di oggi':['Top 3 mensile',null,'Ruota'][i-9]}</small></div>
  {(mine||price>0)&&<button disabled={busy||(!mine&&price>w.coins)} onClick={()=>run('flair',{option:i,price,reset:active})}>{mine?active?'Rimuovi':'Attiva':price+' 🪙'}</button>}</div>
  })}</>}
  {tab===3&&<><h3>Ultime 20 mani</h3>{!w.recent?.length&&<p>Completa una mano per iniziare.</p>}

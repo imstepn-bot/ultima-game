@@ -1,11 +1,11 @@
 export const milestones=[
- ['games',10,100,'Primi passi'],['wins',5,150,'Cinque vittorie'],['wins',25,500,'Veterano'],['wins',100,1500,'Centenario'],['mvp',10,350,'Fuoriclasse'],['played',500,400,'Mano veloce'],['pass',1,1000,'Eclissi completa']
+ ['games',10,100,'Primi passi'],['wins',5,150,'Cinque vittorie'],['wins',25,500,'Veterano'],['wins',100,1500,'Centenario'],['mvp',10,350,'Fuoriclasse'],['played',500,400,'Mano veloce']
 ]
 export const flair=[
  ['frame','Bordo aurora',240],['frame','Bordo magma',360],['frame','Bordo prisma',500],
  ['entry','Ingresso cometa',300],['entry','Ingresso portale',400],['entry','Ingresso fulmine',550],
  ['call','ULTIMA glaciale',320],['call','ULTIMA solare',420],['call','ULTIMA arcobaleno',600],
- ['frame','Podio mensile',0],['frame','Eclissi completa',0],['entry','Ingresso polvere di stelle',0]
+ ['frame','Podio mensile',0],null,['entry','Ingresso polvere di stelle',0]
 ]
 export const prizes=[20,40,60,25,100,35,75,'Cosmetico']
 export const labels={frame:'Cornice',entry:'Ingresso',call:'ULTIMA'}
@@ -22,7 +22,7 @@ export function earn(w,result,t,month){
  add('xp',xp);add('games',1);add('wins',+result.win);add('mvp',+!!result.mvp)
  for(const k of ['played','draws','hits','misses','time','turns','sent'])add(k,m[k]||0)
  if(!result.win&&m.near)add('near',1)
- if(w.eclipse.level>=30){c.pass=1;unlock(w,10)}
+
  if(result.ranked){
   const months=w.months??={}
   const a=months[month]??={wins:0,games:0}

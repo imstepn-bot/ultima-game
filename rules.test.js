@@ -144,7 +144,7 @@ test('Premi automatici una volta per periodo, ora italiana',()=>{
 })
 test('Acquisti controllati, inventari separati e rimozione gratuita',()=>{
  let w=wallet()
- assert.throws(()=>change(w,{a:'buy',item:catalog.at(-1).id,price:0}))
+ assert.throws(()=>change(w,{a:'buy',item:catalog.find(x=>x.price>w.coins).id,price:0}))
  assert.throws(()=>change(w,{a:'equip',item:catalog[0].id}))
  const item=catalog[0].id
  for(let i=0;i<2;i++)change(w,{a:'buy',item,price:0})
@@ -302,17 +302,14 @@ for(const a of ['+7','+10'])for(const b of ['+7','+10'])test('HARD '+a+' → '+b
  assert.equal(r.debt,Number(a));assert.equal(r.turn,1)
  play(r,{color:2});assert.equal(r.p[2].hand.length,1+Number(a)+Number(b));assert.equal(r.debt,0);assert.equal(r.p[1].counter,1)
 })
-import {relics} from './app/shop.js'
-test('Pass esclusivo, progressione persistente e scadenza italiana',()=>{
- const t=Date.parse('2027-01-05'),game={mode:'HARD',win:true,calls:1,multi:2,counter:1}
- let w=wallet({},t);assert.throws(()=>change(w,{a:'buy',item:relics[0].id}))
- for(let j=0;j<100;j++)w=wallet(w,t,game)
- assert.equal(w.eclipse.level,30);assert.equal(w.owned.length,60)
- change(w,{a:'equip',item:relics[0].id})
- const total=w.eclipse.tokens
- w=wallet(w,Date.parse('2027-02-28T23:00Z'),game)
- assert.equal(w.eclipse.tokens,total);assert.equal(w.owned.length,60)
- assert.equal(w.gear['0-1'],relics[0].id)
+test('Ritiro Eclissi conserva gli acquisti e pulisce i look',()=>{
+ const gear={'0-1':'s1-0-0','1-12':'s1-1-29','1-4':'mob-2'}
+ const w=wallet({coins:90,eclipse:{level:30},owned:Object.values(gear),gear,presets:{a:{gear}},flair:[9,10,11],extras:{frame:11},badges:[1,6]})
+ assert.deepEqual(w.owned,['mob-2']);assert.deepEqual(w.gear,{'1-4':'mob-2'})
+ assert.deepEqual(w.presets.a.gear,w.gear);assert.equal(w.coins,90)
+ assert.deepEqual(w.flair,[9,11]);assert.equal(w.extras.frame,0);assert.deepEqual(w.badges,[1])
+ assert.throws(()=>change(w,{a:'buy',item:'s1-0-0'}))
+ assert(!catalog.some(x=>x.id.startsWith('s1-')))
 })
 for(const n of [4,6,8])test('Compagni frontali e +4 agli avversari in entrambe le direzioni · '+n,()=>{
  const r=room('Squadre',n);r.tournament=true
@@ -350,12 +347,11 @@ test('Rivincite manuali e automatiche conservano nomi e coppie',()=>{
  r.p[0].bot=true;assert.equal(pairs(r).length,n/2-1)
  }
 })
-test('Il pass esteso riconosce i token già accumulati e accredita le nuove missioni',()=>{
- const t=Date.parse('2027-01-03'),w=wallet({eclipse:{counts:{games:1},tokens:1210,level:8}},t)
- assert.equal(w.eclipse.level,12);assert.equal(w.owned.length,24)
- const next=wallet(w,t,{mode:'Veloce',win:false,actions:{reverse:8,skip:8,heavy:5}})
- assert.equal(next.last.tokens,75);assert.equal(next.eclipse.counts.games,2)
- assert.equal(new Set(relics.map(x=>x.id)).size,60)
+test('Le nuove partite non generano più progressi Eclissi',()=>{
+ let w=wallet({})
+ for(let i=0;i<100;i++)w=wallet(w,Date.now(),{mode:'HARD',win:true,calls:1,multi:2,counter:1})
+ assert.equal(w.eclipse,undefined);assert.equal(w.last.tokens,undefined)
+ assert.equal(w.owned.length,0);assert.equal(w.career.games,100)
 })
 import {chatFor} from './app/game/engine.js'
 import {daily,purchase,record,grade,goods,allowedTitle} from './app/perks.js'

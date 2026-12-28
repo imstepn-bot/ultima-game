@@ -1,7 +1,7 @@
 import {wear} from '../creatures.js'
 import {earn,collect} from '../career.js'
 import {daily,purchase,record} from '../perks.js'
-import {season} from './season.js'
+import {retiredSkin} from './season.js'
 import {catalog,fits,putOn} from '../shop.js'
 const format=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'})
 export function periods(t){
@@ -16,12 +16,12 @@ const goals=[
 ]
 const retired=new Map([['mc-pick',300],['mc-sword',400],['mc-goldpick',220],['mc-goldsword',260]])
 function cleanGear(gear){
- return Object.fromEntries(Object.entries(gear||{}).filter(([k,id])=>!retired.has(id)&&!/-([567]|10)$/.test(k)))
+ return Object.fromEntries(Object.entries(gear||{}).filter(([k,id])=>!retiredSkin(id)&&!retired.has(id)&&!/-([567]|10)$/.test(k)))
 }
 export function wallet(data={},t=Date.now(),result){
  const w={coins:150,owned:[],gear:{},...data}
  for(const id of new Set(w.owned))w.coins+=retired.get(id)||0
- w.owned=w.owned.filter(id=>!retired.has(id))
+ w.owned=w.owned.filter(id=>!retired.has(id)&&!retiredSkin(id))
  w.gear=cleanGear(w.gear)
  if(w.presets)w.presets=Object.fromEntries(Object.entries(w.presets).map(([k,x])=>[k,{...x,gear:cleanGear(x.gear)}]))
  // Retire the old individual skins without leaving invalid equipment in saves.
@@ -35,7 +35,12 @@ export function wallet(data={},t=Date.now(),result){
   w.gear=strip(w.gear)
   if(w.presets)w.presets=Object.fromEntries(Object.entries(w.presets).map(([k,x])=>[k,{...x,gear:strip(x.gear)}]))
  }
- const previous=w.eclipse?.level||0,tokens=season(w,t,result)
+ delete w.eclipse
+ if(w.last){w.last={...w.last};delete w.last.tokens;delete w.last.level}
+ if(w.flair)w.flair=w.flair.filter(i=>i!==10)
+ if(w.badges)w.badges=w.badges.filter(i=>i!==6)
+ if(w.extras?.frame===11)w.extras={...w.extras,frame:0}
+ if(w.career?.pass){w.career={...w.career};delete w.career.pass}
  w.periods=periods(t).map((id,i)=>{
   const p=w.periods?.[i]?.id===id?w.periods[i]:{id,games:0,wins:0,calls:0,multi:0,modes:[]}
   if(result){
@@ -50,7 +55,7 @@ export function wallet(data={},t=Date.now(),result){
    if(progress(p,k)>=target&&!p[k+'Paid']){p[k+'Paid']=true;bonus+=price;completed.push(title)}
   }))
   w.coins+=base+bonus
-  w.last={xp,rating:record(w,result),tokens,level:w.eclipse.level>previous?w.eclipse.level:null,base,bonus,completed,match:result.match}
+  w.last={xp,rating:record(w,result),base,bonus,completed,match:result.match}
  }
  return w
 }
@@ -64,7 +69,7 @@ export function change(w,b){
  const g=item.creature||item.mc||item.classic?(b.gender===1?1:0):item.g,mob=b.mob===true,key=g+'-'+(mob?12:item.slot)
  if(item.classic&&!mob)throw Error("Scegli una skin")
  if(mob&&(!w.gear[g+'-4']||!fits(item,g,12)||g!==(b.gender===1?1:0)))throw Error('Accessorio non compatibile')
- if(item.level&&!w.owned.includes(item.id))throw Error('Esclusiva del pass')
+
  if(!item.classic&&b.a==='buy'&&!w.owned.includes(item.id)){
   if(w.coins<item.price)throw Error('Monete insufficienti')
   w.coins-=item.price;w.owned.push(item.id)

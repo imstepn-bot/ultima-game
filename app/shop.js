@@ -62,38 +62,6 @@ export function previewHair(base,gear,cut,dye,hide){
  if(hide){v[3]=0;delete items[g+'-0']}
  return dress(v,items)
 }
-export const relics=[
- [1,'Onda ionica','Velo polare','#083a91','#30ffef'],
- [2,'Pilota Nova','Pilota Vega','#27375d','#5affd6'],
- [0,'Visore Pulsar','Maschera Lyra','#24f2fe','#be68ff'],
- [1,'Eruzione','Alba cosmica','#7c115f','#ffca41'],
- [2,'Ronin solare','Sacerdotessa solare','#8b1238','#ffce50'],
- [0,'Corna di ossidiana','Ali di zaffiro','#8366ff','#80efff'],
- [2,'Mantello del vuoto','Abito della nebulosa','#311556','#e782ff'],
- [0,'Sovrano dell’eclissi','Regina dell’eclissi','#ffd664','#fff5a8'],
- [1,'Veleno stellare','Giada lunare','#143c2b','#a1ff39'],
- [0,'Lenti di plasma','Occhi di cometa','#6c1496','#ff55f4'],
- [2,'Guardia glaciale','Rosa di ghiaccio','#124571','#8cefff'],
- [0,'Elmo di Marte','Tiara di Marte','#a63226','#ffb478'],
- [1,'Tempesta di sabbia','Miele siderale','#8f4212','#fff083'],
- [2,'Corsaro astrale','Ammiraglia astrale','#222138','#ffcf59'],
- [0,'Lupo spettrale','Volpe artica','#477488','#c5f8ff'],
- [1,'Marea oscura','Corallo profondo','#182d54','#fe686b'],
- [2,'Cavaliere di giada','Oracolo di giada','#125344','#73ffbe'],
- [0,'Maschera del caos','Maschera di Venere','#7c1157','#ffc8eb'],
- [2,'Falco di rame','Fenice di rame','#652d24','#ffa657'],
- [0,'Drago siderale','Drago di ametista','#492991','#ffa0ff'],
- [1,'Singolarità','Vortice boreale','#100e32','#17fbd2'],
- [2,'Sentinella rossa','Valchiria cremisi','#7d123b','#ff6585'],
- [0,'Aureola magnetica','Anelli di Saturno','#3567a6','#a2edff'],
- [2,'Comandante solare','Duchessa solare','#55234d','#ffec7c'],
- [0,'Chimera dorata','Chimera di perla','#6b3428','#ffd152'],
- [1,'Polvere di quasar','Seta di Andromeda','#44199b','#ffe3e3'],
- [2,'Spettro quantico','Danza quantica','#112e56','#62f8ff'],
- [0,'Diadema del tempo','Corona del tempo','#161951','#eae5ff'],
- [2,'Imperatore cosmico','Imperatrice cosmica','#321255','#ffe074'],
- [0,'Titano della supernova','Dea della supernova','#e44159','#fff19a']
-].flatMap(([slot,m,f,color,accent],i)=>[m,f].map((name,g)=>({id:'s1-'+g+'-'+i,g,name,slot,color,accent,level:i+1,variant:20+i})))
 export const creatures=species.map((name,index)=>{
  const group=index<19?0:index<33?1:index<36?2:3
  return {name,group,index,id:'mob-'+index,price:[180,350,700,index>=66?700:400][group],slot:4,creature:true}
@@ -120,4 +88,4 @@ export const classics=styles.flatMap((style,g)=>style[3].slice(1).map((name,i)=>
  id:'classic-'+g+'-'+(i+1),name,classic:true,g,a:i+1,slot:12,price:0
 })))
 export const ornaments=(g,w)=>catalog.filter(x=>fits(x,g,12)&&(x.classic||x.mc||w.owned.includes(x.id)))
-catalog.push(...creatures,...classics,...equipment,...relics)
+catalog.push(...creatures,...classics,...equipment)
