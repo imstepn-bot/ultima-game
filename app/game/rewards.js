@@ -14,8 +14,16 @@ const goals=[
  [['games',12,100,'Completa 12 partite'],['wins',5,140,'Ottieni 5 vittorie'],['modes',3,80,'Prova 3 modalità']],
  [['games',40,300,'Completa 40 partite'],['wins',15,450,'Ottieni 15 vittorie'],['multi',30,200,'Gioca 30 combinazioni']]
 ]
+const retired=new Map([['mc-pick',300],['mc-sword',400],['mc-goldpick',220],['mc-goldsword',260]])
+function cleanGear(gear){
+ return Object.fromEntries(Object.entries(gear||{}).filter(([k,id])=>!retired.has(id)&&!/-([567]|10)$/.test(k)))
+}
 export function wallet(data={},t=Date.now(),result){
  const w={coins:150,owned:[],gear:{},...data}
+ for(const id of new Set(w.owned))w.coins+=retired.get(id)||0
+ w.owned=w.owned.filter(id=>!retired.has(id))
+ w.gear=cleanGear(w.gear)
+ if(w.presets)w.presets=Object.fromEntries(Object.entries(w.presets).map(([k,x])=>[k,{...x,gear:cleanGear(x.gear)}]))
  // Retire the old individual skins without leaving invalid equipment in saves.
  const strip=gear=>Object.fromEntries(Object.entries(gear||{}).filter(([,v])=>!String(v).startsWith('voxel-')))
  if(w.owned.some(x=>x.startsWith('voxel-'))){
@@ -53,18 +61,18 @@ export function view(w){
 export function change(w,b){
  const item=catalog.find(x=>x.id===b.item)
  if(!item)throw Error('Articolo sconosciuto')
- const g=item.creature||item.mc?(b.gender===1?1:0):item.g,mob=b.mob===true,key=g+'-'+(mob?12:item.slot)
+ const g=item.creature||item.mc||item.classic?(b.gender===1?1:0):item.g,mob=b.mob===true,key=g+'-'+(mob?12:item.slot)
+ if(item.classic&&!mob)throw Error("Scegli una skin")
  if(mob&&(!w.gear[g+'-4']||!fits(item,g,12)||g!==(b.gender===1?1:0)))throw Error('Accessorio non compatibile')
  if(item.level&&!w.owned.includes(item.id))throw Error('Esclusiva del pass')
- if(b.a==='buy'&&!w.owned.includes(item.id)){
+ if(!item.classic&&b.a==='buy'&&!w.owned.includes(item.id)){
   if(w.coins<item.price)throw Error('Monete insufficienti')
   w.coins-=item.price;w.owned.push(item.id)
  }
- if(!w.owned.includes(item.id))throw Error('Articolo da acquistare')
+ if(!item.classic&&!w.owned.includes(item.id))throw Error('Articolo da acquistare')
  if(item.creature){
-  const piece=Number.isInteger(b.part)&&b.part>=0&&b.part<=3?b.part:-1
   if(b.a==='remove')w.gear=wear(w.gear,g,null)
-  else w.gear=wear(w.gear,g,item.id,piece)
+  else w.gear=wear(w.gear,g,item.id)
  }
  else if(b.a==='remove'){if(w.gear[key]===item.id)delete w.gear[key]}
  else {

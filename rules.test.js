@@ -604,43 +604,42 @@ test('Il rimborso degli articoli ritirati avviene una sola volta e conserva gli 
  assert.deepEqual(w.presets['1-0'].gear,{})
 })
 
-import {wear,partIds} from './app/creatures.js'
-test('Skin già acquistate · quattro pezzi e combinazioni tra creature',()=>{
+import {fits,classics} from './app/shop.js'
+test('Skin unica al tavolo con accessori classici e senza pezzi separati',()=>{
  for(const g of [0,1]){
- const base=[1,1,1,0,g,0,0,1,2,1],w=wallet({owned:['mob-19','mob-0','mob-20','mob-60'],gear:{[g+'-4']:'mob-19'}})
+ const base=[1,1,1,0,g,0,0,1,2,1],w=wallet({owned:['mob-19','mob-0'],gear:{[g+'-4']:'mob-19',[g+'-6']:'mob-0'}})
+ assert.deepEqual(w.gear,{[g+'-4']:'mob-19'})
+ change(w,{a:'equip',part:2,item:'mob-0',gender:g})
+ assert.deepEqual(w.gear,{[g+'-4']:'mob-0'})
+ assert(!fits(creatures[0],g,6))
  const previous=w.coins
- assert.deepEqual(partIds(w.gear,g),Array(4).fill('mob-19'))
- for(const [part,item] of ['mob-0','mob-20','mob-60'].entries())change(w,{a:'equip',part:part+1,item,gender:g})
- const outfit=JSON.parse(JSON.stringify(dress(base,w.gear)))
- assert.deepEqual([4,5,6,7].map(i=>equipped(outfit,i).name),['Creeper','Pig','Enderman','Warden'])
+ for(const x of classics){
+ change(w,{a:'equip',item:x.id,gender:g,mob:true})
+ assert.equal(equipped(dress(base,w.gear),12).id,x.id)
+ }
+ assert.throws(()=>change(w,{a:'buy',gender:g,item:'mc-armor',mob:true}))
  assert.equal(w.coins,previous)
- assert.throws(()=>change(w,{a:'equip',part:1,item:'mob-2',gender:g}))
+ change(w,{a:'equip',gender:g,item:'classic-1-4',mob:true})
+ const outfit=JSON.parse(JSON.stringify(dress(base,w.gear)))
  const r={host:'a',max:2,choice:'Classica',p:[],phase:'wait',chat:[]}
  step(r,{a:'join',avatar:outfit,name:'Alice'},'a',0)
  step(r,{a:'join',name:'Bob'},'b',1)
  step(r,{a:'start'},'a',2)
- assert.deepEqual(r.p.find(p=>p.name==='Alice').avatar.slice(14,18),['mob-19','mob-0','mob-20','mob-60'])
- assert.deepEqual(wear(w.gear,g,null),{})
+ const avatar=r.p.find(p=>p.name==='Alice').avatar
+ assert.equal(equipped(avatar,4).name,'Pig')
+ assert.equal(equipped(avatar,12).name,'Fiocco')
+ change(w,{a:'remove',gender:g,item:'classic-1-4',mob:true})
+ assert.deepEqual(w.gear,{[g+'-4']:'mob-0'})
  }
 })
-test('Equipaggiamento separato per avatar e testa delle skin',()=>{
- const w=wallet({coins:5000})
- for(const gender of [0,1]){
- const base=[1,1,1,0,gender,0,0,1,2,1]
- const buy=(item,mob=false,part)=>change(w,{a:'buy',gender,item,mob,part})
- for(const item of ['mc-armor','mc-pick','mc-sword','mc-helmet','mc-glasses'])buy(item)
- const outfit=()=>dress(base,w.gear)
- assert.deepEqual(outfit().slice(18,22),['mc-helmet','mc-armor','mc-sword','mc-glasses'])
- buy('mob-19');buy('mob-0',false,2)
- const coins=w.coins
- assert.throws(()=>buy('mc-goldpick',true))
- assert.throws(()=>buy('mc-armor',true))
- buy('mc-helmet',true);buy('mc-glasses',true)
- assert.equal(w.coins,coins)
- assert.equal(equipped(outfit(),12).id,'mc-glasses')
- assert.deepEqual(outfit().slice(14,18),['mob-19','mob-19','mob-0','mob-19'])
- change(w,{a:'remove',gender,item:'mc-glasses',mob:true})
- assert.equal(equipped(outfit(),12),undefined)
- assert.equal(equipped(outfit(),8).id,'mc-helmet')
- }
+test('Spade e picconi rimossi e rimborsati una volta per acquisto',()=>{
+ const old=['mc-pick','mc-sword','mc-goldpick','mc-goldsword']
+ const gear={'0-10':old[1],'0-8':'mc-helmet','1-10':old[0]}
+ const w=wallet({coins:50,owned:[...old,'mc-helmet'],gear,presets:{a:{gear}}})
+ assert.equal(w.coins,1230)
+ assert.equal(wallet(w).coins,1230)
+ assert.deepEqual(w.owned,['mc-helmet'])
+ assert.deepEqual(w.gear,{'0-8':'mc-helmet'})
+ assert.deepEqual(w.presets.a.gear,w.gear)
+ for(const item of old)assert.throws(()=>change(w,{a:'buy',item}))
 })

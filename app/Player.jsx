@@ -1,4 +1,4 @@
-import {Helmet,Plate,Tool,Glasses} from './Diamond'
+import {Helmet,Plate,Glasses} from './Diamond'
 import Creature from './Blocks'
 import {backs} from './perks'
 import {Face,Prism,Regalia} from './Atelier'
@@ -14,12 +14,12 @@ export default function Player({mood,avatar,deck=0,index=0,count=5,portrait=fals
 const [s,h,c,a,g,f,baseCut,outfit,bg,eye]=avatar?full(avatar):[index%4,index%4,index%5,0,index%2,index%3,index%5,index%4,0,index%5],skin=tones[s],cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||hairs[h],coat=suit?.color||shirts[c],id='toon'+useId().replace(/:/g,'')
 let long=g===1&&[1,2,3,14,15,18].includes(cut);let ref=k=>'url(#'+id+k+')'
 const dye=equipped(avatar,1),mob=equipped(avatar,4)
-const helmet=equipped(avatar,8),armor=equipped(avatar,9),tool=equipped(avatar,10),glasses=equipped(avatar,11)
+const helmet=equipped(avatar,8),armor=equipped(avatar,9),glasses=equipped(avatar,11)
  const fitted=!!helmet||(!glasses&&coversHair(hat,a)),fit=fitted?'url(#'+id+'fit)':undefined
 return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 <defs>{[skin,hair,coat].map((v,i)=>i===1&&dye?.level>=15?<Prism key={i} item={dye} id={id+i}/>:<linearGradient key={i} id={id+i} x1="0" x2="0" y1="0" y2="1"><stop stopColor={v}/><stop offset="60%" stopColor={v}/><stop offset="100%" stopColor={(i===1&&equipped(avatar,1)?.accent)||shade(v,[.88,.75,.80][i])}/></linearGradient>)}</defs>
 <g stroke="#201025" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-{mob?<Creature ornament={equipped(avatar,12)} item={mob} body={equipped(avatar,5)} arms={equipped(avatar,6)} legs={equipped(avatar,7)} playing={!portrait&&count>0}/>:<><g clipPath={fit}><Trim g={g} cut={cut} paint={ref(1)}/>
+{mob?<Creature ornament={equipped(avatar,12)} item={mob} playing={!portrait&&count>0}/>:<><g clipPath={fit}><Trim g={g} cut={cut} paint={ref(1)}/>
 {g===1&&cut===0&&<path d="M42 61Q17 95 39 134L181 134Q203 95 178 61" fill={ref(1)}/> }
 {!fitted&&g===1&&cut===4&&<g fill={ref(1)}><circle cx="48" cy="41" r="31"/><circle cx="172" cy="41" r="31"/></g>}
 {long&&<path d="M56 59Q14 156 28 204L54 190 170 205Q201 135 162 44" fill={ref(1)}/>}
@@ -50,7 +50,7 @@ return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 </g>)}
  <g key={mood||'rest'} className={mood?'reaction':''}>{mood==='shock'?<ellipse cx="110" cy="123" rx="8" ry="9" fill="#6c2449"/>:mood==='happy'?<path d="M93 118Q110 124 127 118Q112 148 93 118Z" fill="#fff"/>:mood==='focus'?<path d="M99 123H121" strokeWidth="4"/>:g?<path d="M108 108l-2 4 5 1M100 121q10 10 20 0" fill="none" stroke="#a03d50" strokeWidth="2.6"/>:<path d="M109 105l-4 8 7 1M97 121Q114 126 124 118" fill="none" stroke="#713e36" strokeWidth="3"/>}</g>
 <Face g={g} f={f} hair={hair}/> {fitted?<><path d="M44 53L47 77L51 77L55 57H165L169 77L173 77L176 53Z" fill={ref(1)}/><HatFit id={id} hat={hat} g={g}/></>:<Hair g={g} cut={cut} paint={ref(1)}/>}
-{helmet&&<Helmet/>}{glasses&&<Glasses/>}{!helmet&&!glasses&&(hat?<Accessories item={hat}/>:<Extras g={g} a={a}/>)}<Tool item={tool}/>
+{helmet&&<Helmet/>}{glasses&&<Glasses/>}{!helmet&&!glasses&&(hat?<Accessories item={hat}/>:<Extras g={g} a={a}/>)}
 </>}
 {!portrait&&count>0&&<>{Array.from({length:count},(_,j)=><g key={j} transform={'rotate('+((j-(count-1)/2)*Math.min(14,72/Math.max(1,count-1)))+' 110 225)'}><rect x="84" y="123" width="52" height="76" rx="6" fill="white"/><rect x="87" y="126" width="46" height="70" rx="4" fill={backs[deck][1]} stroke="none"/><text x="110" y="172" textAnchor="middle" fontSize="30" fill={backs[deck][2]} stroke="none">{backs[deck][3]}</text></g>)}
 {!mob&&[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}><path d="M43 198Q50 164 72 165L93 161Q103 165 92 171Q104 174 95 181Q103 187 86 190Q86 199 65 204Z" fill={ref(0)}/><path d="M92 171L75 174M95 181L77 184M86 190L78 192" stroke={shade(skin,.62)} strokeWidth="2"/><path d="M12 214Q20 192 43 178L72 203 67 214Z" fill={ref(2)}/></g>)}

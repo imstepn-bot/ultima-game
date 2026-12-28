@@ -1,4 +1,3 @@
-import {pieces,partIds} from './creatures.js'
 import {useState,memo} from 'react'
 import {Ornament} from './Diamond'
 import {catalog,creatures} from './shop'
@@ -117,38 +116,36 @@ function Body({body,arms,legs,back}){
  {tile(slim?58:47,140,slim?15:25,8,trim)}{box(slim?58:47,164,slim?15:25,17,skin,4)}</>)}
  </g>
 }
-const Model=memo(function Model({ornament,item,body,arms,legs,back=false,playing=false}){
- return <g className="mobFigure" aria-label={[item,body||item,arms||item,legs||item].map(x=>x.name).join(' · ')} transform={back?'translate(6 -7) scale(.92)':playing?'translate(4 -4) scale(.97)':item.index===2?'translate(28 43) scale(.74)':undefined} stroke="none" style={{filter:'drop-shadow(0 3px 2px #10071f55)'}}>
- <Body body={body||item} arms={arms||item} legs={legs||item} back={back}/>
+const Model=memo(function Model({ornament,item,back=false,playing=false}){
+ return <g className="mobFigure" aria-label={item.name} transform={back?'translate(6 -7) scale(.92)':playing?'translate(4 -4) scale(.97)':item.index===2?'translate(28 43) scale(.74)':undefined} stroke="none" style={{filter:'drop-shadow(0 3px 2px #10071f55)'}}>
+ <Body body={item} arms={item} legs={item} back={back}/>
  <Head item={item} back={back}/><Ornament item={ornament} back={back}/>
- {playing&&twin(box(52,171,24,20,palette(arms||item)[0],4))}
+ {playing&&twin(box(52,171,24,20,palette(item)[0],4))}
  </g>
 })
 export default Model
-export function CreatureShop({w,send,gender,busy,B,owned,O,group,W}){
- const [part,setPart]=useState(-1),[side,S]=useState(0)
+export function CreatureShop({w,send,gender,busy,B,owned,O,group,W,customize}){
+ const [side,S]=useState(0)
  const ornament=catalog.find(x=>x.id===w.gear[gender+'-12'])
- const ids=partIds(w.gear,gender)
- const active=ids.map(id=>creatures.find(x=>x.id===id))
+ const active=creatures.find(x=>x.id===w.gear[gender+'-4'])
  const [search,Q]=useState('')
  const query=search.trim().toLowerCase()
  const shown=creatures.filter(x=>(query?x.name.toLowerCase().includes(query):group===0||x.group===group-1)&&(!owned||w.owned.includes(x.id)))
  return <div className="bestiary">
  <div className="mobMaker">
- {active[0]&&<svg viewBox="0 0 220 222"><Model ornament={ornament} item={active[0]} body={active[1]} arms={active[2]} legs={active[3]} back={side===2} playing={side===1}/>{side===1&&[-2,-1,0,1,2].map(i=><g key={i} transform={'rotate('+i*13+' 110 223)'}><rect x="85" y="129" width="50" height="72" rx="5" fill="#481883" stroke="white" strokeWidth="3"/></g>)}</svg>}
- <div><b>{active[0]?'Skin al tavolo':'Scegli una skin'}</b>
- {active[0]&&<><div className="angleTabs">{['Fronte','Al tavolo','Retro'].map((l,i)=><button key={i} aria-pressed={i===side} onClick={()=>S(i)}>{l}</button>)}</div><small>{pieces.map((l,i)=>l+' · '+active[i].name).join(' / ')}</small><button disabled={busy} onClick={()=>{setPart(-1);send('remove',{item:ids[0]})}}>Rimuovi skin</button></>}
+ {active&&<svg viewBox="0 0 220 222"><Model ornament={ornament} item={active} back={side===2} playing={side===1}/>{side===1&&[-2,-1,0,1,2].map(i=><g key={i} transform={'rotate('+i*13+' 110 223)'}><rect x="85" y="129" width="50" height="72" rx="5" fill="#481883" stroke="white" strokeWidth="3"/></g>)}</svg>}
+ <div><b>{active?'Skin al tavolo':'Scegli una skin'}</b>
+ {active&&<><div className="angleTabs">{['Fronte','Al tavolo','Retro'].map((l,i)=><button key={i} aria-pressed={i===side} onClick={()=>S(i)}>{l}</button>)}</div><small>{active.name} · {ornament?.name||'Nessun accessorio'}</small><button onClick={customize}>Accessori testa</button><button disabled={busy} onClick={()=>{send('remove',{item:active.id})}}>Rimuovi skin</button></>}
  </div></div>
- <div className="filters partTabs">{['Intera',...pieces].map((l,i)=><button key={i} aria-pressed={i===part+1} disabled={i>0&&!active[0]} onClick={()=>setPart(i-1)}>{l}</button>)}</div>
  <div className="filters">{['Tutte','Animali','Mostri','Boss','Mob ostili'].map((l,i)=><button key={i} aria-pressed={!query&&i===group} onClick={()=>{Q('');W(i)}}>{l}</button>)}</div>
  <input type="search" aria-label="Cerca skin" placeholder="Cerca tra le 68 skin…" value={search} onChange={e=>Q(e.target.value)}/>
  <label><input type="checkbox" checked={owned} onChange={()=>O(!owned)}/> Solo skin possedute</label>
- <small>Ogni acquisto sblocca tutti i pezzi per entrambi i personaggi. Indossa una skin, poi scegli la parte da cambiare.</small>
+ <small>Ogni skin è intera. Puoi aggiungere un accessorio sulla testa.</small>
  {!shown.length&&<p>Nessuna skin trovata.</p>}
  <div className="goods">{shown.map(x=>{
- const has=w.owned.includes(x.id),on=part<0?ids.every(id=>id===x.id):ids[part]===x.id
+ const has=w.owned.includes(x.id),on=active?.id===x.id
  return <div key={x.id} style={{'--tint':['#66d47c','#946aff','#fd8b41','#db535b'][x.group]}}>
- <svg className="toon" viewBox="0 0 220 222"><Model ornament={ornament} item={part<=0?x:active[0]||x} body={part<0||part===1?x:active[1]} arms={part<0||part===2?x:active[2]} legs={part<0||part===3?x:active[3]}/></svg><b>{x.name}</b>{query&&<small>{['Animali','Mostri','Boss','Mob ostili'][x.group]}</small>}
- <button disabled={on||busy||(!has&&w.coins<x.price)} onClick={async()=>{B(true);try{await send(has?'equip':'buy',{item:x.id,part})}finally{B(false)}}}>{on?'✓ Attiva':has?'Indossa':(w.coins<x.price?'🔒 ':'Compra ')+x.price+' 🪙'}</button></div>
+ <svg className="toon" viewBox="0 0 220 222"><Model ornament={ornament} item={x}/></svg><b>{x.name}</b>{query&&<small>{['Animali','Mostri','Boss','Mob ostili'][x.group]}</small>}
+ <button disabled={on||busy||(!has&&w.coins<x.price)} onClick={async()=>{B(true);try{await send(has?'equip':'buy',{item:x.id})}finally{B(false)}}}>{on?'✓ Attiva':has?'Indossa':(w.coins<x.price?'🔒 ':'Compra ')+x.price+' 🪙'}</button></div>
  })}</div></div>
 }
