@@ -337,3 +337,10 @@ if(v.startsWith('+')){
 timer()
 return true
 }
+
+export function beginPractice(r,b,key,t){
+ Object.assign(r,{practice:true,open:false,ranked:false,fixed:false,knockout:false,tournament:false})
+ step(r,{...b,a:'join'},key,t)
+ while(r.p.length<r.max)step(r,{a:'bot'},key,t)
+ return step(r,{a:'start'},key,t)
+}

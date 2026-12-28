@@ -85,7 +85,7 @@ export function Studio({h,send,open}){
  {palette&&x.base?<div className="swatchDisc" style={{background:x.name}}/>:<Player portrait garment={x.base?field===7:x.slot===2&&!x.winter&&!x.wheel} avatar={a}/>}
  <b>{label}</b><small>{x.classic?'Base · ':x.winter?'❄ Season Pass · LV '+x.level+' · ':x.wheel?'Ruota · ':x.racing?'Formula 1 · ':x.creature?(x.group===3?'Ostili · ':'Skin · '):!x.base?(x.price>=500?'Epico · ':x.price>=250?'Raro · ':'Comune · '):''}{active(x)?'✓ Selezionato':x.base?'':x.creature?'Skin intera':slots[x.slot]}</small></button>
  })}</div>
- <small>Seleziona un articolo sul manichino e premi Salva look.</small>
+ <small>Conferma con Salva look.</small>
  </div></div></>
 }
 
@@ -97,9 +97,9 @@ export function WinterPass({h,open}){
  <div className="sky frostPass"><small>❄ FINO AL 20 MARZO 2027 · ORA ITALIANA</small>
  <h2>{s.ended?'Stagione conclusa':'Livello '+s.level+' / 30'}</h2>
  <progress max={3000} value={s.tokens}/><b>{s.tokens} / 3000 token</b>
- <p>Ogni 100 token sblocchi entrambe le versioni del premio. I premi restano nel guardaroba.</p></div>
+ <p>100 token per livello · Entrambi i look inclusi</p></div>
  <div className="filters">{['Premi','Missioni'].map((l,i)=><button key={l} className={+quests===i?'active':''} onClick={()=>Q(!!i)}>{l}</button>)}<button onClick={()=>open('Guardaroba')}>Guardaroba →</button></div>
- {quests?<><small>Accredito automatico a fine partita. Rinnovo a mezzanotte in Italia.</small>
+ {quests?<><small>Accredito a fine partita.</small>
  {w.winterMissions.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali · lunedì','Mensili · primo del mese'][i]}</h3>
  {list.map(m=><div key={m.k} className="quest"><b>{m.title}</b><span>{m.value===m.target?'✓ ':''}❄ +{m.price}</span><progress max={m.target} value={m.value}/><small>{m.value} / {m.target}</small></div>)}</div>)}</>:<>
  <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={l} className={g===i?'active':''} onClick={()=>G(i)}>{l}</button>)}{['1–10','11–20','21–30'].map((l,i)=><button key={l} className={band===i?'active':''} onClick={()=>B(i)}>{l}</button>)}</div>

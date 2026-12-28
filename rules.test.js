@@ -774,3 +774,21 @@ test('Dorsi ritirati senza perdere animazioni, titoli o monete',()=>{
  purchase(w,{item:'fx1',price:100})
  assert.equal(w.coins,520)
 })
+
+import {beginPractice} from './app/game/engine.js'
+for(const choice of ['Classica','HARD','Veloce','Sopravvivenza','Squadre','HARD a coppie','Vendetta','HARD Extreme','Random']){
+ test('Allenamento privato · '+choice,()=>{
+ const r={choice,host:'a',phase:'wait',chat:[],max:4,p:[],ranked:true,tournament:true,open:true,fixed:true,knockout:true}
+ beginPractice(r,{name:'Luna'},'a',1)
+ assert.equal(r.practice,true)
+ assert.equal(r.ranked||r.tournament||r.open||r.knockout||r.fixed,false)
+ assert.equal(r.p.filter(x=>x.bot).length,3)
+ assert.equal(new Set(r.p.map(x=>x.name)).size,4)
+ if(r.phase==='teams')step(r,{a:'deal',seq:r.seq},'a',2)
+ assert.equal(r.phase,'play')
+ assert.ok(r.p.every(x=>x.hand.length===7))
+ step(r,{a:'sync'},'a',r.end+1)
+ step(r,{a:'leave'},'a',r.end+2)
+ assert.ok(r.closed)
+ })
+}

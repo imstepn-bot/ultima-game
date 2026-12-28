@@ -543,3 +543,51 @@ main.winterHome{gap:32px;justify-content:center}
 .career .clubTabs{margin:8px 0 16px}
 .career .numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .career .numbers>div{padding:10px 3px;overflow-wrap:anywhere;font-size:12px}
+
+.playHub .trainingLink,.prizeLink{display:flex;width:100%;align-items:center;justify-content:space-between;margin:9px 0;padding:12px 17px;color:#b1f5ee;background:#20797c33;border-color:#76dfdb55}
+.trainingLink span,.prizeLink b{font-size:21px}
+.practiceNote,.practiceTag{color:#acf6ed;background:#12535666;padding:8px 11px;border-radius:12px;font-size:13px}
+.veil>.dialogBody{--edge:21px;max-height:92dvh;width:min(510px,95vw);padding:0 var(--edge) var(--edge);background:linear-gradient(145deg,#2c1852,#150d30 78%);border:1px solid #aa91f044;scrollbar-width:thin;scrollbar-color:#7861ac transparent;overscroll-behavior:contain}
+.veil>.wideShop{width:min(720px,96vw)}
+.veil>.wideStudio{width:min(920px,97vw)}
+.veil>.widePass{width:min(680px,96vw)}
+.dialogHead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#29184efa;margin:0 calc(-1 * var(--edge)) 16px;padding:14px var(--edge);border-bottom:1px solid #ffffff17;z-index:6}
+.dialogHead h2{margin:0;font-size:clamp(20px,5vw,25px)}
+.dialogHead button{padding:0;min-width:40px;height:40px;border-radius:50%;font-size:22px}
+.dialogBody .profileBadge{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:linear-gradient(105deg,#513399,#2f2056);border-radius:20px;margin:0 0 15px;padding:12px 16px;font-size:21px}
+.profileBadge>span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.profileBadge small,.rankPrize small{margin:2px 0;font-size:12px}
+.profileBadge .portrait,.badgePreview .portrait{width:58px;height:58px}
+.dialogBody .clubTabs,.dialogBody .ranktabs,.dialogBody .skinTabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:4px;padding:4px;border-radius:16px;background:#10082c99}
+.dialogBody .clubTabs button,.dialogBody .ranktabs button,.dialogBody .skinTabs button{min-width:0;padding:10px 2px;font-size:13px;border:0}
+.dialogBody .clubTabs button:not(.active),.dialogBody .ranktabs button:not(.active),.dialogBody .skinTabs button:not([aria-pressed=true]){background:none;color:#cfc0ef}
+.dialogBody .clubHead,.dialogBody .funds,.periodHead{padding:8px 2px;font-size:14px;color:#d4c8ee;display:flex;align-items:center;justify-content:space-between}
+.dialogBody .numbers>div{background:#ffffff08;border:1px solid #ffffff10;border-radius:15px;display:grid;align-content:center;color:#cdc1e8;min-height:77px}
+.dialogBody .numbers b{color:#fff;font-size:21px}
+.dialogBody .numbers>div:nth-child(2) b{color:#77f3c9}
+.dialogBody .numbers>div:nth-child(3) b{color:#ffa5be}
+.dialogBody .goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(138px,45%),1fr));gap:10px}
+.dialogBody .goods>div{min-width:0;grid-template-rows:auto;align-content:space-between;padding:10px}
+.dialogBody .goods button{width:100%;font-size:13px;min-height:40px;padding:7px 3px}
+.dialogBody .filters{flex-wrap:wrap}
+.dialogBody .rulebox{background:#120a2a80;border-radius:14px;margin:8px 0}
+.dialogBody .rulebox summary{font-size:14px;padding-block:4px}
+.dialogBody .clubRow{background:#ffffff08;border:1px solid #ffffff0f;padding:12px}
+.dialogBody .clubRow small{margin:3px 0}
+.rankPrize{display:flex;align-items:center;gap:17px;border-radius:19px;border:1px solid #ffdc7f66;background:linear-gradient(118deg,#613f49,#291932);padding:17px;margin:14px 0;color:#ffdf8a}
+.rankPrize.astral{background:radial-gradient(circle at 5% 10%,#694698,#23143e);border-color:#cea5ff88;color:#ead6ff}
+.badgePreview{border-radius:50%;padding:3px;display:flex;flex-shrink:0}
+.rankPrize small:first-child{font-weight:900;letter-spacing:1px;color:#fff4d6}
+.seasonLine{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:6px;border-bottom:1px solid #ffffff12;padding:10px 4px;font-size:15px}
+.seasonLine strong{text-align:center}.seasonLine span{color:#dacbff;font-variant-numeric:tabular-nums}.seasonLine.personal{background:#7144bc4a;border-radius:12px}
+@media(max-width:540px){
+.veil>.dialogBody{--edge:13px;border-radius:20px}
+.dialogHead{padding-block:10px}
+.dialogBody .clubTabs button,.dialogBody .ranktabs button{font-size:12px}
+.dialogBody .ranktabs{grid-template-columns:1fr 1fr}
+.dialogBody .clubTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dialogBody .goods{gap:7px}
+.dialogBody .goods>div{padding:7px}
+.practiceTag{font-size:11px;padding:5px}
+.rankPrize{padding:12px;gap:11px}
+}

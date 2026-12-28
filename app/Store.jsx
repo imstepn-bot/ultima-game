@@ -17,7 +17,7 @@ export default function Store({h,send,challenges,closet,open,skins=false,racing=
  if(tab===2)delete classic[gender+'-9']
  const look=dress(base,classic)
  return <div className="store"><div className="funds"><b>🪙 {w.coins}</b> +50 per vittoria</div>
- {challenges?<><p>Premi automatici a fine partita. Rinnovo a mezzanotte, ora italiana.</p>{w.challenges.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali · da lunedì','Mensili · dal primo'][i]}</h3>{list.map(x=><div className="quest" key={x.title}><b>{x.title}</b><span>{x.value===x.target?'✓ +': '+'}{x.price} 🪙</span><progress max={x.target} value={x.value}/><small>{x.value} / {x.target}</small></div>)}</div>)}</>:<>
+ {challenges?<><p>Premi automatici a fine partita.</p>{w.challenges.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali · da lunedì','Mensili · dal primo'][i]}</h3>{list.map(x=><div className="quest" key={x.title}><b>{x.title}</b><span>{x.value===x.target?'✓ +': '+'}{x.price} 🪙</span><progress max={x.target} value={x.value}/><small>{x.value} / {x.target}</small></div>)}</div>)}</>:<>
  {!mobs&&!preview&&<div className="shopTools"><button onClick={()=>open('Animazioni di vittoria')}>✦ Animazioni di vittoria</button><button onClick={()=>{open('Stili');send('career')}}>Cornici e stili</button></div>}
  <button className="tryGift" onClick={()=>{if(!preview)send('recipients');P(!preview)}}>{preview?'← Torna al catalogo':'🎁 Anteprima e regali'}</button>
  {preview?<Boutique h={h} send={send} base={both} start={mobs==='gp'?3:mobs?2:gender}/>:<>
@@ -31,7 +31,7 @@ export default function Store({h,send,challenges,closet,open,skins=false,racing=
  return <div key={i}><button className={i===tab?'active':''} onClick={()=>T(i)}><small>{l}</small>{item?.name||'Base'}</button>{item&&<button disabled={busy} aria-label={'Rimuovi '+item.name} onClick={async()=>{B(true);try{await send('remove',{item:item.id})}finally{B(false)}}}>×</button>}</div>})}</div></div>
  <button className="baseEdit" onClick={()=>location.href='/profilo'}>Modifica nome utente e avatar →</button></>}
  <div className="filters categories">{slots.slice(0,4).map((l,i)=><button key={i} className={tab===i?'active':''} onClick={()=>T(i)}>{l}</button>)}</div>
- {closet?<p>{gender===h.avatar?.[4]?'Personaggio attivo':'Anteprima del secondo personaggio'} · Le modifiche si salvano subito. Rimuovi un articolo per vedere lo stile base.</p>:<p>Ogni acquisto viene indossato subito. Puoi rimuoverlo senza perderlo. Cambia personaggio dal Guardaroba.</p>}
+ <small>Gli acquisti si indossano subito.</small>
  {(tab===1||tab===3)&&<div className="tryHair">
  <label>{tab===1?'Prova le tinte sul taglio':'Prova i tagli con la tinta'}
  <select value={tab===1?cut:dye} onChange={e=>tab===1?C(e.target.value):D(e.target.value)}>
@@ -40,7 +40,7 @@ export default function Store({h,send,challenges,closet,open,skins=false,racing=
  <optgroup label="Negozio">{catalog.filter(x=>!x.level&&!x.wheel&&x.g===gender&&x.slot===(tab===1?3:1)).map(x=><option key={x.id} value={x.id}>{x.name}{w.owned.includes(x.id)?' ✓':''}</option>)}</optgroup>
  </select></label>
  <label><input type="checkbox" checked={hide} onChange={()=>H(!hide)}/> Nascondi accessori in anteprima</label>
- <small>Prova gratis. Una tinta vale per tutti i tagli del personaggio. Il prezzo si riferisce solo all’articolo nella scheda.</small></div>}
+ <small>Una tinta per tutti i tagli.</small></div>}
  {owned&&!catalog.some(x=>!x.level&&!x.wheel&&x.g===gender&&x.slot===tab&&w.owned.includes(x.id))&&<p>Ancora nessun acquisto in questa categoria.</p>}
  {slots.slice(0,4).map((label,i)=>{
  if(tab!==i)return null
@@ -68,7 +68,7 @@ function Kit({w,base,send,busy,B}){
  <div className="mobMaker">
  {rear?<Back preview avatar={dress(base,display)}/>:<Player portrait avatar={dress(base,display)}/>}
  <div><b>{mob?'Accessorio testa':'Equipaggiamento avatar'}</b>
- <p>{mob?'Scegli un solo accessorio. Gli accessori classici di base sono gratuiti.':'Combina casco, corazza e occhiali. Gli acquisti valgono per entrambi i personaggi.'}</p>
+ <p>{mob?'Un accessorio per skin.':'Per entrambi i personaggi.'}</p>
  <button onClick={()=>R(!rear)}>{rear?'Fronte':'Retro'}</button>
  {mob&&<button disabled={busy} onClick={()=>apply('remove',skin)}>Rimuovi skin</button>}
  </div></div>
@@ -87,7 +87,7 @@ function Paddock({base,w,send}){
  const key=base[4]+'-4'
  return <div className="bestiary">
  <h3>🏁 Formula 1 · Collezione 2026</h3>
- <small>Casco e tuta in una skin intera. Un acquisto per entrambi i personaggi.</small>
+ <small>Casco e tuta · Skin unica</small>
  <div className="filters">{['Fronte','Al tavolo','Retro'].map((l,i)=><button key={l} aria-pressed={side===i} onClick={()=>S(i)}>{l}</button>)}<button aria-pressed={owned} onClick={()=>O(!owned)}>Le mie</button></div>
  {owned&&!racingTeams.some(x=>w.owned.includes(x.id))&&<p>Non hai ancora acquistato skin Formula 1.</p>}
  <div className="goods">{racingTeams.filter(x=>!owned||w.owned.includes(x.id)).map(x=>{
