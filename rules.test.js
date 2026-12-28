@@ -810,12 +810,11 @@ test('Winter Pass · ultima frazione del 31 gennaio a Roma e stop a mezzanotte',
 import {sortedHand} from './app/hand.js'
 import {botDecision} from './app/game/engine.js'
 test('Ordine visivo preserva indici, doppioni e carta pescata',()=>{
- const hand=[c('9',1),c('4',3),c('2',2),c('2',2),c('+10',5)]
- for(const [order,expected] of [['color',[0,2,3,1,4]],['number',[2,3,1,0,4]],['original',[0,1,2,3,4]]]){
-  const list=sortedHand(hand,order)
-  assert.deepEqual(list.map(x=>x.index),expected)
-  for(const x of list)assert.equal(x.v,hand[x.index].v)
- }
+ const hand=[c('9',1),c('4',3),c('2',2),c('2',2),c('+10',5),c('S',1),c('0',1),c('+4',5),c('2',1),c('2',2)]
+ const list=sortedHand(hand)
+ assert.deepEqual(list.map(x=>x.index),[6,8,0,5,2,3,9,1,7,4])
+ for(const x of list)assert.deepEqual({c:x.c,v:x.v},hand[x.index])
+ assert.equal(list[6].index,hand.length-1)
 })
 test('Bot difficile sceglie una penalità contro chi ha una carta e conserva il numero finale',()=>{
  const r=room('HARD',2)

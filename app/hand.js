@@ -18,13 +18,9 @@ export const names=['Rosso','Blu','Giallo','Verde','Viola']
 export const teamChoice=choice=>choice==='Squadre'||choice==='HARD a coppie'
 export const cardMode=r=>r.choice==='HARD a coppie'?'HARD':r.mode
 
-export function sortedHand(hand,order){
+export function sortedHand(hand){
  const cards=hand.map((c,index)=>({...c,index}))
  const values=['0','1','2','3','4','5','6','7','8','9','S','R','+2','★','+4','+7','+10','⇆','⟳']
- if(order==='color'||order==='number')cards.sort((a,b)=>{
-  const byColor=a.c-b.c,byValue=values.indexOf(a.v)-values.indexOf(b.v)
-  return order==='color'?byColor||byValue:byValue||byColor
- })
- return cards
+ return cards.sort((a,b)=>a.c-b.c||values.indexOf(a.v)-values.indexOf(b.v))
 }
 export const clothColors=['','#116758','#194694','#80284f','#503199','#25344a','#9a421b']

@@ -44,7 +44,7 @@ async function launch(a){
  lock(true)
  try{await send(a,a==='create'?{practice,knockout:tournament&&options.knockout}:{})}finally{lock(false)}
 }
-const [prefs,savePrefs]=useDevice('prefs',{order:'original',buzz:false,lite:false,effects:true})
+const [prefs,savePrefs]=useDevice('prefs',{buzz:false,lite:false,effects:true})
 const [cloth,setCloth]=useState(0),[difficulty,setDifficulty]=useState('normal'),[opponent,inspect]=useState(null)
 const viewRequest=useRef(0)
 const [options,configure]=useState({seconds:0,initial:7,knockout:false})
@@ -164,7 +164,7 @@ useEffect(()=>{
  if(el)el.scrollIntoView({block:'nearest',inline:'nearest'})
 }
  else if(!r?.hand?.length||r?.hand?.length<10)rack.current.scrollLeft=0
-},[r?.drawn,r?.hand?.length,turn,prefs.order])
+},[r?.drawn,r?.hand?.length,turn])
 function valid(c,j){
  if(r.debt&&((r.mode==='Vendetta'&&(r.tops[0].v==='+2'?!r.two:!r.four))))return false
  return (r.drawn==null||r.drawn===j)&&legal(c,r.tops[0],r.hand,cardMode(r),r.debt,r.drawn===j)}
@@ -251,7 +251,7 @@ if(i===mine)return null;return <div role="button" tabIndex={0} aria-label={'Prof
  {me&&!me.out&&<><Back avatar={me.avatar}/><small className={(me.extras?.run>=2?'mycount streak frame':'mycount frame')+me.extras?.frame}>Tu {me.extras?.run>=2?'🔥'+me.extras.run:''} {me.extras?.title?'· '+titles[me.extras.title][0]:''} · {me.count} {me.count===1?'carta':'carte'} {r.mode==='Squadre'?'· '+(r.teamNames?.[me.team]||'S'+(me.team+1)):''} {r.tournament?'🏆 '+me.score:''}</small>
 {turn&&batch.length>0&&<div className="afterdraw groupplay"><button onClick={()=>B([])}>×</button> Scegli in ordine <button onClick={()=>send('play',{k:0,j:batch[0],also:batch.slice(1)})}>Gioca ({batch.length})</button></div>}
 <div ref={rack} className={'hand rack '+(turn?'pulse ':'')+(me.count>=10?'stacked':'')} aria-label="Le tue carte">
-{splitHand(sortedHand(r.hand,prefs.order)).map((row,line)=><div className="tier" key={line} style={{'--n':row.length}}>
+{splitHand(sortedHand(r.hand)).map((row,line)=><div className="tier" key={line} style={{'--n':row.length}}>
 {row.map((c,i)=>{
  const j=c.index
  const chosen=batch.includes(j)

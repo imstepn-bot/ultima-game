@@ -11,7 +11,6 @@ export function useDevice(key,initial){
 export function Settings({prefs,set}){
  const toggle=(k,label)=><label className="prefToggle"><span>{label}</span><input type="checkbox" checked={!!prefs[k]} onChange={()=>set({...prefs,[k]:!prefs[k]})}/></label>
  return <div className="prefs">
- <h3>Ordine delle carte</h3><div className="filters">{[['original','Originale'],['color','Colore'],['number','Numero']].map(([k,label])=><button key={k} className={prefs.order===k?'active':''} onClick={()=>set({...prefs,order:k})}>{label}</button>)}</div>
  <h3>Notifiche</h3>{typeof navigator.vibrate==='function'?toggle('buzz','Vibra al mio turno'):<small>Vibrazione non supportata da questo browser.</small>}
  <h3>Grafica</h3>{toggle('lite','Modalità leggera')}{!prefs.lite&&toggle('effects','Espressioni ed effetti penalità')}
  </div>
