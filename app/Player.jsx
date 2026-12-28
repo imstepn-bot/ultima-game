@@ -1,6 +1,6 @@
 import {Coat,Arm,Aura} from './Winter.jsx'
 import {Helmet,Plate,Glasses} from './Diamond'
-import {Racer} from './Racing'
+import {Racer,Gloves} from './Racing'
 import Creature from './Blocks'
 import {backs} from './perks'
 import {Face,Prism,Regalia} from './Atelier'
@@ -67,5 +67,6 @@ return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
  {helmet&&<Helmet/>}{glasses&&<Glasses/>}{!helmet&&!glasses&&(hat?<Accessories item={hat}/>:<Extras g={g} a={a}/>)}
 <Aura item={equipped(avatar,14)}/></>}
 {!portrait&&count>0&&<>{Array.from({length:count},(_,j)=><g key={j} transform={'rotate('+((j-(count-1)/2)*Math.min(14,72/Math.max(1,count-1)))+' 110 225)'}><rect x="84" y="123" width="52" height="76" rx="6" fill="white"/><rect x="87" y="126" width="46" height="70" rx="4" fill={backs[deck][1]} stroke="none"/><text x="110" y="172" textAnchor="middle" fontSize="30" fill={backs[deck][2]} stroke="none">{backs[deck][3]}</text></g>)}
+{mob?.racing&&<Gloves item={mob} count={count}/>}
 {!mob&&[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}><path d="M43 198Q50 164 72 165L93 161Q103 165 92 171Q104 174 95 181Q103 187 86 190Q86 199 65 204Z" fill={ref(0)}/><path d="M92 171L75 174M95 181L77 184M86 190L78 192" stroke={shade(skin,.62)} strokeWidth="2"/><path d="M12 214Q20 192 43 178L72 203 67 214Z" fill={ref(2)}/></g>)}
 </>}</g></svg>}
