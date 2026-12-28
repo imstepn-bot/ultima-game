@@ -1,17 +1,18 @@
 import {Extra,Regalia} from './Atelier'
-import {Trim} from './Wardrobe'
+import {Trim,HatFit} from './Wardrobe'
 import {useId} from 'react'
 import Accessories from './Accessories'
 import {equipped} from './shop'
-import {trimColor,hairs,shirts,tones,full} from './look'
+import {trimColor,hairs,shirts,tones,full,coversHair} from './look'
 export default function Back({avatar}){
 let [s,h,c,a,g,,baseCut,o]=full(avatar),cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||hairs[h],coat=suit?.color||shirts[c],skin=tones[s]
 const ink=trimColor(coat),id=useId(),accent=equipped(avatar,1)?.accent
+const fitted=coversHair(hat,a),fit=fitted?'url(#'+id+'fit)':undefined
 return <svg className="backview" viewBox="0 0 220 166" aria-label="Tu, di spalle"><defs><linearGradient id={id} x2="0" y2="1"><stop offset="55%" stopColor={hair}/><stop offset="100%" stopColor={accent||hair}/></linearGradient></defs><g stroke="#1b0e2b" strokeWidth="3" strokeLinejoin="round">
 <defs><clipPath id={id+'body'}><path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z"/></clipPath></defs>
 <path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z" fill={coat}/>
 <g clipPath={'url(#'+id+'body)'} stroke={suit?.accent||ink} strokeWidth="5" fill="none">
-<path d={suit?'M16 132L55 162L61 148L98 174M204 132L165 162L159 148L122 174':[
+{!g&&!suit&&o===3?<><path d="M56 110Q80 136 46 174H0V110ZM164 110Q140 136 174 174H220V110Z" fill={skin} stroke={ink} strokeWidth="7"/><path d="M79 110Q110 163 141 110" fill={skin} stroke={ink}/></>:<path d={suit?'M16 132L55 162L61 148L98 174M204 132L165 162L159 148L122 174':[
  g?'M34 123Q110 183 186 123':'M35 128L57 162M185 128L163 162',
  g?'M44 120L53 170M176 120L167 170':'M50 114L36 173M170 114L184 173',
  'M20 124L110 161L200 124M20 135L110 172L200 135',
@@ -25,13 +26,13 @@ return <svg className="backview" viewBox="0 0 220 166" aria-label="Tu, di spalle
  'M14 143H206',
  'M24 128L110 157L196 128',
  'M18 146L55 125M202 146L165 125M18 158L55 137M202 158L165 137'
- ][o]} strokeWidth={!suit&&!g&&[1,3,7,8].includes(o)?18:o===6?12:5} strokeDasharray={!suit&&g&&o===1?'3 7':undefined}/>
+ ][o]} strokeWidth={!suit&&!g&&[1,3,7,8].includes(o)?18:o===6?12:5} strokeDasharray={!suit&&g&&o===1?'3 7':undefined}/>}
 </g>
 {!g&&!suit&&o===0&&<path d="M51 116Q110 200 169 116L145 100H75Z" fill={coat}/>}
 <rect x="83" y="86" width="54" height="45" rx="18" fill={skin}/>
 <rect x="46" y="67" width="128" height="32" rx="16" fill={skin}/>
-<Trim g={g} cut={cut} paint={hair}/>
-{g===1&&cut===4&&[53,167].map(x=><circle key={x} cx={x} cy="38" r="29" fill={hair}/>)}
+<g clipPath={fit}>{fitted&&!g?<path d="M44 47H176L171 93Q167 111 139 121Q110 132 81 121Q53 111 49 93Z" fill={hair}/>:<><Trim g={g} cut={cut} paint={hair}/>
+{!fitted&&g===1&&cut===4&&[53,167].map(x=><circle key={x} cx={x} cy="38" r="29" fill={hair}/>)}
 <path fill={accent?'url(#'+id+')':hair} d={cut>=13&&g?['M45 115Q16 4 110 8Q207 6 175 115Z','M52 50Q104 -33 173 53L197 159L48 152Z','M42 54Q122 -34 173 58L188 162L105 143L30 165Z','M30 89Q12 4 110 8Q211 19 158 151Z','M41 126V47Q106 -28 179 47V126Z','M44 51Q113 -30 180 58Q203 76 189 158Q148 139 123 164L19 157Q68 110 44 51Z'][cut-13]:cut>=13?[
  'M43 32L85 12L179 22L169 96L111 125L41 95Z','M37 68Q5 8 96 10L177 5L166 96Q106 140 51 98Z','M28 34L88 8L107 32L161 2L184 61L161 89L109 129L48 93Z','M38 61C22 0 191 -6 181 62L176 131L96 140L40 95Z','M48 51Q45 13 110 13Q175 13 172 64L161 104L61 104Z','M23 32L110 14L210 31L166 67L172 108L100 131L36 86Z'
  ][cut-13]:cut>=9?[
@@ -42,7 +43,8 @@ return <svg className="backview" viewBox="0 0 220 166" aria-label="Tu, di spalle
  ['M39 87Q30 10 110 10Q193 10 181 87L159 124L110 88L60 124Z','M51 88Q22 11 110 11Q185 3 177 81L156 117L137 107L110 128L82 112L63 119Z','M51 91Q30 26 110 24Q187 24 172 88Q117 157 51 91Z','M41 74Q18 19 68 17Q110 -6 152 17Q203 26 179 82L170 164L134 145L111 164L75 150L49 165Z']
 ][g][cut-5]:g?(cut===4?'M110 10Q198 10 163 99Q110 142 57 99Q22 10 110 10Z':'M110 7Q48 6 49 72L32 '+(cut===0?122:171)+' Q110 '+(cut===0?140:148)+' 188 '+(cut===0?122:171)+' L171 72Q172 6 110 7Z'):['M57 92L38 64 48 62 32 27 66 34 68 8 103 20 141 4 136 23 182 18 174 49 187 42 160 98 133 119 110 112 86 119Z','M55 92Q31 49 64 26Q124 -13 169 35Q177 63 161 100Q113 139 55 92Z','M55 91C23 -12 197 -12 165 91L140 114H80Z','M54 90Q25 77 45 53Q31 24 65 25Q75 1 101 14Q119 0 144 15Q175 9 172 38Q202 49 164 93Q110 145 54 90Z','M55 92Q25 40 77 31L89 5 112 15 139 4 145 36Q188 41 163 98L110 124Z'][cut]}/>
 <path d="M64 49Q100 23 154 44M78 61Q102 46 122 50" fill="none" stroke="#fff2" strokeWidth="9" strokeLinecap="round"/>
-{a===3&&<path d="M73 33L66 3 95 19 110 2 126 19 154 3 147 33Z" fill="#ffcc47"/>}
+</>}</g>{fitted&&<HatFit id={id} hat={hat} g={g} back/>}
+{!hat&&a===3&&<path d="M73 33L66 3 95 19 110 2 126 19 154 3 147 33Z" fill="#ffcc47"/>}
 {!hat&&a===4&&!g&&<path d="M48 91C25 -17 195 -17 172 91" stroke="#1f193c" strokeWidth="14" fill="none"/>}
 {!hat&&a===5&&!g&&<path d="M47 58Q110 47 173 58V74H47Z" fill="#f54257"/>}
 {!hat&&g===1&&a>=4&&a<=5&&<path d="M110 57L77 38V75L110 62 143 75V38Z" fill={!hat&&a===4?'#ff5588':'#fff1c9'}/>}

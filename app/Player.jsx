@@ -2,23 +2,24 @@ import {backs} from './perks'
 import {Face,Regalia} from './Atelier'
 import Accessories from './Accessories'
 import {equipped} from './shop'
-import {Clothing,Hair,Extras,Trim} from './Wardrobe'
+import {Clothing,Hair,Extras,Trim,HatFit} from './Wardrobe'
 import {useId} from 'react'
-import {tones,hairs,shirts,eyes,full} from './look'
+import {tones,hairs,shirts,eyes,full,coversHair} from './look'
 function shade(color,factor){
 return '#'+color.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*factor).toString(16).padStart(2,'0')).join('')
 }
 export default function Player({avatar,deck=0,index=0,count=5,portrait=false,garment=false}){
 const [s,h,c,a,g,f,baseCut,outfit,bg,eye]=avatar?full(avatar):[index%4,index%4,index%5,0,index%2,index%3,index%5,index%4,0,index%5],skin=tones[s],cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||hairs[h],coat=suit?.color||shirts[c],id='toon'+useId().replace(/:/g,'')
 let long=g===1&&[1,2,3,14,15,18].includes(cut);let ref=k=>'url(#'+id+k+')'
+const fitted=coversHair(hat,a),fit=fitted?'url(#'+id+'fit)':undefined
 return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 <defs>{[skin,hair,coat].map((v,i)=><linearGradient key={i} id={id+i} x1="0" x2="0" y1="0" y2="1"><stop stopColor={v}/><stop offset="60%" stopColor={v}/><stop offset="100%" stopColor={(i===1&&equipped(avatar,1)?.accent)||shade(v,[.88,.75,.80][i])}/></linearGradient>)}</defs>
 <g stroke="#201025" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-<Trim g={g} cut={cut} paint={ref(1)}/>
+<g clipPath={fit}><Trim g={g} cut={cut} paint={ref(1)}/>
 {g===1&&cut===0&&<path d="M42 61Q17 95 39 134L181 134Q203 95 178 61" fill={ref(1)}/> }
-{g===1&&cut===4&&<g fill={ref(1)}><circle cx="48" cy="41" r="31"/><circle cx="172" cy="41" r="31"/></g>}
+{!fitted&&g===1&&cut===4&&<g fill={ref(1)}><circle cx="48" cy="41" r="31"/><circle cx="172" cy="41" r="31"/></g>}
 {long&&<path d="M56 59Q14 156 28 204L54 190 170 205Q201 135 162 44" fill={ref(1)}/>}
-<Clothing color={coat} g={g} outfit={suit?.level?4:suit?([1,4,0,2,3,1,2,4,3,0,2,5,6,2][suit.variant]):outfit} paint={ref(2)} skin={skin} clip={id+"coat"}/>
+</g><Clothing custom={!suit&&!g} color={coat} g={g} outfit={suit?.level?4:suit?([1,4,0,2,3,1,2,4,3,0,2,5,6,2][suit.variant]):outfit} paint={ref(2)} skin={skin} clip={id+"coat"}/>
 {suit?.level?<Regalia item={suit}/>:suit?.variant>=2&&<g clipPath={'url(#'+id+'coat)'}>{[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>{suit.variant>=11?<path d={['M22 182L56 194M20 193L54 205','M35 177L51 192L35 208L19 192Z','M24 205L43 161L47 182L66 169L44 209Z'][suit.variant-11]} fill="none" stroke={['white','gold','#6fffff'][suit.variant-11]} strokeWidth="5"/>:suit.variant>=8?<path d={['M15 195L45 176L68 197L48 190L32 205Z','M21 185L31 163L35 181L56 182L39 190L44 208L28 197L14 204Z','M35 165L68 175L46 181L68 204L26 177L49 174Z'][suit.variant-8]} fill={['#fff9cb','#ffd348','#78ffff'][suit.variant-8]}/>:suit.variant===7?<path d="M24 205L42 161L63 193L48 185L37 208Z" fill="#ffd770"/>:suit.variant===6?<path d="M32 146L50 221M46 146L64 221" stroke="white" strokeWidth="8"/>:<path d="M8 181L42 192M8 191L42 202" stroke="#fff9" strokeWidth="5"/>}</g>)}</g>}
 <path d="M52 83C26 63 31 115 56 113M168 83C194 63 189 115 164 113" fill={skin}/>
 <path d={!g?['M45 79Q45 21 110 21T175 79L171 113Q167 134 132 151Q110 157 88 151Q53 134 49 113Z','M43 79Q43 20 110 20T177 79L175 110Q169 154 110 154T45 110Z','M43 80Q43 21 110 21T177 80L173 124 142 152H78L47 124Z'][f%3]:['M49 81Q49 22 110 22T171 81L168 108Q166 139 110 152Q54 139 52 108Z','M45 79Q45 21 110 21T175 79Q190 151 110 151T45 79','M49 81Q49 22 110 22T171 81L159 128 132 151H88L61 128Z'][f%3]} fill={ref(0)}/>
@@ -43,7 +44,7 @@ return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 {f===1&&<path d="M65 116h1m8 -3h1m6 5h1" stroke="#a75438"/>}
 </g>)}
 {g?<path d="M108 108l-2 4 5 1M100 121q10 10 20 0" fill="none" stroke="#a03d50" strokeWidth="2.6"/>:<path d="M109 105l-4 8 7 1M97 121Q114 126 124 118" fill="none" stroke="#713e36" strokeWidth="3"/>}
-<Face g={g} f={f} hair={hair}/><Hair g={g} cut={cut} paint={ref(1)}/>
+<Face g={g} f={f} hair={hair}/> {fitted?<><path d="M44 53L47 77L51 77L55 57H165L169 77L173 77L176 53Z" fill={ref(1)}/><HatFit id={id} hat={hat} g={g}/></>:<Hair g={g} cut={cut} paint={ref(1)}/>}
 {hat?<Accessories item={hat}/>:<Extras g={g} a={a}/>}
 {!portrait&&count>0&&<>{Array.from({length:count},(_,j)=><g key={j} transform={'rotate('+((j-(count-1)/2)*Math.min(14,72/Math.max(1,count-1)))+' 110 225)'}><rect x="84" y="123" width="52" height="76" rx="6" fill="white"/><rect x="87" y="126" width="46" height="70" rx="4" fill={backs[deck][1]} stroke="none"/><text x="110" y="172" textAnchor="middle" fontSize="30" fill={backs[deck][2]} stroke="none">{backs[deck][3]}</text></g>)}
 {[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}><path d="M43 198Q50 164 72 165L93 161Q103 165 92 171Q104 174 95 181Q103 187 86 190Q86 199 65 204Z" fill={ref(0)}/><path d="M92 171L75 174M95 181L77 184M86 190L78 192" stroke={shade(skin,.62)} strokeWidth="2"/><path d="M12 214Q20 192 43 178L72 203 67 214Z" fill={ref(2)}/></g>)}

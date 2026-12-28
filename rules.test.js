@@ -457,3 +457,14 @@ test('Dettagli leggibili su tutti i tessuti',()=>{
   assert(Math.max(ratio,1/ratio)>=3,color)
  }
 })
+
+import {coversHair} from './app/look.js'
+test('I cappelli coprono la chioma, gli accessori aperti mantengono il taglio',()=>{
+ for(const g of [0,1]){
+  assert(coversHair(null,9))
+  for(const variant of [2,6,9,12])assert(coversHair({variant,g},0))
+  for(const variant of [0,1,3,4,5,8,10,11])assert(!coversHair({variant,g},9))
+  assert.equal(coversHair({variant:13,g},0),!g)
+  assert.equal(coversHair({level:12,g},0),!g)
+ }
+})

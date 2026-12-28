@@ -13,7 +13,11 @@ export function Face({g,f,hair}){
 }
 export function Extra({a,g,back}){
  if(a===8)return back?null:g?<path d="M53 28A15 15 0 1 0 72 46Q51 46 53 28" fill="gold"/>:<g stroke="#c89132" fill="#fff2"><circle cx="82" cy="96" r="21"/><path d="M61 98Q38 122 67 147" fill="none"/></g>
- if(a===9)return <g fill={g?'#c94972':'#295298'}><path d="M40 56Q47 5 110 5T180 56Z"/><path d={g?'M25 67Q110 18 195 67Z':'M39 54L171 45L209 63H45Z'}/><Star x={110} y={28}/></g>
+ if(a===9)return <g fill={g?'#c94972':'#295298'}>
+ <path d="M37 56Q41 5 110 5T183 56Z"/>
+ <path d="M110 6Q78 10 76 48M110 6Q142 10 144 48" fill="none" stroke="#ffffff42"/>
+ <path d={g?'M18 65Q27 40 110 40T202 65Q184 75 153 65Q110 54 67 65Q36 75 18 65Z':back?'M37 48Q110 37 183 48V63Q110 54 37 63Z':'M37 49Q100 36 178 46L208 60Q206 71 152 63Q103 54 37 64Z'}/>
+ {back&&!g?<rect x="85" y="46" width="50" height="13" rx="6" fill="#141932"/>:<Star x={110} y={26}/>}</g>
  if(a===12)return <g><path d="M41 47Q110 27 179 47" fill="none" stroke={g?'#d15cb6':'#3151a8'} strokeWidth="14"/><path d="M173 45L208 20L201 49L211 68Z" fill={g?'#ed85c9':'#344981'}/></g>
  if(back)return null
  if(a===10)return g?<><Star x={144} y={114}/><Star x={62} y={107}/></>:<path d="M59 123L80 112" stroke="#ffdb9a" strokeWidth="10"/>
