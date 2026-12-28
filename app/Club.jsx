@@ -4,7 +4,7 @@ export function Celebration({type=0}){
  if(!type||!bursts[type])return null
  return <div aria-hidden className={'celebrate fx'+type}>{Array.from({length:42},(_,i)=><i key={i} style={{'--x':(i*37%100)+'%','--angle':i*137+'deg','--hue':(i*61)%360,'--delay':(i%13)*.11+'s'}}>{['','▰','☄','◆','✦','❀','ϟ','☽','♛',null,'✧'][type]}</i>)}</div>
 }
-export function Club({h,send,start}){
+export function Club({h,send,start,embedded=false}){
  const [tab,T]=useState(start||0),[confirm,C]=useState(0),[logo,L]=useState(logos[0]),[preview,V]=useState(0),[busy,B]=useState(false)
  const [shop,setShop]=useState(false)
  const w=h.account
@@ -13,7 +13,7 @@ export function Club({h,send,start}){
  async function run(a,b){if(busy)return;B(true);try{await send(a,b)}finally{B(false);C(0)}}
  return <div className="club">
  <div className="clubHead"><b>{division(z.rating)} · {z.rating||0} pt</b><span>🪙 {w.coins}</span></div>
- <div className="clubTabs">{['Statistiche','Squadre','Titoli','Dorsi','Animazioni'].map((l,i)=><button key={i} className={tab===i?'active':''} onClick={()=>{T(i);V(0)}}>{l}</button>)}</div>
+ {!embedded&&<div className="clubTabs">{['Statistiche','Squadre','Titoli','Dorsi','Animazioni'].map((l,i)=><button key={i} className={tab===i?'active':''} onClick={()=>{T(i);V(0)}}>{l}</button>)}</div>}
  {tab===0?<><div className="daily"><b>Bonus di accesso · +{w.login?.bonus||0} 🪙</b><small>{w.login?.streak||1} giorni consecutivi · Accredito automatico</small><div>{[15,20,25,30,40,50,100].map((n,i)=><b key={i} className={i===((w.login?.streak||1)-1)%7?'today':''}>{n}</b>)}</div></div>
  <div className="numbers">{[[stats.games,'Partite'],[stats.wins,'Vittorie'],[stats.games?Math.round(stats.wins/stats.games*100)+'%':'—','Vittorie %'],[z.run,'Serie attuale'],[z.streak,'Miglior serie'],[z.sent,'Carte fatte pescare'],[z.hard,'Vittorie HARD'],[z.ranked,'Classificate']].map(([n,label])=><div key={label}><b>{n||0}</b>{label}</div>)}</div>
  <small>Serie, penalità e titoli partono da questo aggiornamento. Le penalità accumulate contano per chi ha giocato l’ultima carta.</small>
