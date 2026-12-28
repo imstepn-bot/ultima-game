@@ -300,3 +300,23 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .board .handButtons .call,.board .handButtons .passTurn{position:static;translate:none;padding:10px 8px;line-height:1.15;font-size:clamp(12px,1.8cqw,22px)}
 .board .handButtons .passTurn{background:#5341bd;color:white;border:2px solid #d6cbff;box-shadow:0 3px #241759}
 @media(max-width:720px){.board .handButtons{bottom:2%;right:2%;gap:6px}.board .handButtons button:is(.call,.passTurn){padding:7px 6px;font-size:12px}.board:has(.passTurn) .hand.rack{width:calc(100% - 88px);left:calc(50% - 36px)}.board:has(.passTurn) .hand.rack .card+.card{margin-left:clamp(calc(-.52 * var(--cw)),calc((100cqw - 102px - var(--cw)) / max(1,var(--n) - 1) - var(--cw)),0px)}}
+
+.celebrate{container-type:size}
+.celebrate:is(.fx5,.fx6,.fx7,.fx8,.fx9,.fx10) i{opacity:0;text-shadow:0 0 9px currentColor;animation-delay:var(--delay);animation-timing-function:ease-in-out}
+.fx5 i{color:#ffb5d8;animation-name:petalFall;animation-duration:3.6s}
+.fx5 i:nth-child(odd){color:#fff3f9;font-size:15px}
+@keyframes petalFall{0%{transform:translate(0,-10px)}18%,80%{opacity:1}50%{transform:translate(32px,61cqh) rotate(140deg)}100%{transform:translate(-15px,130cqh) rotate(310deg)}}
+.fx6 i{color:#7efaff;animation-name:volt;animation-duration:1.75s;font-size:40px}
+.fx6 i:nth-child(3n){color:#cb95ff}
+@keyframes volt{0%{transform:translate(65px,0)}10%,23%{opacity:1}17%{opacity:.2}26%,100%{transform:translate(-25px,106cqh) scale(1.7);opacity:0}}
+.fx7 i,.fx10 i{left:49%;top:46%;color:#e3ddff;animation-name:lunar;animation-duration:3.7s}
+@keyframes lunar{0%{transform:rotate(var(--angle)) translateX(5px) scale(.1)}30%,75%{opacity:.95}100%{transform:rotate(calc(var(--angle) + 360deg)) translateX(27cqmin) scale(1.4)}}
+.fx8 i{color:#ffdc64;animation-name:crownDrop;animation-duration:2.9s}
+@keyframes crownDrop{0%{transform:translateY(0) rotate(-35deg)}20%,82%{opacity:1}62%{transform:translateY(84cqh) rotate(20deg)}75%{transform:translateY(57cqh)}100%{transform:translateY(115cqh)}}
+.fx9 i{top:105%;color:#ff9e54;animation-name:lantern;animation-duration:4s;text-shadow:0 0 6px gold,0 0 14px #ff6925}
+@keyframes lantern{0%{transform:scale(.3)}24%,80%{opacity:1}58%{transform:translate(22px,-57cqh) scale(1.2)}100%{transform:translate(-16px,-120cqh) scale(.55)}}
+.fx10 i{color:#ffce7b;animation-name:eclipseRay;animation-duration:2.7s}
+.fx10 i:nth-child(odd){color:#c295ff}
+@keyframes eclipseRay{0%{transform:rotate(var(--angle)) translateX(35cqmin)}35%,55%{opacity:1;transform:rotate(var(--angle)) translateX(7cqmin) scale(.7)}100%{transform:rotate(var(--angle)) translateX(42cqmin) scale(2)}}
+.showFx .celebrate{inset:-1px;container-type:size}
+.showFx .celebrate i{animation-duration:2.4s}

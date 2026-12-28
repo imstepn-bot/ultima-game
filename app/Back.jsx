@@ -1,4 +1,4 @@
-import {Extra,Regalia} from './Atelier'
+import {Extra,Prism,Regalia} from './Atelier'
 import {Trim,HatFit} from './Wardrobe'
 import {useId} from 'react'
 import Accessories from './Accessories'
@@ -7,8 +7,9 @@ import {trimColor,hairs,shirts,tones,full,coversHair} from './look'
 export default function Back({avatar}){
 let [s,h,c,a,g,,baseCut,o]=full(avatar),cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||hairs[h],coat=suit?.color||shirts[c],skin=tones[s]
 const ink=trimColor(coat),id=useId(),accent=equipped(avatar,1)?.accent
+const dye=equipped(avatar,1)
 const fitted=coversHair(hat,a),fit=fitted?'url(#'+id+'fit)':undefined
-return <svg className="backview" viewBox="0 0 220 166" aria-label="Tu, di spalle"><defs><linearGradient id={id} x2="0" y2="1"><stop offset="55%" stopColor={hair}/><stop offset="100%" stopColor={accent||hair}/></linearGradient></defs><g stroke="#1b0e2b" strokeWidth="3" strokeLinejoin="round">
+return <svg className="backview" viewBox="0 0 220 166" aria-label="Tu, di spalle"><defs>{dye?.level>=15?<Prism id={id} item={dye}/>:<linearGradient id={id} x2="0" y2="1"><stop offset="55%" stopColor={hair}/><stop offset="100%" stopColor={accent||hair}/></linearGradient>}</defs><g stroke="#1b0e2b" strokeWidth="3" strokeLinejoin="round">
 <defs><clipPath id={id+'body'}><path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z"/></clipPath></defs>
 <path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z" fill={coat}/>
 <g clipPath={'url(#'+id+'body)'} stroke={suit?.accent||ink} strokeWidth="5" fill="none">
@@ -31,7 +32,7 @@ return <svg className="backview" viewBox="0 0 220 166" aria-label="Tu, di spalle
 {!g&&!suit&&o===0&&<path d="M51 116Q110 200 169 116L145 100H75Z" fill={coat}/>}
 <rect x="83" y="86" width="54" height="45" rx="18" fill={skin}/>
 <rect x="46" y="67" width="128" height="32" rx="16" fill={skin}/>
-<g clipPath={fit}>{fitted&&!g?<path d="M44 47H176L171 93Q167 111 139 121Q110 132 81 121Q53 111 49 93Z" fill={hair}/>:<><Trim g={g} cut={cut} paint={hair}/>
+<g clipPath={fit}>{fitted&&!g?<path d="M44 47H176L171 93Q167 111 139 121Q110 132 81 121Q53 111 49 93Z" fill={hair}/>:<><Trim g={g} cut={cut} paint={dye?.level>=15?'url(#'+id+')':hair}/>
 {!fitted&&g===1&&cut===4&&[53,167].map(x=><circle key={x} cx={x} cy="38" r="29" fill={hair}/>)}
 <path fill={accent?'url(#'+id+')':hair} d={cut>=13&&g?['M45 115Q16 4 110 8Q207 6 175 115Z','M52 50Q104 -33 173 53L197 159L48 152Z','M42 54Q122 -34 173 58L188 162L105 143L30 165Z','M30 89Q12 4 110 8Q211 19 158 151Z','M41 126V47Q106 -28 179 47V126Z','M44 51Q113 -30 180 58Q203 76 189 158Q148 139 123 164L19 157Q68 110 44 51Z'][cut-13]:cut>=13?[
  'M43 32L85 12L179 22L169 96L111 125L41 95Z','M37 68Q5 8 96 10L177 5L166 96Q106 140 51 98Z','M28 34L88 8L107 32L161 2L184 61L161 89L109 129L48 93Z','M38 61C22 0 191 -6 181 62L176 131L96 140L40 95Z','M48 51Q45 13 110 13Q175 13 172 64L161 104L61 104Z','M23 32L110 14L210 31L166 67L172 108L100 131L36 86Z'

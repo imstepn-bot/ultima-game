@@ -1,5 +1,5 @@
 import {backs} from './perks'
-import {Face,Regalia} from './Atelier'
+import {Face,Prism,Regalia} from './Atelier'
 import Accessories from './Accessories'
 import {equipped} from './shop'
 import {Clothing,Hair,Extras,Trim,HatFit} from './Wardrobe'
@@ -11,9 +11,10 @@ return '#'+color.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*factor).
 export default function Player({avatar,deck=0,index=0,count=5,portrait=false,garment=false}){
 const [s,h,c,a,g,f,baseCut,outfit,bg,eye]=avatar?full(avatar):[index%4,index%4,index%5,0,index%2,index%3,index%5,index%4,0,index%5],skin=tones[s],cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||hairs[h],coat=suit?.color||shirts[c],id='toon'+useId().replace(/:/g,'')
 let long=g===1&&[1,2,3,14,15,18].includes(cut);let ref=k=>'url(#'+id+k+')'
+const dye=equipped(avatar,1)
 const fitted=coversHair(hat,a),fit=fitted?'url(#'+id+'fit)':undefined
 return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
-<defs>{[skin,hair,coat].map((v,i)=><linearGradient key={i} id={id+i} x1="0" x2="0" y1="0" y2="1"><stop stopColor={v}/><stop offset="60%" stopColor={v}/><stop offset="100%" stopColor={(i===1&&equipped(avatar,1)?.accent)||shade(v,[.88,.75,.80][i])}/></linearGradient>)}</defs>
+<defs>{[skin,hair,coat].map((v,i)=>i===1&&dye?.level>=15?<Prism key={i} item={dye} id={id+i}/>:<linearGradient key={i} id={id+i} x1="0" x2="0" y1="0" y2="1"><stop stopColor={v}/><stop offset="60%" stopColor={v}/><stop offset="100%" stopColor={(i===1&&equipped(avatar,1)?.accent)||shade(v,[.88,.75,.80][i])}/></linearGradient>)}</defs>
 <g stroke="#201025" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
 <g clipPath={fit}><Trim g={g} cut={cut} paint={ref(1)}/>
 {g===1&&cut===0&&<path d="M42 61Q17 95 39 134L181 134Q203 95 178 61" fill={ref(1)}/> }

@@ -481,3 +481,19 @@ test('HARD in stanza passa a coppie e torna individuale',()=>{
   assert.equal(r.choice,'HARD')
  }
 })
+
+test('Titoli e animazioni a pagamento verificano prezzo, saldo e proprietà',()=>{
+ const premium=goods.filter(x=>x.slot==='title'||x.slot==='fx'&&x.index>=5)
+ assert.equal(premium.length,18)
+ for(const x of premium){
+  const w=wallet({coins:x.price-1}),request={item:x.id,price:x.price}
+  if(x.slot==='title')assert.throws(()=>purchase(w,{slot:'title',index:x.index}))
+  assert.throws(()=>purchase(w,request))
+  w.coins++
+  assert.throws(()=>purchase(w,{...request,price:0}))
+  purchase(w,request);purchase(w,request)
+  assert.equal(w.coins,0);assert.equal(w.extras[x.slot],x.index)
+  assert.deepEqual(w.owned,[x.id])
+  if(x.slot==='title')assert(allowedTitle(w,x.index))
+ }
+})
