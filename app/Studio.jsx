@@ -95,7 +95,7 @@ export function WinterPass({h,open}){
  <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={l} className={g===i?'active':''} onClick={()=>G(i)}>{l}</button>)}{['1–10','11–20','21–30'].map((l,i)=><button key={l} className={band===i?'active':''} onClick={()=>B(i)}>{l}</button>)}</div>
  <div className="collection" key={g+'-'+band}>{winter.filter(x=>x.g===g&&Math.floor((x.level-1)/10)===band&&(x.level!==30||x.slot===0)).map(x=>{
  const a=dress([1,1,1,0,g,0,g?1:0,1,0,0],{[g+'-'+x.slot]:x.id,[g+'-2']:x.level===30?'winter27-'+g+'-30':x.slot===2?x.id:null})
- return <div key={x.id} className="prize" style={{'--ink':x.level%15?'#86eaff':'#ffce61'}}><b>{s.level>=x.level?'✓':'❄'} LV {x.level}</b><Player portrait avatar={a}/><strong>{x.name}</strong>{x.level===30&&<><small>+ completo snowboard</small><b className="call13">ULTIMA!</b><small>Bufera di Natale · Carriera → Stili</small></>}<small>{slots[x.slot]} · {s.level>=x.level?'Sbloccato':x.level*100+' token'}</small></div>
+ return <div key={x.id} className="prize" style={{'--ink':x.level%15?'#86eaff':'#ffce61'}}><b>{s.level>=x.level?'✓':'❄'} LV {x.level}</b><Player portrait avatar={a}/><strong>{x.name}</strong>{x.level===30&&<><small>+ completo snowboard</small><b className="call13">ULTIMA!</b><small>Bufera di Natale</small></>}<small>{slots[x.slot]} · {s.level>=x.level?'Sbloccato':x.level*100+' token'}</small></div>
  })}</div></>}
  </div>
 }
