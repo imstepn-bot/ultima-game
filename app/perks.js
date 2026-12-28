@@ -5,7 +5,8 @@ export const felt=[
  ['Viola',0x702ada,0xe29cff],['Casinò',0x075542,0xffd079],['Spiaggia',0x087ca0,0xffe6a3],['Spazio',0x242466,0x57eaff],['Lusso',0x641a37,0xf5c34a]
 ]
 export const backs=[['Stella','#341066','#a779ff','✦'],['Rubino','#851936','#ffbd94','♦'],['Atlantide','#04334e','#46fbed','♆'],['Fiamma','#823210','#ffec7a','ϟ'],['Imperiale','#14102c','#ffda64','♛'],['Loto','#66146c','#ff9edb','✿']]
-export const bursts=['Classica','Coriandoli','Meteore','Diamanti','Fuochi stellari','Petali di sakura','Tempesta di fulmini','Vortice lunare','Pioggia di corone','Lanterna celeste','Eclissi totale']
+// L'indice 9 è ritirato. Gli indici sono salvati negli account.
+export const bursts=['Classica','Coriandoli','Meteore','Diamanti','Fuochi stellari','Petali di sakura','Tempesta di fulmini','Vortice lunare','Pioggia di corone',null,'Eclissi totale']
 export const titles=[
  ['Nessuno',null,0],['Prima scintilla','wins',1],['Inarrestabile','streak',3],['Tempesta','sent',100],['Maestro di HARD','hard',10],['Collezionista','owned',12],['Re delle stelle','rating',400],
  ['Asso ribelle','shop',150],['Cuore di ghiaccio','shop',240],['Jolly selvaggio','shop',350],
@@ -14,7 +15,7 @@ export const titles=[
  ['Oltre il tempo','shop',1600],['Sovrano del vuoto','shop',2000],['Ultima leggenda','shop',2500]
 ]
 export const metrics={wins:'vittorie',streak:'vittorie consecutive',sent:'carte fatte pescare',hard:'vittorie HARD',owned:'cosmetici',rating:'punti in classificata'}
-export const goods=[backs,bursts].flatMap((list,t)=>list.slice(1).map((v,i)=>({id:(t?'fx':'deck')+(i+1),slot:t?'fx':'deck',index:i+1,name:t?v:v[0],price:100+i*120})))
+export const goods=[backs,bursts].flatMap((list,t)=>list.slice(1).map((v,i)=>({id:(t?'fx':'deck')+(i+1),slot:t?'fx':'deck',index:i+1,name:t?v:v[0],price:100+i*120}))).filter(x=>x.name)
 titles.forEach(([name,k,price],index)=>{
  if(k==='shop')goods.push({id:'title'+index,name,slot:'title',index,price})
 })

@@ -484,7 +484,7 @@ test('HARD in stanza passa a coppie e torna individuale',()=>{
 
 test('Titoli e animazioni a pagamento verificano prezzo, saldo e proprietà',()=>{
  const premium=goods.filter(x=>x.slot==='title'||x.slot==='fx'&&x.index>=5)
- assert.equal(premium.length,18)
+ assert.equal(premium.length,17)
  for(const x of premium){
   const w=wallet({coins:x.price-1}),request={item:x.id,price:x.price}
   if(x.slot==='title')assert.throws(()=>purchase(w,{slot:'title',index:x.index}))
@@ -496,4 +496,15 @@ test('Titoli e animazioni a pagamento verificano prezzo, saldo e proprietà',()=
   assert.deepEqual(w.owned,[x.id])
   if(x.slot==='title')assert(allowedTitle(w,x.index))
  }
+})
+
+test('Effetto ritirato non acquistabile, Eclissi conserva indice e prezzo',()=>{
+ const w=wallet({coins:2000,owned:['fx9']})
+ assert(!goods.some(x=>x.id==='fx9'))
+ assert.throws(()=>purchase(w,{item:'fx9',price:1060}))
+ const eclipse=goods.find(x=>x.id==='fx10')
+ assert.equal(eclipse.name,'Eclissi totale')
+ purchase(w,{item:'fx10',price:1180})
+ assert.equal(w.extras.fx,10)
+ assert.equal(w.coins,820)
 })

@@ -1,6 +1,6 @@
 import {myClubs,ladder,clubAction} from './clubs.js'
 import {periods} from './rewards.js'
-import {felt} from '../perks.js'
+import {felt,bursts} from '../perks.js'
 import {pairs,leaderboard} from './pairs.js'
 import {limits} from '../look.js'
 import {catalog,slots} from '../shop.js'
@@ -46,6 +46,7 @@ if(b.a==='club'){
  return json({clubs:(await q(myClubs,key,key,key,key).all()).results})
 }
 b.clubs=[];b.extras=u.wallet.extras||{}
+if(b.extras.fx&&!bursts[b.extras.fx])b.extras={...b.extras,fx:0}
 if(b.a==='social')return json(await social(q,key,b))
 b.chatcolor=u.chatcolor;b.name=u.display;const avatars=JSON.parse(u.avatar)
 b.avatar=dress(avatars,u.wallet.gear)
