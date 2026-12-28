@@ -110,7 +110,8 @@ return json({account,clubs,rankedList,avatars,stats,rank,teams,survival,rooms,na
 if(b.a==='quick'){
  const room=await q(`select id from rooms where ts>? and data::jsonb @> '{"open":true,"phase":"wait"}'::jsonb
  and not (coalesce((data::jsonb->>'closed')::boolean,false) or coalesce((data::jsonb->>'ranked')::boolean,false) or coalesce((data::jsonb->>'tournament')::boolean,false) or coalesce((data::jsonb->>'practice')::boolean,false)) and jsonb_array_length(data::jsonb->'p')<(data::jsonb->>'max')::int
- order by jsonb_array_length(data::jsonb->'p') desc,ts desc limit 1`,t-7200000).first()
+ and not coalesce((data::jsonb->'removed') @> jsonb_build_array(?::text),false)
+ order by jsonb_array_length(data::jsonb->'p') desc,ts desc limit 1`,t-7200000,key).first()
  if(!room)return json({error:'Nessuna stanza libera. Crea una stanza pubblica.'})
  b.a='join';b.id=room.id;b.quick=true
 }
@@ -127,6 +128,7 @@ if(r.mode==='Survival'){
  r.mode='Sopravvivenza';r.standings=[]
  for(const x of r.p)x.out=false
 }
+if(r.removed?.includes(key))return json({error:'Stanza · Sei stato espulso dall’host'})
 if(r.practice&&key!==r.host)return json({error:'Allenamento privato'})
 if(b.quick&&(!r.open||r.ranked||r.tournament||r.phase!=='wait'))return json({error:'Stanza non più disponibile'})
 if(b.a==='playerCard'){

@@ -959,3 +959,31 @@ test('Ruota · un giro sbloccato, poi 24 ore e 20% esatto su 1000 estrazioni uni
  }
  assert.equal(won,200)
 })
+
+test('Espulsione in sala, riservata all’host e persistente nella stanza',()=>{
+ const r={host:'a',max:4,p:[],phase:'wait'}
+ for(const name of 'abc')step(r,{a:'join',name},name,0)
+ const kick={a:'kick',target:'b',phase:'wait'}
+ for(const k of ['c','b','guest'])assert.throws(()=>step(r,kick,k,1))
+ assert.throws(()=>step(r,{...kick,target:'a'},'a',1))
+ step(r,kick,'a',1)
+ assert.deepEqual(r.p.map(x=>x.name),['a','c'])
+ assert.equal(r.host,'a')
+ assert.throws(()=>step(JSON.parse(JSON.stringify(r)),{a:'join',name:'alt'},'b',2),/espulso/)
+ step(r,{a:'join',name:'d'},'d',2)
+})
+test('Espulsione al turno del giocatore e protezione classificata',()=>{
+ const r=room()
+ r.turn=1
+ const kick={a:'kick',target:r.p[1].name,phase:'play'}
+ r.ranked=true
+ assert.throws(()=>step(r,kick,'a',3))
+ r.ranked=false
+ const next=r.p[1+r.dir]
+ step(r,kick,'a',3)
+ assert.equal(r.p[r.turn],next)
+ assert.equal(r.host,'a')
+ assert.equal(r.phase,'play')
+ step(r,{...kick,target:r.p[1].name},'a',4)
+ assert.equal(r.phase,'wait')
+})

@@ -146,6 +146,7 @@ if(r.knockout){
 r.end=r.auto||!r.champion?t+(r.knockout?10000:6500):0
 say('Vittoria · '+r.winners.join(' e '))}
 function next(){do{r.turn=(r.turn+r.dir+p.length)%p.length}while(p[r.turn].out)}
+if(r.removed?.includes(key))throw Error('Stanza · Sei stato espulso dall’host')
 if(a==='join'){
 if(me){if(!me.away)return false;me.away=false}
 else{check(r.phase==='wait'&&p.length<r.max,'Stanza piena o partita iniziata')
@@ -173,15 +174,24 @@ if(a==='chat'){
  }else r.chat=[...r.chat,message].slice(-30)
  return true
 }
-if(a==='leave'){
+if(a==='kick'){
+ check(me&&key===r.host,'Solo l’host può espellere')
+ check(!r.ranked||r.phase!=='play','Classificata in corso')
+ check(b.phase===r.phase,'La fase della partita è cambiata')
+ i=p.findIndex(x=>x.name===b.target)
+ check(i>=0&&p[i]!==me,'Giocatore non disponibile')
+ me=p[i]
+ if(!me.bot)(r.removed??=[]).push(me.key)
+}
+if(a==='leave'||a==='kick'){
  check(me)
  const playing=r.phase==='play',current=p[r.turn],wasTurn=current===me
  if(playing&&wasTurn)next()
  const target=p[r.turn]
  p.splice(i,1)
- if(r.host===key)r.host=p.find(x=>!x.bot)?.key
+ if(a==='leave'&&r.host===key)r.host=p.find(x=>!x.bot)?.key
  if(!r.host){r.closed=true;r.end=0;return true}
- say(me.name+' ha lasciato il tavolo')
+ say(me.name+(a==='kick'?' è stato espulso dall’host':' ha lasciato il tavolo'))
  r.shout=null;r.seq=(r.seq||0)+1
  if(r.phase==='wait')return true
  if(r.knockout){
