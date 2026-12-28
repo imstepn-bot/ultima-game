@@ -591,3 +591,51 @@ main.winterHome{gap:32px;justify-content:center}
 .practiceTag{font-size:11px;padding:5px}
 .rankPrize{padding:12px;gap:11px}
 }
+
+.playHub .speedJoin{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:linear-gradient(115deg,#6135bb,#43227b);margin:12px 0 0;padding:14px 16px}
+.speedJoin small{margin:0;color:#eadffd;font-size:12px}
+.playHub .speedJoin+.browseRooms{margin-top:9px}
+.playHub .quickSaves{margin:12px 0}
+.quickSaves .row{margin-top:6px}
+.quickSaves .row button:first-child{flex:4;overflow-wrap:anywhere}
+.quickSaves .row input{flex:3;font-size:16px}
+.playHub .tune .row button{min-width:0;font-size:14px}
+.feltPalette{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.feltPalette button{min-width:0;height:39px;border-radius:12px;padding:0}
+.feltPalette button[aria-pressed=true]{border:2px solid #fff;box-shadow:0 0 0 2px #9462ed}
+.prefs h3{margin:18px 0 7px;font-size:16px;color:#d5c3ff}
+.prefToggle{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffff09;color:white;margin:6px 0;padding:10px 12px;border-radius:12px;cursor:pointer}
+.prefToggle input{height:20px;width:20px}
+.arena .actor,.arena .seat{cursor:pointer;pointer-events:auto}
+.arena .seat:focus-visible{outline:2px solid #ffd45e}
+.arena .scene.felt:before{background:radial-gradient(ellipse at 42% 16%,#ffffff25,transparent 58%,#12053366),var(--cloth)}
+.opponent{text-align:center}
+.opponent .toon{display:block;width:min(210px,65%);margin:0 auto 15px}
+.opponent h2{margin-bottom:5px}
+.heavyHit{position:absolute;top:24%;left:50%;translate:-50% -50%;pointer-events:none;z-index:6;background:#431229e8;color:#fff4db;font-size:clamp(14px,2.4cqw,26px);padding:6px 18px;border:1px solid #ffab73;border-radius:25px;box-shadow:0 0 30px #ff5f3577;font-weight:900}
+.heavyHit b{color:#ffd16c;margin-right:6px}
+@media(prefers-reduced-motion:no-preference){
+ .heavyHit{animation:impactPop 1.8s both}
+ .eyeMotion{transform-box:fill-box;transform-origin:center;animation:blinkEyes 6s infinite}
+ .actor:nth-child(even) .eyeMotion{animation-delay:-2.3s}
+ .eyeMotion.shock{transform:scale(1.09)}
+ .eyeMotion.happy{transform:scaleY(.82)}
+ .eyeMotion.focus{transform:scaleY(.9)}
+ @keyframes blinkEyes{0%,92%,96%,100%{scale:1}94%{scale:1 .06}}
+ @keyframes impactPop{0%{scale:.5;opacity:0}16%{scale:1.13}26%,78%{scale:1;opacity:1}100%{translate:-50% -90%;opacity:0}}
+}
+.liteBoard .actor{filter:none}
+.liteBoard .actor *,.liteBoard .actor,.liteBoard .reaction,.liteBoard .eyeMotion,.liteBoard .plate{animation:none!important}
+.liteBoard .power,.liteBoard .celebrate,.liteBoard .drawflight{display:none}
+@media(max-width:680px){
+ header.homeHead .logo,header.gameHead .logo{display:none}
+ header.homeHead,header.gameHead{padding:0 8px;gap:5px}
+ header.homeHead button,header.gameHead button{font-size:13px}
+ header button[aria-label="Impostazioni"]{font-size:18px}
+ .gameHead .practiceTag{font-size:10px}
+ .playHub .speedJoin{padding:12px 9px;font-size:14px}
+ .speedJoin small{font-size:11px}
+}
+.rack .freshPick{box-shadow:0 0 0 3px #8bfcef,0 0 16px #75fff8;border-radius:10px}
+.noEffects .eyeMotion,.noEffects .reaction{animation:none}
+.noEffects .power{display:none}

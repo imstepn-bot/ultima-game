@@ -6,7 +6,7 @@ export function chatFor(r,seat){
 export function globalChat(r){
  return r.chat.filter(x=>typeof x!=='string')
 }
-import {cardMode,teamChoice,legal,compatible,names} from '../hand.js'
+import {special,cardMode,teamChoice,legal,compatible,names} from '../hand.js'
 const more=['Vendetta','HARD Extreme']
 const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD']
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -84,7 +84,7 @@ if(r.knockout){
 else if(r.round)shuffleSeats(p)
 if(r.mode!=='Squadre')r.teamNames=null
 if(r.champion||!r.tournament)p.forEach(x=>x.score=0)
-Object.assign(r,{phase:'play',history:[],drawn:null,shout:null,standings:[],champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})
+Object.assign(r,{phase:'play',impact:null,history:[],drawn:null,shout:null,standings:[],champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})
 for(let c=0;c<5;c++)for(let v of '01234567890123456789SSRR22'.split('').map((x,j)=>j>=24?'+2':x))r.deck.push({c,v})
 for(let j=0;j<10;j++)r.deck.push({c:5,v:j%2?'★':'+4'})
 if(cardMode(r)==='HARD Extreme')for(let j=0;j<4;j++)r.deck.push({c:5,v:'⇆'},{c:5,v:'⟳'})
@@ -98,6 +98,7 @@ if(r.round>1)say('Posti sorteggiati · Inizia '+p[0].name)
 }
 function draw(x,n){
 x.due=0;
+if(n>=4)r.impact={name:x.name,count:n,at:t}
 if(x.metrics&&n>1)x.metrics.hits++
 while(n--){
 if(!r.deck.length){
@@ -241,7 +242,7 @@ if(legal(card,r.piles[0].at(-1),x.hand,cardMode(r),r.debt,r.drawn===j))moves.pus
 })
 let auto=t>=r.end
 if(!auto)check(i===r.turn&&b.seq===r.seq,'Turno cambiato')
-let move=auto?moves[0]:moves.find(m=>m.j===b.j&&m.k===b.k&&a==='play')
+let move=auto?(x.bot?botDecision(r,moves):moves[0]):moves.find(m=>m.j===b.j&&m.k===b.k&&a==='play')
 if(!auto&&x.due)throw Error('Premi prima ULTIMA!')
 if(x.metrics){x.metrics.time+=Math.max(0,t-(r.started??t));x.metrics.turns++}
 r.seq++
@@ -270,7 +271,8 @@ r.drawn=before;timer();return true
 next()
 }else{
 let {j,k}=move,card=x.hand[j],{c,v}=card
-const also=auto?[]:(b.also??[])
+const also=auto?(x.bot&&r.difficulty==='hard'&&r.multi&&!r.debt&&/^\d$/.test(v)?
+ x.hand.flatMap((z,i)=>i!==j&&z.v===v?[i]:[]):[]):(b.also??[])
 check(Array.isArray(also)&&also.length<=x.hand.length)
 if(also.length){
 check(!r.debt&&new Set([j,...also]).size===1+also.length)
@@ -294,7 +296,7 @@ if(!auto){
 }
 for(let idx of [j,...also].sort((a,b)=>b-a))x.hand.splice(idx,1)
 r.drawn=null
-if(c===5){card.color=auto?Math.floor(Math.random()*5):b.color;check([0,1,2,3,4].includes(card.color))}
+if(c===5){card.color=auto?(x.bot&&r.difficulty==='hard'?[0,1,2,3,4].sort((a,b)=>x.hand.filter(z=>z.c===b).length-x.hand.filter(z=>z.c===a).length)[0]:Math.floor(Math.random()*5)):b.color;check([0,1,2,3,4].includes(card.color))}
 r.last={from:r.turn,k,seq:r.seq};r.piles[k].push(...played)
 const label=y=>(({'⇆':'Scambio mano','⟳':'Rotazione mani',R:'Inversione',S:'Blocco','★':'Jolly'})[y.v]||y.v)+' '+names[y.color??y.c]
 log(x.name+' → '+played.map(label).join(' · '))
@@ -343,4 +345,24 @@ export function beginPractice(r,b,key,t){
  step(r,{...b,a:'join'},key,t)
  while(r.p.length<r.max)step(r,{a:'bot'},key,t)
  return step(r,{a:'start'},key,t)
+}
+
+export function botDecision(r,moves){
+ const x=r.p[r.turn],hand=x.hand
+ if(!moves.length)return
+ if(r.difficulty==='easy')return moves[Math.floor(Math.random()*moves.length)]
+ if(r.difficulty!=='hard')return moves[0]
+ const active=r.p.filter(y=>!y.out)
+ const next=active[(active.indexOf(x)+r.dir+active.length)%active.length]
+ const count=c=>hand.filter(z=>z.c===c).length
+ const score=({j})=>{
+  const {v,c}=hand[j]
+  if(hand.length===1)return 1000
+  const remain=hand.filter((_,k)=>k!==j)
+  if(remain.length===1&&special(remain[0].v)&&!['⇆','⟳'].includes(v))return -100
+  if(v==='⇆'&&next)return (hand.length-next.hand.length-1)*5
+  const attack=v.startsWith('+')?Number(v):v==='S'?3:0
+  return count(c)+(c===5?-2:0)+attack*(next?.hand.length<=2?3:0.6)+(r.multi&&/^\d$/.test(v)?remain.filter(z=>z.v===v).length*6:0)
+ }
+ return moves.reduce((best,m)=>score(m)>score(best)?m:best)
 }

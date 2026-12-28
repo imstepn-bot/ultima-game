@@ -26,10 +26,12 @@ g.fillStyle=x||c===5?'white':colors[c];g.fillText(mark,x,y)
 if(!x&&['6','9'].includes(v))g.fillRect(-40,102,90,9)}
 if(v==='✦'){g.strokeStyle='#bf86ff';g.lineWidth=7;g.beginPath();g.ellipse(0,0,104,181,.52,0,7);g.stroke()}
 return a}
-export default function Scene({theme=0,players=[],seated=false}){
+export default function Scene({theme=0,players=[],seated=false,lite=false,cloth,inspect}){
 let ref=useRef(),n=players.length
 useEffect(()=>{
 let el=ref.current,renderer
+if(lite)return
+el.classList.remove('felt')
 try{renderer=new T.WebGLRenderer({alpha:true,antialias:true})}catch{
 if(!n){['R','7','+2'].forEach((v,i)=>{let canvas=art([1,0,2][i],v);canvas.style.cssText='position:absolute;height:70%;left:'+(27+23*i)+'%;top:'+(i===1?4:17)+'%;transform:translateX(-50%) rotate('+((i-1)*23)+'deg);filter:drop-shadow(0 10px 12px #16003299);z-index:'+(i===1?1:0);el.append(canvas)})}
 else el.classList.add('felt')
@@ -62,7 +64,7 @@ if(theme===5||theme===6){
  if(!ice)for(let j=0;j<16;j++)for(let row=0;row<2;row++)
  mesh(scene,new T.BoxGeometry(.34,.34,.08),(j+row)%2?0xfefefe:0x151524,(j-7.5)*.34,4.35+row*.34,-3)
 }
-for(let [z,w,h,c] of [[-4,5.75,3.42,0x1e094a],[-3,5.72,3.22,0x9d58ff],[-2,5.62,3.15,0x481194],[-1,5.34,2.97,felt[theme][2]],[0,5.29,2.92,felt[theme][1]]]){
+for(let [z,w,h,c] of [[-4,5.75,3.42,0x1e094a],[-3,5.72,3.22,0x9d58ff],[-2,5.62,3.15,0x481194],[-1,5.34,2.97,felt[theme][2]],[0,5.29,2.92,cloth||felt[theme][1]]]){
 let table=mesh(scene,new T.CylinderGeometry(1,1,.25,128),c,0,-.44,z);table.rotation.x=Math.PI/2;table.scale.set(w*.86,1,h*1.14)}
 }
 function resize(){let w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h);cam.top=n?5.4:Math.max(4.6,6*h/w);cam.bottom=-cam.top;cam.updateProjectionMatrix();renderer.render(scene,cam)}
@@ -71,6 +73,6 @@ let id
 function loop(t){id=requestAnimationFrame(loop);cards.forEach((o,i)=>{o.rotation.y=.18*Math.sin(t*.001+i);o.position.y=(i===1?.7:.06)+.13*Math.sin(t*.002+i)});faces.forEach((o,i)=>o.rotation.z=.036*Math.sin(i+t*.002));renderer.render(scene,cam)}
 if(!n)loop(0)
 return ()=>{cancelAnimationFrame(id);obs.disconnect();scene.traverse(o=>{o.geometry?.dispose();if(o.material)[o.material].flat().forEach(m=>{m.map?.dispose();m.dispose()})});renderer.dispose();el.replaceChildren()}
-},[n,theme])
-return <><div className="scene" ref={ref}/>{players.map((x,j)=>{if(!j&&seated)return null;let a=j*2*Math.PI/n;return <div key={j} className={'actor entry'+(x.extras?.entry||0)} style={{left:j?50-(n>5?42:39)*Math.sin(a)+'%':'10%',top:j?(n>5?49+27*Math.cos(a):52+29*Math.cos(a))+'%':'84%'}}><Player mood={x.mood} deck={x.extras?.deck} count={x.count} index={j} avatar={x.avatar}/></div>})}</>}
+},[n,theme,lite,cloth])
+return <><div className={lite?'scene felt':'scene'} ref={ref}/>{players.map((x,j)=>{if(!j&&seated)return null;let a=j*2*Math.PI/n;return <div key={j} onClick={()=>inspect?.(x)} className={'actor entry'+(x.extras?.entry||0)} style={{left:j?50-(n>5?42:39)*Math.sin(a)+'%':'10%',top:j?(n>5?49+27*Math.cos(a):52+29*Math.cos(a))+'%':'84%'}}><Player mood={x.mood} deck={x.extras?.deck} count={x.count} index={x.seatIndex??j} avatar={x.avatar}/></div>})}</>}
 

@@ -72,6 +72,7 @@ export const equipment=[
  ['glasses','Pixel Glasses',11,150]
 ].map(([kind,name,slot,price])=>({id:'mc-'+kind,kind,name,slot,price,mc:true,headOnly:slot===8||slot===11}))
 export function fits(x,g,i){
+ if(x.detail)return x.slot===i
  if(x.creature)return i===4
  if(x.classic)return i===12
  if(i===12)return !!x.headOnly||x.slot===0&&x.g===g
@@ -97,3 +98,18 @@ export const racingTeams=['Ferrari','Mercedes','McLaren','Red Bull Racing','Asto
  trim:['#ffce24','#14e0bc','#242534','#ff353d','#baff33','#fa89c1','#36cdff','#183dcc','#de1131','#ff321b','#f2ca73'][index]
 }))
 catalog.push(...racingTeams)
+
+// Append-only slots, separate from paid items.
+export const details=[
+ ['Sfumature',['Alba rosa','Laguna','Ametista','Rame','Ghiaccio'],['#ff699f','#24e6bf','#b17aff','#fb8134','#bde9ff']],
+ ['Mèches',['Platino','Miele','Cobalto','Ciliegia','Lilla'],['#fff2e4','#ffc24c','#48a9ff','#ff3c62','#d894ff']],
+ ['Tatuaggi',['Lampo','Stelle','Luna']],
+ ['Piercing',['Cerchio oro','Doppio argento','Punto luce']],
+ ['Barbe',['Pizzetto','Barba corta','Baffi rétro']],
+ ['Cicatrici',['Sopracciglio','Guancia','Doppio taglio']]
+]
+for(const [i,[name,variants,colors]] of details.entries()){
+ const slot=17+i
+ slots.push(name)
+ variants.forEach((name,variant)=>catalog.push({id:'detail-'+slot+'-'+variant,slot,variant,classic:true,detail:true,name,color:colors?.[variant],price:0}))
+}

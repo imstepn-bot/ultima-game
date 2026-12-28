@@ -1,3 +1,4 @@
+import {Lines} from './Details'
 import {trimColor} from './look'
 import {useId} from 'react'
 import {Extra,Fabric} from './Atelier'
@@ -58,10 +59,10 @@ export function Trim({g,cut,paint}){
  if(g&&cut===8)return <g fill={paint}>{[39,181].map(x=><g key={x}>{[0,1,2,3].map(i=><circle key={i} cx={x} cy={83+25*i} r="23"/>)}</g>)}</g>
  return null
 }
-export function Hair({g,cut,paint}){
+export function Hair({avatar,g,cut,paint}){
 const clip="fringe"+useId().replace(/:/g,"")
 const shine=['M50 41Q74 38 81 29M104 32Q126 32 139 25M158 36L172 35','M56 39Q77 16 117 20M152 25Q166 33 169 48','M69 37Q106 16 151 37','M45 46Q56 25 72 32M95 27Q113 14 131 28M154 32Q169 32 170 47','M54 49Q57 39 71 36M105 22L112 32M152 38L164 47']
-return <g fill={paint}><path d={cuts[g][cut]}/>
+return <g fill={paint}><path d={cuts[g][cut]}/><Lines avatar={avatar} clip={clip}/>
 {g===0&&cut===10&&[64,87,110,133,156].map(x=><path key={x} d={'M'+x+' 55Q'+x+' 22 110 15'} stroke="#191027" strokeWidth="5" fill="none"/>)}
 {g===1&&cut===12&&Array.from({length:11},(_,i)=><ellipse key={i} cx={40+i*14} cy={18+Math.pow(i-5,2)*1.3} rx="10" ry="13" strokeWidth="2"/>)}
 <defs><clipPath id={clip}><path d={cuts[g][cut]}/></clipPath></defs><path clipPath={"url(#"+clip+")"} d={!g?(shine[cut]||shine[1]):'M52 48Q64 48 81 33M100 34Q115 20 130 27M153 36Q166 38 169 53'} opacity=".22" stroke="#fff3cd" strokeWidth="6" fill="none"/>

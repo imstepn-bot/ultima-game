@@ -1,3 +1,4 @@
+import {clothColors} from '../hand.js'
 import {myClubs,ladder,clubAction} from './clubs.js'
 import {periods} from './rewards.js'
 import {felt,bursts} from '../perks.js'
@@ -106,12 +107,19 @@ let teams=(await q(leaderboard).all()).results
 let survival=(await q('select a.display as name,sum(survival_points) points,count(*) games from results join accounts a on a.id=player where survival_points is not null group by player,a.display order by points desc,count(*) asc,a.display limit 10').all()).results
 let rooms=(await q("select id,data from rooms where ts>? and data::jsonb->>'open'='true' order by ts desc limit 40",t-7200000).all()).results.map(({id,data})=>{let r=JSON.parse(data);return {id,ranked:r.ranked,name:r.p[0]?.name,count:r.p.length,max:r.max,mode:r.choice==='Survival'?'Sopravvivenza':r.choice==='Caos'?'Classica':r.choice,phase:r.phase,closed:r.closed}}).filter(x=>!x.closed)
 return json({account,clubs,rankedList,avatars,stats,rank,teams,survival,rooms,name:u.display,avatar:b.avatar})}
+if(b.a==='quick'){
+ const room=await q(`select id from rooms where ts>? and data::jsonb @> '{"open":true,"phase":"wait"}'::jsonb
+ and not (coalesce((data::jsonb->>'closed')::boolean,false) or coalesce((data::jsonb->>'ranked')::boolean,false) or coalesce((data::jsonb->>'tournament')::boolean,false) or coalesce((data::jsonb->>'practice')::boolean,false)) and jsonb_array_length(data::jsonb->'p')<(data::jsonb->>'max')::int
+ order by jsonb_array_length(data::jsonb->'p') desc,ts desc limit 1`,t-7200000).first()
+ if(!room)return json({error:'Nessuna stanza libera. Crea una stanza pubblica.'})
+ b.a='join';b.id=room.id;b.quick=true
+}
 let fresh=b.a==='create',id=fresh?crypto.randomUUID().replaceAll('-','').slice(0,8).toUpperCase():b.id
 if(typeof id!=='string')return json({error:'Codice mancante'})
 for(let attempt=0;attempt<4;attempt++){
 let row=fresh?null:await q('select v,data from rooms where id=?',id).first()
 if(!fresh&&!row)return json({error:'Stanza inesistente'})
-let r=fresh?{seconds:[5,10,15,20,30].includes(b.seconds)?b.seconds:0,initial:[5,7,9,12].includes(b.initial)?b.initial:7,knockout:b.knockout===true,ranked:b.ranked===true,fixed:b.fixed===true,theme:Number.isInteger(b.theme)&&felt[b.theme]?b.theme:0,multi:b.multi!==false,two:b.two!==false,four:b.four!==false,host:key,choice:['Classica','Veloce','Squadre','Sopravvivenza','HARD','HARD a coppie','Vendetta','HARD Extreme','Random'].includes(b.choice)?b.choice:'Classica',max:[2,3,4,5,6,7,8].includes(b.max)?b.max:4,auto:!!b.auto,tournament:b.knockout===true||!!b.tournament,open:!!b.open,p:[],phase:'wait',chat:[]}:JSON.parse(row.data)
+let r=fresh?{cloth:Number.isInteger(b.cloth)&&clothColors[b.cloth]?b.cloth:0,difficulty:['easy','hard'].includes(b.difficulty)?b.difficulty:'normal',seconds:[5,10,15,20,30].includes(b.seconds)?b.seconds:0,initial:[5,7,9,12].includes(b.initial)?b.initial:7,knockout:b.knockout===true,ranked:b.ranked===true,fixed:b.fixed===true,theme:Number.isInteger(b.theme)&&felt[b.theme]?b.theme:0,multi:b.multi!==false,two:b.two!==false,four:b.four!==false,host:key,choice:['Classica','Veloce','Squadre','Sopravvivenza','HARD','HARD a coppie','Vendetta','HARD Extreme','Random'].includes(b.choice)?b.choice:'Classica',max:[2,3,4,5,6,7,8].includes(b.max)?b.max:4,auto:!!b.auto,tournament:b.knockout===true||!!b.tournament,open:!!b.open,p:[],phase:'wait',chat:[]}:JSON.parse(row.data)
 if(r.choice==='Caos')r.choice='Classica'
 if(r.mode==='Caos')r.mode='Classica'
 if(r.choice==='Survival')r.choice='Sopravvivenza'
@@ -120,6 +128,13 @@ if(r.mode==='Survival'){
  for(const x of r.p)x.out=false
 }
 if(r.practice&&key!==r.host)return json({error:'Allenamento privato'})
+if(b.quick&&(!r.open||r.ranked||r.tournament||r.phase!=='wait'))return json({error:'Stanza non più disponibile'})
+if(b.a==='playerCard'){
+ const target=r.p.find(x=>x.name===b.target)
+ if(!target||target.bot||r.closed)return json({error:'Giocatore non disponibile'})
+ const profile=await q("select count(*) games,coalesce(sum(win),0) wins from results where player=?",target.key).first()
+ return json({profile:{...profile,name:target.name,avatar:target.avatar,title:target.extras?.title||0,run:target.extras?.run||0}})
+}
 if(r.closed)return json({error:'Stanza chiusa'})
 let v=row?.v||0,was=r.phase,dirty
 let seat=r.p.find(x=>x.key===key),change=seat&&JSON.stringify(seat.avatar)!==JSON.stringify(b.avatar)
@@ -142,7 +157,7 @@ let [res]=await db.batch(ops);if(!res.meta.changes)continue;v++;schedule(id,r)
 }
 let mine=r.p.findIndex(x=>x.key===key)
 const reward=!r.practice&&r.phase==='done'&&mine>=0?(await q('select wallet from accounts where id=?',key).first()).wallet.last:null
-return json({chat:chatFor(r,r.p[mine]),globalChat:r.mode==='Squadre'&&r.phase!=='wait'?globalChat(r):undefined,reward:reward?.match===id+'-'+r.round?reward:null,id,v,now:Date.now(),due:r.p[mine]?.due||0,discard:r.piles?.[0]?.slice(-4),mine,host:key===r.host,hand:r.p[mine]?.hand||[],...Object.fromEntries(['practice','report','cup','knockout','seconds','initial','teamNames','history','multi','two','four','drawn','shout','standings','phase','mode','choice','max','auto','tournament','open','ranked','theme','fixed','fixedTeams','seq','end','alarm','grace','dir','turn','last','winners','champion','debt','sound','round'].map(k=>[k,r[k]])),tops:r.piles?.map(l=>l.at(-1)),players:r.p.map(({avatar,extras,name,bot,hand,score,out,idle,called,team,away})=>({avatar,extras,name,bot,count:hand.length,score,out,idle,called,team,away}))})
+return json({chat:chatFor(r,r.p[mine]),globalChat:r.mode==='Squadre'&&r.phase!=='wait'?globalChat(r):undefined,reward:reward?.match===id+'-'+r.round?reward:null,id,v,now:Date.now(),due:r.p[mine]?.due||0,discard:r.piles?.[0]?.slice(-4),mine,host:key===r.host,hand:r.p[mine]?.hand||[],...Object.fromEntries(['difficulty','cloth','impact','practice','report','cup','knockout','seconds','initial','teamNames','history','multi','two','four','drawn','shout','standings','phase','mode','choice','max','auto','tournament','open','ranked','theme','fixed','fixedTeams','seq','end','alarm','grace','dir','turn','last','winners','champion','debt','sound','round'].map(k=>[k,r[k]])),tops:r.piles?.map(l=>l.at(-1)),players:r.p.map(({avatar,extras,name,bot,hand,score,out,idle,called,team,away})=>({avatar,extras,name,bot,count:hand.length,score,out,idle,called,team,away}))})
 }
 return json({error:'Riprova'})
 }

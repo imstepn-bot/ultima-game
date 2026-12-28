@@ -8,10 +8,10 @@ import {dress,catalog,slots,putOn,fits,ornaments} from './shop'
 import Player from './Player'
 import Back from './Back'
 const sections=[
- ['Testa',[[6,'Tagli capelli',3],[1,'Tinte capelli',1,hairs]]],
- ['Viso',[[5,'Tipi di viso'],[0,'Pelle',null,tones],[9,'Occhi',null,eyes]]],
+ ['Testa',[[6,'Tagli capelli',3],[1,'Tinte capelli',1,hairs],[17,'Sfumature',17],[18,'Mèches',18]]],
+ ['Viso',[[5,'Tipi di viso'],[0,'Pelle',null,tones],[9,'Occhi',null,eyes],[21,'Barbe',21],[22,'Cicatrici',22],[19,'Tatuaggi',19]]],
  ['Busto',[[7,'Abiti',2],[2,'Tessuti',2,shirts],[8,'Sfondi',null,backgrounds]]],
- ['Accessori',[[3,'Accessori',0]]],
+ ['Accessori',[[3,'Accessori testa',0],[20,'Piercing',20]]],
  ['Effetti',[[10,'Effetti',14,[]]]]
 ]
 const eyeNames=['Castani','Azzurri','Verdi','Viola','Ambra']
@@ -29,7 +29,7 @@ export function Studio({h,send,open}){
  const [sectionName,fields]=sections[section]
  const g=v[4],look=dress(v,gear),[field,title,slot,palette]=fields[tab]
  const selected=field===9?eyeColor(v[9]):v[field]
- const basics=(palette||styles[g][field]).map((name,i)=>({name,i,base:true,slot}))
+ const basics=field>=17?[{id:null,slot,name:"Nessuno",detail:true},...catalog.filter(x=>x.detail&&x.slot===slot)]:(palette||styles[g][field]).map((name,i)=>({name,i,base:true,slot}))
  const earned=catalog.filter(x=>x.g===g&&(x.winter||x.wheel)&&w.owned.includes(x.id))
  const extras=catalog.filter(x=>w.owned.includes(x.id)&&(x.g===g||x.mc)&&
   (field===3?[0,8,11,16].includes(x.slot)&&(!gear[g+'-4']||fits(x,g,12)):x.slot===14))
@@ -47,7 +47,7 @@ export function Studio({h,send,open}){
   if(x.slot===13)delete next[g+'-11']
   return {avatar:x.base?edit(v,field,field===9?eyeValue(eyeShape(v[9]),x.i):x.i):v,next}
  }
- const active=x=>x.creature?gear[g+'-4']===x.id:baseHead(x)?(x.i?gear[g+'-12']==='classic-'+g+'-'+x.i:!gear[g+'-12']):x.base?!(field===9&&gear[g+'-13'])&&(!gear[g+'-'+slot]||slot==null)&&selected===x.i:gear[g+'-'+(gear[g+'-4']&&fits(x,g,12)?12:x.slot)]===x.id
+ const active=x=>x.detail?(gear[g+'-'+slot]||null)===x.id:x.creature?gear[g+'-4']===x.id:baseHead(x)?(x.i?gear[g+'-12']==='classic-'+g+'-'+x.i:!gear[g+'-12']):x.base?!(field===9&&gear[g+'-13'])&&(!gear[g+'-'+slot]||slot==null)&&selected===x.i:gear[g+'-'+(gear[g+'-4']&&fits(x,g,12)?12:x.slot)]===x.id
  const [pane,P]=useState(0)
  const nav=<div className="styleLinks wardrobeNav">{[[0,'Avatar'],[2,'★ Titoli'],[4,'✦ Animazioni di vittoria']].map(([id,label])=><button key={id} aria-pressed={pane===id} onClick={()=>P(id)}>{label}</button>)}</div>
  if(pane)return <>{nav}{pane===4&&<button className="tryGift" onClick={()=>open('Animazioni di vittoria')}>Scopri le animazioni in negozio →</button>}<Club key={pane} ownedOnly start={pane} h={h} send={send}/></>
@@ -79,11 +79,12 @@ export function Studio({h,send,open}){
  {items.map(x=>{
  const {avatar,next}=tryOn(x)
  const a=dress(avatar,next)
+ if(x.detail&&[17,18].includes(slot)){a[3]=0;a[10]=a[18]=a[21]=null}
  if(x.base?[6,1,5,9].includes(field):[1,3,13].includes(x.slot)){a[3]=0;a[10]=a[18]=a[21]=null}
  const label=x.base&&palette?(field===9?eyeNames[x.i]:field===2?fabricNames[x.i]:'Tono '+(x.i+1)):x.name
- return <button key={x.id||x.i} data-tier={x.winter?rarity(x.level):x.wheel?"Mitico":x.price>=500?"Epico":x.price>=250?"Raro":"Comune"} aria-pressed={active(x)} onClick={()=>{V(avatar);U(next)}}>
+ return <button key={x.id||x.i||'none'} data-tier={x.winter?rarity(x.level):x.wheel?"Mitico":x.price>=500?"Epico":x.price>=250?"Raro":"Comune"} aria-pressed={active(x)} onClick={()=>{V(avatar);U(next)}}>
  {palette&&x.base?<div className="swatchDisc" style={{background:x.name}}/>:<Player portrait garment={x.base?field===7:x.slot===2&&!x.winter&&!x.wheel} avatar={a}/>}
- <b>{label}</b><small>{x.classic?'Base · ':x.winter?'❄ Season Pass · LV '+x.level+' · ':x.wheel?'Ruota · ':x.racing?'Formula 1 · ':x.creature?(x.group===3?'Ostili · ':'Skin · '):!x.base?(x.price>=500?'Epico · ':x.price>=250?'Raro · ':'Comune · '):''}{active(x)?'✓ Selezionato':x.base?'':x.creature?'Skin intera':slots[x.slot]}</small></button>
+ <b>{label}</b><small>{x.detail?'Base · ':x.classic?'Base · ':x.winter?'❄ Season Pass · LV '+x.level+' · ':x.wheel?'Ruota · ':x.racing?'Formula 1 · ':x.creature?(x.group===3?'Ostili · ':'Skin · '):!x.base?(x.price>=500?'Epico · ':x.price>=250?'Raro · ':'Comune · '):''}{active(x)?'✓ Selezionato':x.base?'':x.creature?'Skin intera':slots[x.slot]}</small></button>
  })}</div>
  <small>Conferma con Salva look.</small>
  </div></div></>

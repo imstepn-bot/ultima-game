@@ -806,3 +806,43 @@ test('Winter Pass · ultima frazione del 31 gennaio a Roma e stop a mezzanotte',
  assert.equal(closed.periods[0].id,'2027-02-01')
  assert.equal(closed.career.games,2)
 })
+
+import {sortedHand} from './app/hand.js'
+import {botDecision} from './app/game/engine.js'
+test('Ordine visivo preserva indici, doppioni e carta pescata',()=>{
+ const hand=[c('9',1),c('4',3),c('2',2),c('2',2),c('+10',5)]
+ for(const [order,expected] of [['color',[0,2,3,1,4]],['number',[2,3,1,0,4]],['original',[0,1,2,3,4]]]){
+  const list=sortedHand(hand,order)
+  assert.deepEqual(list.map(x=>x.index),expected)
+  for(const x of list)assert.equal(x.v,hand[x.index].v)
+ }
+})
+test('Bot difficile sceglie una penalità contro chi ha una carta e conserva il numero finale',()=>{
+ const r=room('HARD',2)
+ r.difficulty='hard';r.p[1].hand=[c('8')]
+ r.p[0].hand=[c('4'),c('+10',5)]
+ assert.equal(botDecision(r,[{j:0},{j:1}]).j,1)
+ r.difficulty='normal'
+ assert.equal(botDecision(r,[{j:0},{j:1}]).j,0)
+})
+test('Bot difficile combina carte uguali e segnala le penalità pesanti',()=>{
+ const r=room('HARD',2);r.difficulty='hard';r.multi=true;r.p[0].bot=true
+ r.p[0].hand=[c('4'),c('4',1),c('2'),c('1')];r.piles=[[c('4')]]
+ step(r,{a:'sync'},'a',r.end+1)
+ assert.equal(r.p[0].hand.length,2)
+ r.p[1].hand=[c('+10',5),c('2')]
+ play(r,{color:1})
+ assert.equal(r.impact.count,10)
+ assert.equal(r.impact.name,r.p[0].name)
+})
+test('Dettagli gratuiti indipendenti per i due avatar',()=>{
+ for(const g of [0,1]){
+ const gear=Object.fromEntries(Array.from({length:6},(_,i)=>[g+'-'+(17+i),'detail-'+(17+i)+'-0']))
+ const a=dress([0,1,2,0,g,0,1,1,1,0],gear)
+ for(let i=17;i<=22;i++){
+  const item=equipped(a,i)
+  assert.equal(item.slot,i);assert.equal(item.price,0)
+  assert(!fits(item,g,12))
+ }
+ }
+})
