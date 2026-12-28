@@ -94,12 +94,12 @@ export function WinterPass({h,open}){
  const [g,G]=useState(h.avatar?.[4]||0),[band,B]=useState(Math.min(2,Math.floor((s?.level||0)/10))),[quests,Q]=useState(false)
  if(!s)return <p>Caricamento…</p>
  return <div className="track">
- <div className="sky frostPass"><small>❄ FINO AL 20 MARZO 2027 · ORA ITALIANA</small>
+ <div className="sky frostPass"><small>❄ FINO AL 31 GENNAIO 2027 · 23:59 ORA ITALIANA</small>
  <h2>{s.ended?'Stagione conclusa':'Livello '+s.level+' / 30'}</h2>
  <progress max={3000} value={s.tokens}/><b>{s.tokens} / 3000 token</b>
  <p>100 token per livello · Entrambi i look inclusi</p></div>
- <div className="filters">{['Premi','Missioni'].map((l,i)=><button key={l} className={+quests===i?'active':''} onClick={()=>Q(!!i)}>{l}</button>)}<button onClick={()=>open('Guardaroba')}>Guardaroba →</button></div>
- {quests?<><small>Accredito a fine partita.</small>
+ <div className="filters">{(s.ended?['Premi']:['Premi','Missioni']).map((l,i)=><button key={l} className={+quests===i?'active':''} onClick={()=>Q(!!i)}>{l}</button>)}<button onClick={()=>open('Guardaroba')}>Guardaroba →</button></div>
+ {quests&&!s.ended?<><small>Accredito a fine partita.</small>
  {w.winterMissions.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali · lunedì','Mensili · primo del mese'][i]}</h3>
  {list.map(m=><div key={m.k} className="quest"><b>{m.title}</b><span>{m.value===m.target?'✓ ':''}❄ +{m.price}</span><progress max={m.target} value={m.value}/><small>{m.value} / {m.target}</small></div>)}</div>)}</>:<>
  <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={l} className={g===i?'active':''} onClick={()=>G(i)}>{l}</button>)}{['1–10','11–20','21–30'].map((l,i)=><button key={l} className={band===i?'active':''} onClick={()=>B(i)}>{l}</button>)}</div>

@@ -30,7 +30,7 @@ export function track(old,id,r){
 }
 export function season(w,r){
  const s=w.winter={tokens:0,...w.winter}
- s.ended=w.periods[0].id>='2027-03-21'
+ s.ended=w.periods[0].id>='2027-02-01'
  let tokens=0
  if(!s.ended)s.periods=w.periods.map(({id},i)=>{
  const p=track(s.periods?.[i],id,r)

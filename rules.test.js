@@ -655,7 +655,7 @@ test('Winter Pass · premi invernali vincolati ai livelli e ai rispettivi slot',
  }}
 })
 test('Missioni distinte, rotazione Roma e premi una tantum',()=>{
- const t=Date.parse('2027-01-31T22:59Z'),match={mode:'HARD',win:true,multi:8,calls:8,metrics:{turns:100,played:200}}
+ const t=Date.parse('2026-05-31T21:59Z'),match={mode:'HARD',win:true,multi:8,calls:8,metrics:{turns:100,played:200}}
  let w=wallet({},t)
  const first=view(w)
  for(let i=0;i<30;i++)w=wallet(w,t,{...match,mode:'M'+i%4})
@@ -666,7 +666,7 @@ test('Missioni distinte, rotazione Roma e premi una tantum',()=>{
  assert.notDeepEqual(first[key][i].map(x=>x.k),next[key][i].map(x=>x.k))
  assert(next[key][i].every(x=>x.value===0))
  }
- const end=wallet(w,Date.parse('2027-03-20T23:00Z'),match)
+ const end=wallet(w,Date.parse('2027-01-31T23:00Z'),match)
  assert(end.winter.ended);assert.equal(end.winter.tokens,w.winter.tokens)
 })
 test('Ruota · 10%, doppione e intervallo mobile',()=>{
@@ -792,3 +792,17 @@ for(const choice of ['Classica','HARD','Veloce','Sopravvivenza','Squadre','HARD 
  assert.ok(r.closed)
  })
 }
+test('Winter Pass · ultima frazione del 31 gennaio a Roma e stop a mezzanotte',()=>{
+ const t=Date.parse('2027-01-31T23:59:59.999+01:00')
+ const result={mode:'HARD',win:true,metrics:{turns:100,played:200},multi:8,calls:8}
+ const active=wallet({winter:{tokens:100}},t,result)
+ assert.equal(active.winter.ended,false)
+ assert.ok(active.last.winterTokens>0)
+ const closed=wallet(active,t+1,result)
+ assert.equal(closed.winter.ended,true)
+ assert.equal(closed.last.winterTokens,0)
+ assert.equal(closed.winter.tokens,active.winter.tokens)
+ assert.deepEqual(closed.owned,active.owned)
+ assert.equal(closed.periods[0].id,'2027-02-01')
+ assert.equal(closed.career.games,2)
+})
