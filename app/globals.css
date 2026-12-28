@@ -277,3 +277,11 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .log time{float:right;color:#c0b9d5;font-size:11px;font-variant-numeric:tabular-nums;margin-left:4px}
 .matchBreak{display:flex;align-items:center;gap:7px;color:#d4beff;font-size:12px;margin:15px 0}
 .matchBreak:before,.matchBreak:after{content:'';flex:1;height:1px;background:#b598fb66}
+
+.inventory .sources{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.sources button{font-size:12px;padding:6px 9px;border-radius:20px;background:#ffffff0b}
+.sources button span{opacity:.78;font-size:11px}
+.sources button[aria-pressed=true]{background:#ffdf85;color:#251339}
+.inventory .rack{display:contents}
+.rack h4{grid-column:1/-1;color:#e5d7ff;font-size:13px;margin:5px 0;padding:4px 0 7px;border-bottom:1px solid #ffffff25}
+.inventory .collection{align-content:start}

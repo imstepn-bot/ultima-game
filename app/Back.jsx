@@ -3,14 +3,31 @@ import {Trim} from './Wardrobe'
 import {useId} from 'react'
 import Accessories from './Accessories'
 import {equipped} from './shop'
-import {hairs,shirts,tones,full} from './look'
+import {trimColor,hairs,shirts,tones,full} from './look'
 export default function Back({avatar}){
 let [s,h,c,a,g,,baseCut,o]=full(avatar),cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||hairs[h],coat=suit?.color||shirts[c],skin=tones[s]
-const id=useId(),accent=equipped(avatar,1)?.accent
+const ink=trimColor(coat),id=useId(),accent=equipped(avatar,1)?.accent
 return <svg className="backview" viewBox="0 0 220 166" aria-label="Tu, di spalle"><defs><linearGradient id={id} x2="0" y2="1"><stop offset="55%" stopColor={hair}/><stop offset="100%" stopColor={accent||hair}/></linearGradient></defs><g stroke="#1b0e2b" strokeWidth="3" strokeLinejoin="round">
+<defs><clipPath id={id+'body'}><path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z"/></clipPath></defs>
 <path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z" fill={coat}/>
-<path d="M51 116Q110 178 169 116L145 100H75Z" fill={coat}/>
-<path d="M25 151L53 165M195 151L167 165" stroke={o===1?'white':'#21102c44'} strokeWidth="9"/>
+<g clipPath={'url(#'+id+'body)'} stroke={suit?.accent||ink} strokeWidth="5" fill="none">
+<path d={suit?'M16 132L55 162L61 148L98 174M204 132L165 162L159 148L122 174':[
+ g?'M34 123Q110 183 186 123':'M35 128L57 162M185 128L163 162',
+ g?'M44 120L53 170M176 120L167 170':'M50 114L36 173M170 114L184 173',
+ 'M20 124L110 161L200 124M20 135L110 172L200 135',
+ g?'M42 110L62 157H158L178 110':'M49 116L33 174M171 116L187 174',
+ g?'M28 142Q110 184 192 142':'M20 136L70 124M200 136L150 124',
+ g?'M10 150H210M10 162H210':'M10 143L48 164M210 143L172 164',
+ 'M60 110L76 174M160 110L144 174',
+ g?'M8 135H212M8 148H212M8 161H212':'M8 149H212',
+ g?'M38 124L55 170M182 124L165 170':'M29 117L54 177M191 117L166 177',
+ 'M36 116L110 166L184 116',
+ 'M14 143H206',
+ 'M24 128L110 157L196 128',
+ 'M18 146L55 125M202 146L165 125M18 158L55 137M202 158L165 137'
+ ][o]} strokeWidth={!suit&&!g&&[1,3,7,8].includes(o)?18:o===6?12:5} strokeDasharray={!suit&&g&&o===1?'3 7':undefined}/>
+</g>
+{!g&&!suit&&o===0&&<path d="M51 116Q110 200 169 116L145 100H75Z" fill={coat}/>}
 <rect x="83" y="86" width="54" height="45" rx="18" fill={skin}/>
 <rect x="46" y="67" width="128" height="32" rx="16" fill={skin}/>
 <Trim g={g} cut={cut} paint={hair}/>

@@ -441,3 +441,19 @@ test('Tessuti per entrambi i personaggi e compatibilità colori salvati',()=>{
   assert.equal(both[8],3);assert.equal(both[18],2)
  }
 })
+
+import {closetGroup,trimColor} from './app/look.js'
+test('Guardaroba separa gli acquisti dalle ricompense e dagli articoli bloccati',()=>{
+ const owned=['jacket','star']
+ assert.deepEqual([{base:true},{id:'jacket'},{id:'star',level:4},{id:'hat'},{id:'moon',level:9}].map(x=>closetGroup(x,owned)),['Base','Acquistati','Pass sbloccato','Negozio','Pass da sbloccare'])
+})
+test('Dettagli leggibili su tutti i tessuti',()=>{
+ const luminance=color=>color.slice(1).match(/../g).reduce((sum,p,i)=>{
+  const x=parseInt(p,16)/255
+  return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+ },.05)
+ for(const color of shirts){
+  const ratio=luminance(color)/luminance(trimColor(color))
+  assert(Math.max(ratio,1/ratio)>=3,color)
+ }
+})

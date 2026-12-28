@@ -39,3 +39,16 @@ for(const [g,extra] of [
  {3:['Monocolo','Cappellino','Cerotto','Occhiali sport','Fascia ninja blu','Fulmine'],5:['Barba','Sorriso','Pizzetto','Occhiolino','Baffi','Guerriero'],6:['Surf','Ciuffo alto','Fiamma','Skater','Cesare','Vento'],7:['Rugby','Bomber','Fazzoletto','Camicia','Marinaio','Uniforme']},
  {3:['Luna','Cappello cloche','Stelline','Lenti chic','Nastro','Farfalla'],5:['Lentiggini','Radiosa','Make-up','Occhiolino','Glamour','Amazzone'],6:['Carré','Ciuffo lungo','Principessa','Asimmetrico','Frangetta','Sirena'],7:['Righe','Cardigan','Foulard','Colletto','Fiocco','Uniforme']}
 ].entries())for(const k in extra)styles[g][k].push(...extra[k])
+
+export function trimColor(hex){
+ const [r,g,b]=hex.slice(1).match(/../g).map(pair=>{
+  const n=parseInt(pair,16)/255
+  return n<=.04045?n/12.92:((n+.055)/1.055)**2.4
+ })
+ return .2126*r+.7152*g+.0722*b>.21?'#17132b':'#fffdf6'
+}
+export function closetGroup(item,owned){
+ if(item.base)return 'Base'
+ if(owned.includes(item.id))return item.level?'Pass sbloccato':'Acquistati'
+ return item.level?'Pass da sbloccare':'Negozio'
+}

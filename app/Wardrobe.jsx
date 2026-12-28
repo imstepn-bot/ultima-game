@@ -1,3 +1,4 @@
+import {trimColor} from './look'
 import {useId} from 'react'
 import {Extra,Fabric} from './Atelier'
 const cuts=[
@@ -77,20 +78,35 @@ if(a===1||a===2)return <g fill={a===1?'#fff2':'#17112c'} strokeWidth="4">
 if(a===3)return g?<g fill="#f3ddff"><path d="M54 31L88 35 110 8 132 35 166 31 153 43H67Z"/><path d="M110 19L120 32 110 45 100 32Z" fill="#ff57a4"/></g>:<path d="M78 32L72 5 95 19 110 2 126 19 149 5 142 32Z" fill="#ffc733"/>
 if(a===4)return g?<g fill="#ff4281"><path d="M151 32Q117 -17 118 36Q119 64 151 40Q194 72 181 15Q172 7 151 32Z"/><circle cx="151" cy="35" r="10"/></g>:<g fill="#312849"><path d="M32 94C17 -19 203 -19 188 94" fill="none" stroke="#271e43" strokeWidth="11"/>{[24,170].map(x=><rect key={x} x={x} y="74" width="26" height="48" rx="11" stroke="#79e3ff" strokeWidth="4"/>)}</g>
 return g?<g>{[0,1,2].map(i=><g key={i} transform={'translate('+(132+i*21)+' '+(21+i*12)+')'}>{[0,72,144,216,288].map(d=><ellipse key={d} transform={'rotate('+d+')'} cy="-8" rx="6" ry="9" strokeWidth="1" fill={i===1?'#ff8bc0':'white'}/>)}<circle r="5" fill="#ffd442" strokeWidth="1"/></g>)}</g>:<g fill="#ee3554"><path d="M40 43Q111 21 180 43V64Q109 46 40 64Z"/><path d="M174 51L209 32 198 52 213 68Z"/><path d="M54 51Q110 34 167 51" stroke="white" fill="none"/></g>}
-export function Clothing({g,outfit:o,paint,skin,clip}){
+export function Clothing({g,outfit:o,paint,skin,clip,color}){
+const ink=trimColor(color)
 const neck=g?'M15 215Q13 160 60 146L87 131H133L160 146Q207 160 205 215Z':o===0?'M10 214Q11 171 40 158Q22 132 55 124L160 123Q197 135 179 158Q209 169 210 214Z':'M10 214Q10 165 49 150L79 136H141L171 150Q210 165 210 214Z'
 return <g><defs><clipPath id={clip}><path d={neck}/></clipPath></defs>
 <path d={neck} fill={paint}/><g clipPath={'url(#'+clip+')'}>
-{o>=7?<Fabric g={g} o={o}/>:o===5?(g?<g><path d="M69 135L74 163Q110 173 146 163L151 135Z" fill={paint}/><path d="M56 183H164M51 194H169" stroke="#fff9" strokeWidth="6"/></g>:<g fill="white"><path d="M63 139L83 169L110 150L137 169L157 139Z"/><path d="M110 149V182"/><circle cx="119" cy="175" r="3"/></g>):o===6?(g?<g fill={paint}><path d="M10 139H210V215H10Z" fill="#ffebce"/><path d="M54 140L63 215H157L166 140H148L141 175H79L72 140Z"/><circle cx="74" cy="173" r="5" fill="gold"/><circle cx="146" cy="173" r="5" fill="gold"/></g>:<g><path d="M64 142L110 191L156 142Z" fill="white"/><path d="M110 191V214M48 186H78M142 186H172" stroke="gold" strokeWidth="4"/></g>):g?<>
-{o===0&&<><path d="M47 151Q110 194 173 151L140 137H80Z" fill={skin}/><path d="M36 160Q110 199 184 160" fill="none" stroke="#fff9" strokeWidth="7"/></>}
-{o===1&&<g fill="#fff3e0"><path d="M72 134Q33 192 110 161Q187 192 148 134Z"/><path d="M110 165V214" stroke="#fff9"/><circle cx="110" cy="181" r="4"/><circle cx="110" cy="198" r="4"/></g>}
-{o===2&&<><path d="M75 137L110 207 145 137" fill="#fffffa"/><path d="M69 135L45 162 71 163 58 174 110 211 162 174 149 163 175 162 151 135 110 189Z" fill={paint}/><circle cx="158" cy="159" r="6" fill="gold"/></>}
-{o===3&&<><path d="M47 151L110 188 173 151 149 136 110 158 71 136Z" fill="#202650" stroke="white" strokeWidth="5"/><path d="M103 178L72 210 109 197 144 210 117 178Z" fill="#ef4264"/></>}
-{o===4&&<><path d="M47 150L80 134H140L173 150Q127 145 110 176Q93 145 47 150Z" fill={skin}/><path d="M71 144Q110 181 149 144" fill="none" stroke="#fff7d9" strokeWidth="5" strokeDasharray="2 6"/><path d="M110 165L118 176 110 189 102 176Z" fill="#77e6ff"/></>}
+{o>=7?<Fabric ink={ink} g={g} o={o}/>:o===5?(g?<g><path d="M69 135L74 163Q110 173 146 163L151 135Z" fill={paint}/></g>:<g fill={ink}><path d="M63 139L83 169L110 150L137 169L157 139Z"/><path d="M110 149V194"/><circle cx="119" cy="175" r="3"/></g>):o===6?(g?<g fill={paint}><path d="M10 139H210V215H10Z" fill={ink}/><path d="M54 140L63 215H157L166 140H148L141 175H79L72 140Z"/><circle cx="74" cy="173" r="5" fill="gold"/><circle cx="146" cy="173" r="5" fill="gold"/></g>:<g><path d="M64 142L110 191L156 142Z" fill={ink}/><path d="M110 191V214M48 186H78M142 186H172" stroke={ink} strokeWidth="4"/></g>):g?<>
+{o===0&&<><path d="M47 151Q110 194 173 151L140 137H80Z" fill={skin}/><path d="M36 160Q110 199 184 160" fill="none" stroke={ink} strokeWidth="7"/></>}
+{o===1&&<g fill={ink}><path d="M72 134Q33 192 110 161Q187 192 148 134Z"/><path d="M110 165V214" stroke={ink}/><circle cx="110" cy="181" r="4"/><circle cx="110" cy="198" r="4"/></g>}
+{o===2&&<><path d="M75 137L110 207 145 137" fill={ink}/><path d="M69 135L45 162 71 163 58 174 110 211 162 174 149 163 175 162 151 135 110 189Z" fill={paint}/><circle cx="158" cy="159" r="6" fill="gold"/></>}
+{o===3&&<><path d="M47 151L110 188 173 151 149 136 110 158 71 136Z" fill="#202650" stroke="#fff" strokeWidth="5"/><path d="M103 178L72 210 109 197 144 210 117 178Z" fill="#ef4264"/></>}
+{o===4&&<><path d="M47 150L80 134H140L173 150Q127 145 110 176Q93 145 47 150Z" fill={skin}/><path d="M71 144Q110 181 149 144" fill="none" stroke={ink} strokeWidth="5" strokeDasharray="2 6"/><path d="M110 165L118 176 110 189 102 176Z" fill="#77e6ff"/></>}
 </>:<>
-{o===0&&<><path d="M39 158Q110 218 181 158" fill="none" stroke="#fff9" strokeWidth="6"/><path d="M77 179v26m66-26v26" stroke="#fff9"/></>}
-{o===1&&<><path d="M60 146Q110 200 160 146M14 185l30 11M206 185l-30 11" fill="none" stroke="#fff" strokeWidth="9"/><path d="M130 182h28v21h-28Z" fill="#fff8"/></>}
-{o===2&&<g fill="#191631"><path d="M53 148L73 132H147L167 148 140 175 110 162 80 175Z"/><path d="M110 164V214" strokeWidth="6"/><path d="M145 184h24" stroke="white"/></g>}
-{o===3&&<path d="M45 153L57 146 67 214H53ZM163 146L175 153 167 214H153ZM90 150L110 174 130 150L130 140H90Z" fill="white" stroke="white" strokeWidth="4"/>}
-{o===4&&<><path d="M53 148L110 214 167 148 140 136H80Z" fill="#181624"/><path d="M78 141L110 199 142 141Z" fill="white"/><path d="M89 147V169L110 161 131 169V147Z" fill="#181624"/></>}
-</>}</g><path d={neck} fill="none"/></g>}
+{o===0&&<><path d="M39 158Q110 218 181 158" fill="none" stroke={ink} strokeWidth="6"/><path d="M77 179v26m66-26v26" stroke={ink}/></>}
+{o===1&&<><path d="M60 146Q110 200 160 146M14 185l30 11M206 185l-30 11" fill="none" stroke={ink} strokeWidth="9"/><path d="M130 182h28v21h-28Z" fill={ink}/></>}
+{o===2&&<g fill={ink}><path d="M53 148L73 132H147L167 148 140 175 110 162 80 175Z"/><path d="M110 164V214" strokeWidth="6"/><path d="M145 184h24" stroke={ink}/></g>}
+{o===3&&<path d="M45 153L57 146 67 214H53ZM163 146L175 153 167 214H153ZM90 150L110 174 130 150L130 140H90Z" fill={ink} stroke={ink} strokeWidth="4"/>}
+{o===4&&<><path d="M53 148L110 214 167 148 140 136H80Z" fill={ink}/><path d="M78 141L110 199 142 141Z" fill={paint}/><path d="M89 147V169L110 161 131 169V147Z" fill={ink}/></>}
+</>}
+<g fill="none" stroke={ink} strokeWidth="4">
+{!g&&o===0&&<path d="M92 213L98 197H122L128 213" strokeWidth="3"/>}
+{!g&&o===1&&<path d="M54 144L40 218M166 144L180 218" strokeWidth="16"/>}
+{!g&&o===2&&<path d="M64 164L95 215M156 164L125 215M41 184L61 192"/>}
+{!g&&o===3&&<><path d="M59 145L41 214H0V145ZM161 145L179 214H220V145Z" fill={skin} stroke="#21152a"/><text x="110" y="207" fontFamily="sans-serif" fontWeight="900" fontSize="30" textAnchor="middle" stroke="none" fill={ink}>07</text></>}
+{!g&&o===5&&<path d="M10 198L47 207M210 198L173 207M144 187H164V201L154 208L144 201Z"/>}
+{!g&&o===6&&<path d="M52 145L30 216H0V148ZM168 145L190 216H220V148Z" fill={ink}/>}
+{g&&o===0&&<path d="M16 187Q36 203 54 196M204 187Q184 203 166 196" strokeWidth="9"/>}
+{g&&o===1&&<path d="M45 155Q78 174 51 212M175 155Q142 174 169 212" strokeDasharray="3 6"/>}
+{g&&o===2&&<path d="M64 146L47 162H68L58 174L110 211L162 174L152 162H173L156 146M142 193H168"/>}
+{g&&o===4&&<path d="M18 185L56 163L66 213M202 185L164 163L154 213" strokeWidth="7"/>}
+{g&&o===5&&<path d="M67 158Q110 181 153 158M82 175V214M96 178V214M110 180V214M124 178V214M138 175V214" strokeWidth="2"/>}
+{g&&o===6&&<path d="M90 184H130V201L110 211L90 201Z"/>}
+</g></g><path d={neck} fill="none"/></g>}

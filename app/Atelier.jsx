@@ -20,15 +20,15 @@ export function Extra({a,g,back}){
  if(a===11)return <g fill={g?'#9b2868':'#162642'}><Pair><path d={g?'M48 75L102 86Q106 135 58 105Z':'M45 83H105L98 105H61Z'}/><path d="M68 97L78 87" stroke="#fffb"/></Pair><path d="M99 90H121"/></g>
  return g?<path d="M53 49Q14 2 25 46Q19 81 53 49Q86 77 80 38Q84 7 53 49" fill="#39d3eb"/>:<path d="M155 19L124 48H140L128 69L170 34H149Z" fill="gold"/>
 }
-export function Fabric({o,g}){
- const c=g?'#ffebc1':'#192e55'
+export function Fabric({o,g,ink:c}){
+ const accent=c==='#17132b'?'#942356':'#ffce67'
  return <g fill={c}>
- {o===7&&<path d="M15 171H205M15 193H205" stroke={c} strokeWidth={g?6:13}/>}
- {o===8&&<><path d="M72 138L110 202L148 138Z"/><path d="M110 185V216" stroke="white" strokeWidth="5"/><Star x={161} y={174}/></>}
- {o===9&&<path d={g?'M55 139Q110 184 165 139L119 166L155 209L110 180L88 208L96 166Z':'M42 144L110 190L177 144Z'} fill="#f74057"/>}
- {o===10&&<><Pair><path d="M56 142L84 180L110 150L91 126Z" fill="white"/></Pair>{[174,191,208].map(y=><circle key={y} cx="110" cy={y} r="4"/>)}</>}
- {o===11&&<><path d="M48 139L110 185L172 139" fill="none" stroke="#fff" strokeWidth="10"/><path d={g?'M110 180L80 160V200L110 180L140 200V160Z':'M106 173H115L124 205L110 214L96 205Z'} fill="#e52b66"/></>}
- {o===12&&<Pair><path d="M25 154L75 142L56 163Z" fill="gold"/>{[176,192,208].map(y=><circle key={y} cx="82" cy={y} r="5" fill="gold"/>)}</Pair>}
+ {o===7&&(g?<path d="M10 166H210M10 180H210M10 194H210M10 208H210" stroke={c} strokeWidth="5"/>:<><path d="M10 180H210" stroke={c} strokeWidth="23"/><path d="M67 139L87 171L110 149L133 171L153 139Z"/><path d="M10 204H210" stroke={c} strokeWidth="4"/></>)}
+ {o===8&&(g?<><path d="M72 138L110 195L148 138Z"/><path d="M68 142L110 201L152 142M110 195V216" fill="none" stroke={c} strokeWidth="5"/><Pair><path d="M39 195H72V212H39Z" fill="none" stroke={c}/></Pair></>:<><Pair><path d="M50 145L66 150L42 217H0V160Z"/><path d="M58 197L77 184" stroke={c} strokeWidth="6"/></Pair><path d="M110 148V216" stroke={c} strokeWidth="6"/><Star x={143} y={172} c={accent}/></>)}
+ {o===9&&<><path d={g?'M55 139Q110 184 165 139L119 166L155 209L110 180L88 208L96 166Z':'M42 144L110 190L177 144Z'} fill={c}/><path d={g?'M89 162L122 178':'M74 155L110 179L146 155'} stroke={accent} fill="none" strokeWidth="5"/><circle cx="110" cy={g?170:189} r="7" fill={accent}/></>}
+ {o===10&&<><Pair>{g?<path d="M110 151C75 210 42 150 75 132Z"/>:<path d="M56 142L84 180L110 150L91 126Z"/>}</Pair>{[180,195,210].map(y=><circle key={y} cx="110" cy={y} r="3.5"/>)}{g?<Pair><Star x={55} y={190} c={c}/></Pair>:<path d="M133 181H165V199L149 207L133 199Z" fill="none" stroke={c}/>}</>}
+ {o===11&&<><path d="M48 139L110 185L172 139" fill="none" stroke={c} strokeWidth="10"/><path d={g?'M110 180L80 160V200L110 180L140 200V160Z':'M106 173H115L124 205L110 214L96 205Z'} fill={accent}/>{g?<circle cx="110" cy="180" r="7"/>:<path d="M0 184H220M0 203H220" stroke={c} strokeWidth="4" strokeDasharray="76 68"/>}</>}
+ {o===12&&<><Pair><path d="M25 154L75 142L56 163Z"/>{[176,192,208].map(y=><circle key={y} cx="82" cy={y} r="5" fill={accent}/>)}</Pair><path d={g?'M54 149L110 185L166 149':'M110 150V215'} fill="none" stroke={c} strokeWidth="6"/></>}
  </g>
 }
 export function Regalia({item,back=false}){

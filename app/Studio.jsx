@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {styles,wardrobe,edit,hairs,fabricNames,shirts,tones,eyes,backgrounds} from './look'
+import {closetGroup,styles,wardrobe,edit,hairs,fabricNames,shirts,tones,eyes,backgrounds} from './look'
 import {dress,catalog,relics} from './shop'
 import {missions} from './game/season'
 import Player from './Player'
@@ -27,6 +27,10 @@ export function Studio({h,send,open}){
  const g=v[4],look=dress(v,gear),[field,title,slot,palette]=fields[tab],key=g+'-'+slot
  const base=(palette||styles[g][field]).map((name,i)=>({name,i,base:true}))
  const items=base.concat(catalog.filter(x=>x.g===g&&x.slot===slot&&field!==2))
+ const groups=['Base','Acquistati','Pass sbloccato','Negozio','Pass da sbloccare'].map(label=>({
+  label,list:items.filter(x=>closetGroup(x,w.owned)===label)
+ })).filter(section=>section.list.length)
+ const selected=groups.some(x=>x.label===filter)?filter:'Tutti'
  const locked=Object.values(gear).filter(id=>id&&!w.owned.includes(id))
  function tryOn(x){
   const next={...gear}
@@ -43,16 +47,17 @@ export function Studio({h,send,open}){
  <div className="filters"><button onClick={()=>{V(wardrobe(h.avatars));U(w.gear)}}>Ripristina</button><button className="saveLook" disabled={busy||!!locked.length} onClick={async()=>{B(true);try{await send('style',{look:v,gear})}finally{B(false)}}}>Salva look</button></div>
  <button className="link" onClick={()=>location.href='/profilo'}>Modifica nome utente e profilo →</button>
  </div><div className="inventory">
- <div className="closetTabs">{fields.map(([,label],i)=><button key={label} className={tab===i?'active':''} onClick={()=>{T(i);F('Tutti')}}>{label}</button>)}</div>
- <div className="filters"><b>{title}</b><select aria-label="Filtra collezione" value={filter} onChange={e=>F(e.target.value)}>{['Tutti','Posseduti','Base','Negozio','Pass'].map(l=><option key={l}>{l}</option>)}</select></div>
- <div className="collection" key={tab+filter+g}>{items.filter(x=>filter==='Tutti'||(filter==='Posseduti'&&(x.base||w.owned.includes(x.id)))||filter===(x.base?'Base':x.level?'Pass':'Negozio')).map(x=>{
+ <div className="closetTabs">{fields.map(([,label],i)=><button key={label} className={tab===i?'active':''} onClick={()=>{T(i)}}>{label}</button>)}</div>
+ <div className="sources" aria-label="Origine degli articoli">{[{label:'Tutti',list:items},...groups].map(({label,list})=><button key={label} aria-pressed={selected===label} onClick={()=>F(label)}>{label} <span>{list.length}</span></button>)}</div>
+ {field===2&&gear[key]&&<small>Le tinte si applicano agli abiti base. Scegliendo un colore torni al tuo abito base.</small>}
+ <div className="collection" key={tab+selected+g}>{groups.filter(x=>selected==='Tutti'||selected===x.label).map(({label,list})=><section className="rack" key={label}><h4>{label} · {list.length}</h4>{list.map(x=>{
  const {avatar,next}=tryOn(x)
  const a=dress(avatar,next)
  if([6,1,5,9].includes(field)){a[3]=0;a[10]=null}
  return <button key={x.id||x.i} aria-pressed={active(x)} onClick={()=>{V(avatar);U(next)}}>
- {palette&&x.base?<div className="swatchDisc" style={{background:x.name}}/>:<Player portrait avatar={a}/>}
- <b>{field===2?fabricNames[x.i]:palette&&x.base?'Tono '+(x.i+1):x.name}</b><small>{active(x)?'✓ In prova':x.base?'Base':w.owned.includes(x.id)?'Disponibile':x.level?'🔒 Pass '+x.level:'🪙 '+x.price}</small></button>
- })}</div>
+ {palette&&x.base?<div className="swatchDisc" style={{background:x.name}}/>:<Player portrait garment={field===7} avatar={a}/>}
+ <b>{field===2?fabricNames[x.i]:palette&&x.base?'Tono '+(x.i+1):x.name}</b><small>{active(x)?'✓ In prova':x.base?'Base':w.owned.includes(x.id)?(x.level?'Sbloccato':'Acquistato'):x.level?'🔒 Pass '+x.level:'🪙 '+x.price}</small></button>
+ })}</section>)}</div>
  <div className="filters"><button onClick={()=>open('Negozio')}>Negozio</button><button onClick={()=>open('Season Pass')}>✦ Season Pass</button></div>
  </div></div>
 }
