@@ -1,2 +1,22 @@
-export const species=[["Maiale",85,83,0],["Pollo",67,73,0],["Pulcino",67,73,0],["Panda",90,102,0],["Lupo",97,103,0],["Volpe",82,111,0],["Ape",91,75,0],["Gatto",83,82,0],["Mucca",102,104,0],["Pecora",89,96,0],["Axolotl",73,68,0],["Tartaruga",101,61,0],["Rana",70,68,0],["Pappagallo",64,85,0],["Pipistrello",87,64,0],["Cammello",98,97,0],["Lama",78,119,0],["Sniffer",112,84,0],["Armadillo",95,83,0],["Creeper",72,101,1],["Enderman",82,153,1],["Slime",85,79,1],["Scheletro",81,110,1],["Zombie",81,104,1],["Strega",94,140,1],["Blaze",95,102,1],["Ghast",89,114,1],["Piglin",100,102,1],["Ravager",140,118,1],["Scricchiolante",78,139,1],["Golem di ferro",82,111,1],["Golem di neve",114,109,1],["Brezza",113,98,1],["Wither",149,131,2],["Drago",160,143,2],["Warden",105,113,2]]
-species.push(...[["Blaze",75,156,3],["Bogged",83,156,3],["Breeze",138,156,3],["Creaking",60,156,3],["Creeper",81,156,3],["Guardiano anziano",156,105,3],["Endermite",156,138,3],["Evocatore",83,156,3],["Ghast",137,156,3],["Guardiano",156,106,3],["Hoglin",156,134,3],["Husk",96,156,3],["Cubo di magma",144,156,3],["Phantom",156,110,3],["Piglin bruto",99,156,3],["Pillager",122,156,3],["Ravager",156,145,3],["Shulker",95,156,3],["Pesciolino d’argento",156,103,3],["Scheletro",77,156,3],["Slime",142,156,3],["Stray",84,156,3],["Vex",156,104,3],["Vendicatore",83,156,3],["Warden",88,156,3],["Strega",70,156,3],["Scheletro wither",107,156,3],["Zoglin",156,138,3],["Zombie",95,156,3],["Villico zombi",92,156,3],["Drago dell’End",156,127,3],["Wither",135,156,3]])
+// Posizioni stabili per gli acquisti già salvati.
+export const species=[
+ 'Pig','Chicken','Baby Chicken','Panda','Wolf','Fox','Bee','Cat','Cow','Sheep','Axolotl','Turtle','Frog','Parrot','Bat','Camel','Llama','Sniffer','Armadillo',
+ 'Creeper','Enderman','Slime','Skeleton','Zombie','Witch','Blaze','Ghast','Piglin','Ravager','Creaking','Iron Golem','Snow Golem','Breeze',
+ 'Wither','Ender Dragon','Warden',
+ 'Blaze','Bogged','Breeze','Creaking','Creeper','Elder Guardian','Endermite','Evoker','Ghast','Guardian','Hoglin','Husk','Magma Cube','Phantom','Piglin Brute','Pillager','Ravager','Shulker','Silverfish','Skeleton','Slime','Stray','Vex','Vindicator','Warden','Witch','Wither Skeleton','Zoglin','Zombie','Zombie Villager','Ender Dragon','Wither'
+]
+export const pieces=['Testa','Busto','Braccia','Gambe']
+export function partIds(gear,g){
+ const head=gear[g+'-4']
+ return pieces.map((_,i)=>head&&(gear[g+'-'+(4+i)]||head))
+}
+export function wear(gear,g,id,part=-1){
+ const ids=partIds(gear,g)
+ const updated={...gear}
+ for(let i=0;i<4;i++){
+  const k=g+'-'+(4+i)
+  if(!id)delete updated[k]
+  else updated[k]=part<0||part===i?id:ids[i]||id
+ }
+ return updated
+}

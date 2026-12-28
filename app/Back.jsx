@@ -11,7 +11,7 @@ const ink=trimColor(coat),id=useId(),accent=equipped(avatar,1)?.accent
 const dye=equipped(avatar,1)
 const fitted=coversHair(hat,a),fit=fitted?'url(#'+id+'fit)':undefined
 const mob=equipped(avatar,4)
-if(mob)return <svg className="backview" viewBox="0 0 220 166"><Creature item={mob} back/></svg>
+if(mob)return <svg className="backview" viewBox="0 0 220 166"><Creature item={mob} body={equipped(avatar,5)} arms={equipped(avatar,6)} legs={equipped(avatar,7)} back/></svg>
 return <svg className="backview"  viewBox="0 0 220 166" aria-label="Tu, di spalle"><defs>{dye?.level>=15?<Prism id={id} item={dye}/>:<linearGradient id={id} x2="0" y2="1"><stop offset="55%" stopColor={hair}/><stop offset="100%" stopColor={accent||hair}/></linearGradient>}</defs><g stroke="#1b0e2b" strokeWidth="3" strokeLinejoin="round">
 <defs><clipPath id={id+'body'}><path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z"/></clipPath></defs>
 <path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z" fill={coat}/>

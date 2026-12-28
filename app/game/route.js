@@ -69,7 +69,7 @@ if(b.a==='style'||b.a==='preset'){
  for(const g of [0,1])for(let i=0;i<slots.length;i++){
   const k=g+'-'+i,id=b.gear?.[k]
   if(!id)continue
-  if(!allowed.includes(id)||!catalog.some(x=>(x.creature||x.g===g)&&x.slot===i&&x.id===id))return json({error:'Articolo da sbloccare'})
+  if(!allowed.includes(id)||!catalog.some(x=>x.id===id&&(x.creature?i>=4:x.g===g&&x.slot===i)))return json({error:'Articolo da sbloccare'})
   gear[k]=id
  }
  if(b.a==='preset'){

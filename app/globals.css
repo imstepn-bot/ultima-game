@@ -376,3 +376,17 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .bestiary .filters{display:grid;grid-template-columns:repeat(4,1fr)}
 .bestiary input[type=search]{width:100%;margin-bottom:6px}
 @media(max-width:500px){.bestiary .filters{grid-template-columns:1fr 1fr}.marketbar button{font-size:12px}}
+.mobMaker{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:linear-gradient(140deg,#382461,#16122e);border:1px solid #b692ff40;margin:8px 0}
+.mobMaker svg{width:32%;flex:none}
+.mobMaker small{display:block;color:#dbd1f6;margin:6px 0;font-size:12px}
+.mobMaker button,.partTabs button,.angleTabs button{padding:7px 5px;font-size:12px}
+.angleTabs{display:flex;gap:3px;margin:6px 0}
+.angleTabs button[aria-pressed=true]{background:#e8c776;color:#201131}
+.bestiary .filters.partTabs,.inventory .filters.partTabs{display:flex;flex-wrap:wrap;gap:4px}
+.filters.partTabs button{flex:1;padding:8px 4px;font-size:12px}
+.inventory .closetSources{flex-wrap:wrap}
+.inventory .closetSources button{min-width:60px}
+@media(max-width:500px){.mobMaker{padding:7px;gap:6px}.angleTabs button{font-size:11px}}
+.board .actor .toon:has(.mobFigure){scale:1.09;transform-origin:50% 40%}
+.board .backview:has(.mobFigure){bottom:0;filter:drop-shadow(0 3px 4px #16062955)}
+@media(max-width:600px){.board .actor .toon:has(.mobFigure){scale:1.15}}

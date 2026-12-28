@@ -1,6 +1,6 @@
-import {species} from './creatures.js'
+import {species,pieces,partIds} from './creatures.js'
 import {full} from "./look.js"
-export const slots=['Accessori','Tinte','Abiti','Tagli','Skin']
+export const slots=['Accessori','Tinte','Abiti','Tagli',...pieces]
 export const catalog=[
  ['Visore laser','Orecchie cyber',100,'#36f5ff'],
  ['Corna di lava','Diadema lunare',280,'#ffa446'],
@@ -12,9 +12,9 @@ export const catalog=[
 export function dress(avatar,gear={}){
  avatar=full(avatar)
  const g=avatar[4]||0
- return [...avatar.slice(0,10),...slots.map((_,i)=>gear[g+'-'+i]||null)]
+ return [...avatar.slice(0,10),...slots.slice(0,4).map((_,i)=>gear[g+'-'+i]||null),...partIds(gear,g)]
 }
-export function equipped(avatar,i){return catalog.find(x=>x.id===avatar?.[10+i]&&x.slot===i&&(x.creature||x.g===avatar[4]))}
+export function equipped(avatar,i){return catalog.find(x=>x.id===avatar?.[10+i]&&(x.creature?i>=4&&i<8:x.slot===i&&x.g===avatar[4]))}
 ;[
  [
  ['Berretto Bronx','Basco parigino',130,'#f1434f','#e8629b'],
@@ -94,7 +94,8 @@ export const relics=[
  [2,'Imperatore cosmico','Imperatrice cosmica','#321255','#ffe074'],
  [0,'Titano della supernova','Dea della supernova','#e44159','#fff19a']
 ].flatMap(([slot,m,f,color,accent],i)=>[m,f].map((name,g)=>({id:'s1-'+g+'-'+i,g,name,slot,color,accent,level:i+1,variant:20+i})))
-export const creatures=species.map(([name,width,height,group],index)=>({
- name,width,height,group,index,id:'mob-'+index,price:[180,350,700,index>=66?700:400][group],slot:4,creature:true
-}))
+export const creatures=species.map((name,index)=>{
+ const group=index<19?0:index<33?1:index<36?2:3
+ return {name,group,index,id:'mob-'+index,price:[180,350,700,index>=66?700:400][group],slot:4,creature:true}
+})
 catalog.push(...creatures,...relics)

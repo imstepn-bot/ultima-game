@@ -603,3 +603,23 @@ test('Il rimborso degli articoli ritirati avviene una sola volta e conserva gli 
  assert.deepEqual(w.owned,[other]);assert.equal(w.gear['0-0'],other)
  assert.deepEqual(w.presets['1-0'].gear,{})
 })
+
+import {wear,partIds} from './app/creatures.js'
+test('Skin già acquistate · quattro pezzi e combinazioni tra creature',()=>{
+ for(const g of [0,1]){
+ const base=[1,1,1,0,g,0,0,1,2,1],w=wallet({owned:['mob-19','mob-0','mob-20','mob-60'],gear:{[g+'-4']:'mob-19'}})
+ const previous=w.coins
+ assert.deepEqual(partIds(w.gear,g),Array(4).fill('mob-19'))
+ for(const [part,item] of ['mob-0','mob-20','mob-60'].entries())change(w,{a:'equip',part:part+1,item,gender:g})
+ const outfit=JSON.parse(JSON.stringify(dress(base,w.gear)))
+ assert.deepEqual([4,5,6,7].map(i=>equipped(outfit,i).name),['Creeper','Pig','Enderman','Warden'])
+ assert.equal(w.coins,previous)
+ assert.throws(()=>change(w,{a:'equip',part:1,item:'mob-2',gender:g}))
+ const r={host:'a',max:2,choice:'Classica',p:[],phase:'wait',chat:[]}
+ step(r,{a:'join',avatar:outfit,name:'Alice'},'a',0)
+ step(r,{a:'join',name:'Bob'},'b',1)
+ step(r,{a:'start'},'a',2)
+ assert.deepEqual(r.p.find(p=>p.name==='Alice').avatar.slice(14),['mob-19','mob-0','mob-20','mob-60'])
+ assert.deepEqual(wear(w.gear,g,null),{})
+ }
+})

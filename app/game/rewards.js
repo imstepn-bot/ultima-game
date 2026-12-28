@@ -1,3 +1,4 @@
+import {wear} from '../creatures.js'
 import {earn,collect} from '../career.js'
 import {daily,purchase,record} from '../perks.js'
 import {season} from './season.js'
@@ -59,9 +60,14 @@ export function change(w,b){
   w.coins-=item.price;w.owned.push(item.id)
  }
  if(!w.owned.includes(item.id))throw Error('Articolo da acquistare')
- if(b.a==='remove'){if(w.gear[key]===item.id)delete w.gear[key]}
+ if(item.creature){
+  const piece=Number.isInteger(b.part)&&b.part>=0&&b.part<=3?b.part:-1
+  if(b.a==='remove')w.gear=wear(w.gear,g,null)
+  else w.gear=wear(w.gear,g,item.id,piece)
+ }
+ else if(b.a==='remove'){if(w.gear[key]===item.id)delete w.gear[key]}
  else {
-  if(!item.creature)delete w.gear[g+'-4']
+  w.gear=wear(w.gear,g,null)
   w.gear[key]=item.id
  }
  return w
