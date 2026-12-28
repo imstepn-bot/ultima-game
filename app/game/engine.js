@@ -91,7 +91,7 @@ if(cardMode(r)==='HARD Extreme')for(let j=0;j<4;j++)r.deck.push({c:5,v:'⇆'},{c
 if(['HARD','HARD Extreme'].includes(cardMode(r)))for(let i=0;i<3;i++)r.deck.push({c:5,v:'+7'},{c:5,v:'+10'})
 shuffle(r.deck)
 for(let pile of r.piles)pile.push(...r.deck.splice(r.deck.findIndex(x=>/^\d$/.test(x.v)),1))
-p.forEach((x,j)=>Object.assign(x,{metrics:{played:0,draws:0,hits:0,misses:0,time:0,turns:0},idle:!!r.knockout&&j>1,actions:{},counter:0,calls:0,multiCount:0,hand:r.knockout&&j>1?[]:r.deck.splice(0,r.initial||7),out:!!r.knockout&&j>1,due:0,called:false,team:r.mode==='Squadre'?x.team:j}))
+p.forEach((x,j)=>Object.assign(x,{attackers:[],metrics:{played:0,draws:0,hits:0,misses:0,time:0,turns:0},idle:!!r.knockout&&j>1,actions:{},counter:0,calls:0,multiCount:0,hand:r.knockout&&j>1?[]:r.deck.splice(0,r.initial||7),out:!!r.knockout&&j>1,due:0,called:false,team:r.mode==='Squadre'?x.team:j}))
 r.report=null;r.returned=false;r.penaltyBy=null
 timer();say('Giro '+r.round+' · '+(r.choice==='HARD a coppie'?r.choice:r.mode))
 if(r.round>1)say('Posti sorteggiati · Inizia '+p[0].name)
@@ -106,15 +106,24 @@ if(!cards.length)break
 r.deck=shuffle(cards)}
 const card=r.deck.pop();delete card.color;if(x.metrics)x.metrics.draws++;x.hand.push(card);x.called=false}
 }
-function credit(total){
+function credit(total,target){
  const sender=p.find(y=>y.name===r.penaltyBy)
+ if(sender&&target&&total>0&&target!==sender){
+  const i=sender.attackers?.indexOf(target.name)??-1
+  if(i>=0||r.returned){
+   if(i>=0)sender.attackers.splice(i,1)
+   if(sender.metrics)sender.metrics.revenge=(sender.metrics.revenge||0)+1
+  }
+  target.attackers??=[]
+  if(!target.attackers.includes(sender.name))target.attackers.push(sender.name)
+ }
  if(sender){sender.actions??={};sender.actions.sent=(sender.actions.sent||0)+total}
 }
 function closeRound(){
  r.report=p.filter(x=>!x.idle).map(x=>{
  const m=x.metrics||{}
  const sent=x.actions?.sent||0
- return {name:x.name,...m,sent,score:(m.played||0)+2*(x.counter||0)+sent+2*(x.calls||0)-3*(m.misses||0),near:x.hand.length===1}
+ return {name:x.name,counter:x.counter,...m,sent,score:(m.played||0)+2*(x.counter||0)+sent+2*(x.calls||0)-3*(m.misses||0),near:x.hand.length===1}
 }).sort((a,b)=>b.score-a.score)
 r.phase='done'
  const marker={divider:r.round,sent:t}
@@ -242,7 +251,7 @@ if(!auto&&a==='revenge'){
  check(sender>=0&&sender!==r.turn)
  r.turn=sender;r.penaltyBy=x.name;r.returned=true
  log(x.name+' restituisce +'+r.debt+' a '+p[sender].name)
- credit(Math.min(r.debt,r.deck.length+r.piles[0].length-1));draw(p[sender],r.debt);r.debt=0;next();timer();return true
+ credit(Math.min(r.debt,r.deck.length+r.piles[0].length-1),p[sender]);draw(p[sender],r.debt);r.debt=0;next();timer();return true
 }
 if(r.drawn!=null&&!auto&&a==='pass'){
 log(x.name+' passa');r.drawn=null;next();timer();return true
@@ -251,7 +260,7 @@ if(!move){
 check(auto||a==='draw','Mossa non valida')
 check(r.drawn==null,'Hai già pescato in questo turno')
 let n=r.debt||1,before=x.hand.length
-if(r.debt)credit(Math.min(n,r.deck.length+r.piles[0].length-1))
+if(r.debt)credit(Math.min(n,r.deck.length+r.piles[0].length-1),x)
 draw(x,n);log(x.name+' pesca '+n+(n===1?' carta':' carte'));r.debt=0;r.last={from:r.turn,draw:n,seq:r.seq}
 if(n===1&&!x.out&&x.hand.length>before){
 let card=x.hand[before],top=r.piles[0].at(-1)
@@ -322,7 +331,7 @@ if(v.startsWith('+')){
  const stack=enabled&&(!r.cap||r.debt<r.cap)&&y.hand.some(z=>legal(z,card,y.hand,cardMode(r),r.debt))
  if(!stack&&r.mode!=='Vendetta'){
   log(x.name+' → '+y.name+' pesca '+r.debt+' e salta')
-  credit(Math.min(r.debt,r.deck.length+r.piles[0].length-1));draw(y,r.debt);r.debt=0;next()
+  credit(Math.min(r.debt,r.deck.length+r.piles[0].length-1),y);draw(y,r.debt);r.debt=0;next()
  }else log(y.name+' può rispondere o pescare '+r.debt)
 }
 }

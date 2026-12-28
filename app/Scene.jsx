@@ -50,6 +50,18 @@ for(let i=0;i<3;i++)cards.push(card(scene,[1,0,2][i],['R','7','+2'][i],(i-1)*2.4
 for(let j of [-1,1]){let ring=mesh(scene,new T.TorusGeometry(5.45,.026,10,140),0xc7a3ff,0,0,-1);ring.rotation.set(1.24,0,j*.22,'ZXY')}
 for(let i=0;i<15;i++)ball(scene,[0xffbd36,0xfb87ff,0x68edff][i%3],5.3*Math.cos(i*4),3.7*Math.sin(i*4),1,.055+i%4*.042)
 }else{
+if(theme===5||theme===6){
+ const ice=theme===5
+ for(let j=0;j<40;j++){
+  const a=j*Math.PI/20,c=Math.cos(a),s=Math.sin(a)
+  const o=mesh(scene,ice?new T.OctahedronGeometry(.42):new T.BoxGeometry(.61,.24,.25),
+    ice?[0x70eeff,0x4c79fe,0xbc89ff][j%3]:j%2?0xff3939:0xfffafa,5.08*c,3.8*s-.44,-1)
+  o.rotation.z=ice?a:Math.atan2(3.8*c,-5.08*s)
+  if(ice){o.scale.x=1.1+.4*(j%3);o.rotation.x=j*.42}
+ }
+ if(!ice)for(let j=0;j<16;j++)for(let row=0;row<2;row++)
+ mesh(scene,new T.BoxGeometry(.34,.34,.08),(j+row)%2?0xfefefe:0x151524,(j-7.5)*.34,4.35+row*.34,-3)
+}
 for(let [z,w,h,c] of [[-4,5.75,3.42,0x1e094a],[-3,5.72,3.22,0x9d58ff],[-2,5.62,3.15,0x481194],[-1,5.34,2.97,felt[theme][2]],[0,5.29,2.92,felt[theme][1]]]){
 let table=mesh(scene,new T.CylinderGeometry(1,1,.25,128),c,0,-.44,z);table.rotation.x=Math.PI/2;table.scale.set(w*.86,1,h*1.14)}
 }

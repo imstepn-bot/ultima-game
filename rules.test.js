@@ -734,3 +734,32 @@ test('Formula 1 · acquisto condiviso, guardaroba e tavolo',()=>{
  assert.deepEqual(w.owned,[x.id])
  }
 })
+
+import {gift} from './app/game/rewards.js'
+test('Regali · solo amici, costo a catalogo, niente doppioni o esclusivi',async()=>{
+ const rows=[{id:'a',display:'A',wallet:{coins:500}},{id:'b',display:'B',wallet:{}}]
+ let accepted=false
+ const db={async query(sql,[first,id]){
+ if(sql.startsWith('update'))rows.find(x=>x.id===id).wallet=first
+ return {rows:sql.includes('friendships')?(accepted?[{}]:[]):rows}
+ }}
+ const send=item=>gift('a','b',item).run(db)
+ assert.ok((await send('gp26-0')).error)
+ accepted=true
+ assert.ok((await send(catalog.find(x=>x.winter).id)).error)
+ assert.ok((await gift('a','a','gp26-0').run(db)).error)
+ assert.equal((await send('gp26-0')).account.coins,0)
+ assert.deepEqual(rows[1].wallet.owned,['gp26-0'])
+ assert.ok((await send('gp26-0')).error)
+ assert.ok((await send('gp26-1')).error)
+ assert.equal(rows[1].wallet.gifts.length,1)
+})
+test('Tornei, rivalità e cornice trimestrale indipendente dal podio mensile',()=>{
+ let w={}
+ for(let i=0;i<12;i++)w=wallet(w,Date.now(),{win:i===0,privateCup:true,mode:'HARD',opponents:['b'],metrics:{},actions:{}})
+ assert.equal(w.cups,1)
+ assert.equal(w.duels.ub.history.length,10)
+ assert.equal(w.duels.ub.games,12)
+ collect(w,{a:'podium',monthly:false,season:true})
+ assert.deepEqual(w.flair,[13])
+})

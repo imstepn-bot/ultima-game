@@ -2,7 +2,7 @@ import Player from './Player'
 import {dress} from './shop'
 import {useState,useEffect} from 'react'
 import {spinReady,milestones,flair,labels,rotation,prizes,shame} from './career.js'
-const tabs=['Profilo','Ruota','Stili','Storico','Rivalità','Mensile','Hall of Shame']
+const tabs=['Profilo','Ruota','Stili','Storico','Rivalità','Classifiche','Hall of Shame']
 export default function Career({h,send,wheel=false}){
  const [tab,set]=useState(wheel?1:0),[busy,B]=useState(false),[roll,R]=useState(false)
  const w=h.account,data=h.careerData
@@ -16,7 +16,8 @@ export default function Career({h,send,wheel=false}){
  <div className="xpLine"><b>Livello {1+Math.floor(xp/300)}</b><span>{xp%300} / 300 XP</span><strong>🪙 {w.coins}</strong></div>
  <progress max={300} value={xp%300}/>
  <div className="clubTabs">{tabs.map((name,i)=><button key={i} className={tab===i?'active':''} onClick={()=>set(i)}>{name}</button>)}</div>
- {tab===0&&<><p>+20 XP a mano, +30 se vinci, +15 se sei MVP.</p><h3>Obiettivi permanenti</h3>
+ {tab===0&&<><details className="rulebox"><summary>🏆 Tornei privati · {w.cups||0}</summary>{!w.cups&&<p>Vinci un torneo privato per ottenere un trofeo permanente.</p>}{w.cupLog?.map(x=><p key={x.time}>🏆 {x.mode} · {new Date(x.time).toLocaleDateString('it-IT')}</p>)}</details>
+ {!!w.gifts?.length&&<details className="rulebox"><summary>🎁 Regali ricevuti</summary>{w.gifts.map(x=><p key={x.time}>{x.name} · da {x.from}</p>)}</details>}<p>+20 XP a mano, +30 se vinci, +15 se sei MVP.</p><h3>Obiettivi permanenti</h3>
  {milestones.map(([k,n,coins,title],i)=><div className="clubRow" key={i}><div><b>{title}</b><small>{Math.min(n,c[k]||0)} / {n} · {({games:'mani',wins:'vittorie',mvp:'MVP',played:'carte giocate'})[k]}</small></div><b>{w.badges?.includes(i)?'✓ ':''}{coins} 🪙</b></div>)}
  <small>Premi automatici dalle nuove mani.</small></>}
  {tab===1&&<div className="wheelRoom"><p>Un giro ogni 24 ore {used&&w.spin.at&&<b>· {[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':')}</b>}</p>
@@ -25,16 +26,17 @@ export default function Career({h,send,wheel=false}){
  <div className="winterJackpot"><Player portrait avatar={dress([1,1,1,0,h.avatar?.[4]||0,0,1,1,0,0],{[(h.avatar?.[4]||0)+'-2']:'lime-knit-'+(h.avatar?.[4]||0),[(h.avatar?.[4]||0)+'-0']:'grinch-mask-'+(h.avatar?.[4]||0)})}/><div><b>Grinch + Natale alpino · 10%</b></div></div>
  </div>}
  {tab===2&&<><h3>Vetrina del giorno</h3><small>Cambia a mezzanotte. Gli stili acquistati restano disponibili.</small>
- {[...new Set([...today,...(w.flair||[]),9,11,12])].filter(i=>flair[i]).map(i=>{
+ {[...new Set([...today,...(w.flair||[]),9,11,12,13])].filter(i=>flair[i]).map(i=>{
  const [key,name,price]=flair[i],mine=w.flair?.includes(i),active=w.extras?.[key]===i+1
- return <div className="clubRow" key={i}><div><b className={'sample '+key+(i+1)}>{name}</b><small>{labels[key]} · {mine?'Posseduto':price?'Esclusiva di oggi':['Top 3 mensile',null,'Ruota','Winter Pass · LV 30'][i-9]}</small></div>
+ return <div className="clubRow" key={i}><div><b className={'sample '+key+(i+1)}>{name}</b><small>{labels[key]} · {mine?'Posseduto':price?'Esclusiva di oggi':['Top 3 mensile',null,'Ruota','Winter Pass · LV 30','Top 3 stagionale'][i-9]}</small></div>
  {(mine||price>0)&&<button disabled={busy||(!mine&&price>w.coins)} onClick={()=>run('flair',{option:i,price,reset:active})}>{mine?active?'Rimuovi':'Attiva':price+' 🪙'}</button>}</div>
  })}</>}
  {tab===3&&<><h3>Ultime 20 mani</h3>{!w.recent?.length&&<p>Completa una mano per iniziare.</p>}
  {w.recent?.map((x,i)=><div key={i} className="clubRow"><div><b>{x.mode} · {x.win?'Vittoria':'Sconfitta'} {x.mvp?'★ MVP':''}</b><small>{new Date(x.time).toLocaleString('it-IT',{timeZone:'Europe/Rome'})} · {x.versus?.join(', ')}</small><small>{x.played||0} giocate · {x.draws||0} pescate</small></div>+{x.xp} XP</div>)}</>}
  {tab===4&&<><h3>Scontri con gli amici</h3><small>Mani concluse da avversari da questo aggiornamento.</small>{!data.friends.length&&<p>Aggiungi un amico per confrontare i risultati.</p>}
- {data.friends.map(x=><div key={x.name} className="clubRow"><b>{x.name}</b><span>{x.wins||0} vinte · {(x.games||0)-(x.wins||0)} perse</span></div>)}</>}
- {tab===5&&<><h3>Classificate · {data.month}</h3><p>Vittorie del mese. A parità prevale chi ha giocato meno. I primi tre sbloccano la cornice Podio aprendo Carriera nel mese successivo.</p>
+ {data.friends.map(x=><details key={x.name} className="rulebox"><summary>{x.name} · <span>{x.wins||0} vinte · {(x.games||0)-(x.wins||0)} perse</span></summary>{!x.history?.length&&<small>Nessuna mano recente</small>}{x.history?.map(y=><p key={y.time}>{new Date(y.time).toLocaleString('it-IT')} · {y.mode} · {y.win?'Vinta':'Persa'}</p>)}</details>)}</>}
+ {tab===5&&<><h3>Stagione · {data.season}</h3><p>Vittorie classificate nel trimestre. A parità vince chi ha giocato meno. I primi tre ottengono la cornice Corona astrale aprendo Carriera nel trimestre successivo.</p>
+ {!data.leaders?.length&&<p>In attesa della prima vittoria</p>}{data.leaders?.map((y,i)=><div className="clubRow" key={y.name}><b>{['🥇','🥈','🥉'][i]||i+1} {y.name}</b>{y.wins} su {y.games}</div>)}<h3>Classificate · {data.month}</h3><p>Vittorie del mese. A parità prevale chi ha giocato meno. I primi tre sbloccano la cornice Podio aprendo Carriera nel mese successivo.</p>
  {!data.current.length&&<small>Ancora nessuna classificata.</small>}
  {data.current.map((x,i)=><div key={i} className="clubRow"><b>{['🥇','🥈','🥉'][i]||i+1} {x.name}</b>{x.wins} / {x.games} vinte</div>)}</>}
  {tab===6&&Object.entries(shame).map(([k,title],i)=><details key={k} className="rulebox"><summary>{title}</summary><small>{['Carte pescate','Penalità ricevute','Carte fatte pescare','ULTIMA dimenticati','Sconfitte con una carta','Secondi medi per azione'][i]}</small>{data.shame[k].map((x,j)=><div key={j} className="clubRow"><b>{j+1}. {x.name}</b>{x.value}</div>)}{!data.shame[k].length&&<small>Ancora nessun record</small>}</details>)}
@@ -43,6 +45,7 @@ export default function Career({h,send,wheel=false}){
 export function Report({r}){
  if(!r.report?.length)return null
  return <details className="roundStats"><summary>★ MVP · {r.report[0].name} · Statistiche ▾</summary>
+ {Object.entries({hits:'🎯 Più bersagliato',revenge:'🔥 Più vendicativo',counter:'⚡ Più contrattacchi',sent:'🌪 Più carte inflitte'}).map(([k,title])=>{const n=Math.max(...r.report.map(x=>x[k]||0));return n>0?<p key={k}>{title} · {r.report.filter(x=>x[k]===n).map(x=>x.name).join(', ')} ({n})</p>:null})}
  <table><thead><tr>{['Nome','Giocate','Pescate','Penalità','Dimenticanze','Punti'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>
  {r.report.map(x=><tr key={x.name}><td>{x.name}</td>{['played','draws','hits','misses','score'].map(k=><td key={k}>{x[k]||0}</td>)}</tr>)}</tbody></table>
  <small>1 punto per carta giocata o fatta pescare, 2 per risposta o ULTIMA, −3 per dimenticanza.</small></details>

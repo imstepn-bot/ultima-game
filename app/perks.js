@@ -2,7 +2,7 @@ export const grades=['Bronzo','Argento','Oro','Diamante','Leggenda']
 export const grade=points=>grades[Math.min(4,Math.floor((points||0)/100))]
 export const logos=['🐉','🦊','🐺','🦅','🔥','🌙','⚡','👑','💎','🦈']
 export const felt=[
- ['Viola',0x702ada,0xe29cff],['Casinò',0x075542,0xffd079],['Spiaggia',0x087ca0,0xffe6a3],['Spazio',0x242466,0x57eaff],['Lusso',0x641a37,0xf5c34a]
+ ['Viola',0x702ada,0xe29cff],['Casinò',0x075542,0xffd079],['Spiaggia',0x087ca0,0xffe6a3],['Spazio',0x242466,0x57eaff],['Lusso',0x641a37,0xf5c34a],['Grotta di cristallo',0x114165,0x65ffff],['Circuito notturno',0x292537,0xff443d]
 ]
 export const backs=[['Stella','#341066','#a779ff','✦'],['Rubino','#851936','#ffbd94','♦'],['Atlantide','#04334e','#46fbed','♆'],['Fiamma','#823210','#ffec7a','ϟ'],['Imperiale','#14102c','#ffda64','♛'],['Loto','#66146c','#ff9edb','✿']]
 // L'indice 9 è ritirato. Gli indici sono salvati negli account.

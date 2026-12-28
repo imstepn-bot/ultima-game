@@ -450,3 +450,27 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .wardrobeNav button[aria-pressed=true]{background:#ffde83;color:#25123a}
 @media(min-width:901px){main.winterHome{min-height:calc(100dvh - 144px)}}
 @media(max-width:380px){.winterHome .marketbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.tryGift,.boutique{width:100%;margin:10px auto}
+.tryGift{background:linear-gradient(110deg,#6327b6,#9b316b)}
+.boutique{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.boutique select{width:100%;min-height:44px;background:#20103e;color:white;border:1px solid #aa91e0;border-radius:12px;padding:8px;font:inherit}
+.mirrors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;align-items:end;background:radial-gradient(ellipse,#553885,#160c31);padding:14px 0;border-radius:18px}
+.mirrors .toon{display:block;position:static;width:100%;height:auto;transform:none}
+[data-tier]{--rar:#978dbd}
+[data-tier=Raro]{--rar:#48caff}
+[data-tier=Epico]{--rar:#d28aff}
+[data-tier=Leggendario]{--rar:#ffc759}
+[data-tier=Mitico]{--rar:#ff699e}
+[data-tier=Celestiale]{--rar:#7affdd}
+.goods>[data-tier],.mirrors,.collection>[data-tier]:not([aria-pressed=true]){border:2px solid var(--rar);box-shadow:inset 0 0 14px color-mix(in srgb,var(--rar) 22%,transparent)}
+.goods>[data-tier]:after,.mirrors:after{content:attr(data-tier);font-size:12px;color:var(--rar);font-weight:900;grid-column:1/-1}
+.frame14{outline:2px solid #ffdc65;box-shadow:0 0 16px #f7a33a,inset 0 0 10px #d397ff}
+.board.felt5{background:radial-gradient(ellipse at 40% 5%,#367888,#11264b 50%,#080d21);border-radius:24px}
+.board.felt6{background:repeating-linear-gradient(120deg,#ffffff06 0 3px,transparent 3px 12px),linear-gradient(#631127,#16152a 35%,#110f19);border-radius:24px}
+.power i{position:absolute;left:45%;top:32%;color:var(--glow);font-size:.36em;animation:sparks .87s both}
+.power.p7 i{color:#69faff;animation-timing-function:steps(8)}
+.power.p10 i{color:#ffcb5b;animation-duration:1.04s}
+@keyframes sparks{from{transform:rotate(var(--angle)) translateY(-1em)}to{transform:rotate(var(--angle)) translateY(-5em) rotate(140deg);opacity:0}}
+@media(prefers-reduced-motion:no-preference){.plate.streak,.mycount.streak{animation:hotRun 1.65s ease-in-out infinite alternate}}
+@keyframes hotRun{from{filter:drop-shadow(0 0 2px #ff5833)}to{filter:drop-shadow(0 -3px 8px #ffb638)}}

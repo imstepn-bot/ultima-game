@@ -91,3 +91,20 @@ export function updateWallet(key,b,insert,result){
   return view(w)
  }}
 }
+
+export function gift(sender,to,item){
+ return {async run(client){
+ const x=catalog.find(c=>c.id===item)
+ if(!x||!Number.isInteger(x.price)||x.price<=0||x.winter||x.level||x.classic||x.wheel||typeof to!=='string'||sender===to)return {error:'Regalo non valido'}
+ const rows=(await client.query('select id,display,wallet from accounts where id=any($1::text[]) order by id for update',[[sender,to]])).rows
+ if(rows.length!==2||!(await client.query('select id from friendships where accepted and ((sender=$1 and recipient=$2) or (sender=$2 and recipient=$1)) for share',[sender,to])).rows.length)return {error:'Scegli un amico confermato'}
+ const from=rows.find(y=>y.id===sender),a=wallet(from.wallet),b=wallet(rows.find(y=>y.id===to).wallet)
+ if(b.owned.includes(item))return {error:'Il tuo amico possiede già questo articolo'}
+ if(a.coins<x.price)return {error:'Monete insufficienti'}
+ a.coins-=x.price
+ b.owned.push(item)
+ b.gifts=[{name:x.name,from:from.display,time:Date.now()},...(b.gifts||[])].slice(0,20)
+ for(const [id,w] of [[sender,a],[to,b]])await client.query('update accounts set wallet=$1 where id=$2',[w,id])
+ return {account:view(a)}
+ }}
+}

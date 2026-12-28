@@ -52,8 +52,9 @@ let z=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/js
 if(room!==current.current)return
 if(z.login){location.replace('/profilo'+location.hash);return}
 if(z.error){if(a==='sync'&&z.error.startsWith('Stanza'))home();return note(z.error)}
-if(['career','flair','preset','spin'].includes(a)){
+if(['career','flair','preset','spin','gift','recipients'].includes(a)){
  H(old=>({...old,...z}))
+ if(a==='gift')note('Regalo inviato ✓')
  if(a==='preset')note('Completo memorizzato')
  if(a==='flair')note('Stile aggiornato')
  return
@@ -161,7 +162,7 @@ return <><Pattern/>{!r&&<SnowHome/>}<header><b className="logo">✦ Ultima Card 
 {r.phase==='teams'?<Teams r={r} send={send}/>:r.phase==='wait'?<div className="panel lobby"><label>{r.ranked?'★ Classificata · ':''}{r.open?'Pubblica':'Privata'} · {r.choice} {r.knockout?'· Eliminazione diretta (2, 4 o 8)':r.tournament?'· Torneo':''}</label><h2>{r.id} <button onClick={copy}>Copia invito</button></h2><small>{[r.multi&&'Numeri multipli',r.two&&'+2 su +2',r.four&&'+4 su +4'].filter(Boolean).join(' · ')}</small><small>{r.initial||7} carte · {r.seconds||(r.choice==='Veloce'?5:10)} s {r.cap?'· Limite +'+r.cap:''}</small><p>Giocatori {n} / {r.max}</p>{r.players.map((x,i)=><div className="line" key={i}>{x.bot?'🤖':<Avatar value={x.avatar}/>} {x.name} {mine===i?' · Tu':''}</div>)}{r.host?<><div className="grid">{modes.map(m=>m==='HARD a coppie'||r.knockout&&['Random','Squadre','Sopravvivenza'].includes(m)?null:<button key={m} className={r.choice===m||m==='HARD'&&hardMode(r.choice)?'active':''} onClick={()=>{if(m!=='HARD'||!hardMode(r.choice))send('setMode',{mode:m})}}>{m}</button>)}</div> {!r.knockout&&hardMode(r.choice)&&<details className="rulebox"><summary>Regole opzionali <b>{r.choice==='HARD'?'Individuale':'A coppie'}</b></summary><HardPairs mode={r.choice} onChange={mode=>send('setMode',{mode})}/></details>}<div className="row"><button disabled={r.ranked||n===r.max} onClick={()=>send('bot')}>+ Aggiungi bot</button></div><button disabled={n<2||r.knockout&&![2,4,8].includes(n)} className="main" onClick={()=>send('start')}>{teamChoice(r.choice)?'Sorteggia squadre':'Inizia partita'}</button></>:<p>In attesa dell'host…</p>}</div>:
 <><div className={n>5?'arena packed':'arena'}><Scene theme={r.theme||0} seated={!!me} players={actors}/><Pattern table/>{r.players.map((x,i)=>{let j=(i-Math.max(0,mine)+n)%n,a=j*2*Math.PI/n,show=r.shout===i&&time-r.sound<3000&&r.phase==='play'
 if(i===mine)return null;return <div className={'seat '+(!j?'self':'')+(show&&mine!==i?' shouting':'')} key={i} style={{left:j?50-(n>5?42:39)*Math.sin(a)+'%':'10%',top:j?(n>5?38+27*Math.cos(a):52-12+29*Math.cos(a))+'%':'72%'}}>
-<div className={'plate frame'+(x.extras?.frame||0)+' '+(r.turn===i?'lit':'')}><strong>{i===mine?'Tu':x.name}{x.extras?.run>=2?' 🔥'+x.extras.run:''}</strong>{!!x.extras?.title&&<small className="nameTitle">{titles[x.extras.title]?.[0]}</small>}<span>{x.idle?'In tribuna':x.out?(r.standings.findIndex(y=>y.name===x.name)+1)+'° · +'+r.standings.find(y=>y.name===x.name)?.points+' pt':x.count+(x.count===1?' carta':' carte')}{r.mode==='Squadre'?' · '+(r.teamNames?.[x.team]||'S'+(x.team+1)):''}{r.tournament&&!r.knockout?' 🏆'+x.score:''}</span></div>
+<div className={(x.extras?.run>=2?'plate streak frame':'plate frame')+(x.extras?.frame||0)+' '+(r.turn===i?'lit':'')}><strong>{i===mine?'Tu':x.name}{x.extras?.run>=2?' 🔥'+x.extras.run:''}</strong>{!!x.extras?.title&&<small className="nameTitle">{titles[x.extras.title]?.[0]}</small>}<span>{x.idle?'In tribuna':x.out?(r.standings.findIndex(y=>y.name===x.name)+1)+'° · +'+r.standings.find(y=>y.name===x.name)?.points+' pt':x.count+(x.count===1?' carta':' carte')}{r.mode==='Squadre'?' · '+(r.teamNames?.[x.team]||'S'+(x.team+1)):''}{r.tournament&&!r.knockout?' 🏆'+x.score:''}</span></div>
 {show&&i!==mine&&<b className={'yell call'+x.extras?.call} key={r.sound}>ULTIMA!</b>}</div>})}
 </div>
 {mine>=0&&r.shout===mine&&time-r.sound<3000&&r.phase==='play'&&<b key={r.sound} className={'yell local call'+me?.extras?.call}>ULTIMA!</b>}
@@ -174,7 +175,7 @@ if(i===mine)return null;return <div className={'seat '+(!j?'self':'')+(show&&min
  {r.tops[0].c===5&&<b className="activeHue" style={{'--hue':colors[r.tops[0].color]}}>{names[r.tops[0].color]}</b>}
 </div>}
 </div><div className="center" style={motion}>
-{r.last?.k===0&&r.last.seq===r.seq&&['+4','+7','+10'].includes(r.tops[0].v)&&<div key={r.seq} className={'power p'+r.tops[0].v.slice(1)}>{r.tops[0].v}</div>}
+{r.last?.k===0&&r.last.seq===r.seq&&['+4','+7','+10'].includes(r.tops[0].v)&&<div key={r.seq} className={'power p'+r.tops[0].v.slice(1)}>{r.tops[0].v}{Array.from({length:12},(_,i)=><i key={i} style={{'--angle':i*30+'deg'}}>{({'+4':'✦','+7':'ϟ','+10':'◆'})[r.tops[0].v]}</i>)}</div>}
 <svg key={r.dir} className="orbitArrows" viewBox="0 0 320 180" aria-hidden="true"><g transform={r.dir===1?'':'translate(320 0) scale(-1 1)'}>{[0,180].map(a=><g key={a} transform={'rotate('+a+' 160 90)'}><path d="M259 38Q318 84 272 134" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round"/><path d="M259 148L269 115L292 135Z" fill="currentColor"/></g>)}</g></svg>
 {r.last?.draw&&r.last.seq===r.seq&&<i key={r.seq} className="drawflight" style={{background:backs[r.players[r.last.from]?.extras?.deck||0][1],color:backs[r.players[r.last.from]?.extras?.deck||0][2]}}>{backs[r.players[r.last.from]?.extras?.deck||0][3]}</i>}<Card card={{c:5,v:'✦'}} on={()=>send('draw')} disabled={!turn||!!r.due||r.drawn!=null||!!sel}/><div className="discard">{(r.discard||r.tops).map((c,i,all)=>{
  const d=all.length-1-i
@@ -183,7 +184,7 @@ if(i===mine)return null;return <div className={'seat '+(!j?'self':'')+(show&&min
 {me?.out&&!me.idle&&r.phase==='play'&&<div className="afterdraw">Hai finito · +{r.standings.find(x=>x.name===me.name)?.points} pt · Restano {r.players.filter(x=>!x.out).length}</div>}
 {turn&&me?.count===1&&special(r.hand[0]?.v)&&<div className="afterdraw">Non puoi chiudere con una speciale. Pesca.</div>}
 
- {me&&!me.out&&<><Back avatar={me.avatar}/><small className={'mycount frame'+me.extras?.frame}>Tu {me.extras?.run>=2?'🔥'+me.extras.run:''} {me.extras?.title?'· '+titles[me.extras.title][0]:''} · {me.count} {me.count===1?'carta':'carte'} {r.mode==='Squadre'?'· '+(r.teamNames?.[me.team]||'S'+(me.team+1)):''} {r.tournament?'🏆 '+me.score:''}</small>
+ {me&&!me.out&&<><Back avatar={me.avatar}/><small className={(me.extras?.run>=2?'mycount streak frame':'mycount frame')+me.extras?.frame}>Tu {me.extras?.run>=2?'🔥'+me.extras.run:''} {me.extras?.title?'· '+titles[me.extras.title][0]:''} · {me.count} {me.count===1?'carta':'carte'} {r.mode==='Squadre'?'· '+(r.teamNames?.[me.team]||'S'+(me.team+1)):''} {r.tournament?'🏆 '+me.score:''}</small>
 {turn&&batch.length>0&&<div className="afterdraw groupplay"><button onClick={()=>B([])}>×</button> Scegli in ordine <button onClick={()=>send('play',{k:0,j:batch[0],also:batch.slice(1)})}>Gioca ({batch.length})</button></div>}
 <div ref={rack} className={'hand rack '+(turn?'pulse ':'')+(me.count>=10?'stacked':'')} aria-label="Le tue carte">
 {splitHand(r.hand).map((row,line)=><div className="tier" key={line} style={{'--n':row.length}}>

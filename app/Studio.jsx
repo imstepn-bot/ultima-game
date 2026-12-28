@@ -21,6 +21,7 @@ function Choices({labels,current,choose,group}){
 }
 const rarity=l=>l===30?'Celestiale':[8,15,20,25,28,29].includes(l)?'Mitico':l>=6?'Leggendario':l>=3?'Epico':'Raro'
 export function Studio({h,send,open}){
+ const [names,setNames]=useState({})
  const [heads,H]=useState(false)
  const w=h.account
  const [v,V]=useState(()=>wardrobe(h.avatars)),[gear,U]=useState(w.gear),[tab,T]=useState(0),[side,S]=useState(0),[filter,F]=useState('Base'),[busy,B]=useState(false)
@@ -58,8 +59,9 @@ export function Studio({h,send,open}){
  <div className="filters"><button onClick={()=>{V(wardrobe(h.avatars));U(w.gear)}}>Ripristina</button><button className="saveLook" disabled={busy} onClick={async()=>{B(true);try{await send('style',{look:v,gear})}finally{B(false)}}}>Salva look</button></div>
  <details className="rulebox"><summary>Completi salvati</summary>{[0,1,2].map(i=>{
  const preset=w.presets?.[g+'-'+i]
- return <div key={i} className="filters"><b>{i+1}</b><button disabled={!preset} onClick={()=>{V([...preset.look,...v.slice(10)]);const next={...gear}
-  for(let k=0;k<slots.length;k++)delete next[g+'-'+k];U({...next,...preset.gear})}}>Prova</button><button onClick={()=>send('preset',{index:i,look:v,gear})}>{preset?'Aggiorna':'Memorizza'}</button></div>
+ const k=g+'-'+i,label=names[k]??preset?.label??''
+ return <div key={k} className="filters"><input aria-label={'Nome completo '+(i+1)} style={{width:0,minWidth:50,flex:1}} placeholder={'Look '+(i+1)} maxLength={24} value={label} onChange={e=>setNames({...names,[k]:e.target.value})}/><button disabled={!preset} onClick={()=>{V([...preset.look,...v.slice(10)]);const next={...gear}
+  for(let k=0;k<slots.length;k++)delete next[g+'-'+k];U({...next,...preset.gear})}}>Prova</button><button onClick={()=>send('preset',{index:i,label,look:v,gear})}>{preset?'Aggiorna':'Memorizza'}</button></div>
  })}</details>
  <button className="link" onClick={()=>location.href='/profilo'}>Modifica nome utente e profilo →</button>
  </div><div className="inventory">
@@ -79,7 +81,7 @@ export function Studio({h,send,open}){
  const a=dress(avatar,next)
  if(x.base?[6,1,5,9].includes(field):[1,3,13].includes(x.slot)){a[3]=0;a[10]=a[18]=a[21]=null}
  const label=x.base&&palette?(field===9?eyeNames[x.i]:field===2?fabricNames[x.i]:'Tono '+(x.i+1)):x.name
- return <button key={x.id||x.i} aria-pressed={active(x)} onClick={()=>{V(avatar);U(next)}}>
+ return <button key={x.id||x.i} data-tier={x.winter?rarity(x.level):x.wheel?"Mitico":x.price>=500?"Epico":x.price>=250?"Raro":"Comune"} aria-pressed={active(x)} onClick={()=>{V(avatar);U(next)}}>
  {palette&&x.base?<div className="swatchDisc" style={{background:x.name}}/>:<Player portrait garment={x.base?field===7:x.slot===2&&!x.winter&&!x.wheel} avatar={a}/>}
  <b>{label}</b><small>{x.classic?'Base · ':x.winter?'❄ Season Pass · LV '+x.level+' · ':x.wheel?'Ruota · ':x.racing?'Formula 1 · ':x.creature?(x.group===3?'Ostili · ':'Skin · '):!x.base?(x.price>=500?'Epico · ':x.price>=250?'Raro · ':'Comune · '):''}{active(x)?'✓ Selezionato':x.base?'':x.creature?'Skin intera':slots[x.slot]}</small></button>
  })}</div>

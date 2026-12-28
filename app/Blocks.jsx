@@ -144,7 +144,7 @@ export function CreatureShop({w,send,gender,busy,B,owned,O,group,W,customize}){
  {!shown.length&&<p>Nessuna skin trovata.</p>}
  <div className="goods">{shown.map(x=>{
  const has=w.owned.includes(x.id),on=active?.id===x.id
- return <div key={x.id} style={{'--tint':['#66d47c','#946aff','#fd8b41','#db535b'][x.group]}}>
+ return <div key={x.id} data-tier={x.price>=500?"Epico":x.price>=250?"Raro":"Comune"} style={{'--tint':['#66d47c','#946aff','#fd8b41','#db535b'][x.group]}}>
  <svg className="toon" viewBox="0 0 220 222"><Model ornament={ornament} item={x}/></svg><b>{x.name}</b>{query&&<small>{['Animali','Mostri','Boss','Mob ostili'][x.group]}</small>}
  <button disabled={on||busy||(!has&&w.coins<x.price)} onClick={async()=>{B(true);try{await send(has?'equip':'buy',{item:x.id})}finally{B(false)}}}>{on?'✓ Attiva':has?'Indossa':(w.coins<x.price?'🔒 ':'Compra ')+x.price+' 🪙'}</button></div>
  })}</div></div>
