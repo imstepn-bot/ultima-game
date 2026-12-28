@@ -55,6 +55,7 @@ export function closetGroup(item,owned){
 
 export function coversHair(hat,a){
  if(!hat)return a===9
+ if(hat.voxel)return !hat.g&&hat.biome===1
  if(hat.level)return !hat.g&&[12,30].includes(hat.level)
  return [2,6,9,12].includes(hat.variant)||(!hat.g&&hat.variant===13)
 }

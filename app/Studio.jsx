@@ -4,7 +4,7 @@ import {dress,catalog,relics,slots} from './shop'
 import {missions} from './game/season'
 import Player from './Player'
 import Back from './Back'
-const fields=[[6,'Tagli',3],[1,'Tinte',1,hairs],[5,'Visi'],[7,'Abiti',2],[2,'Tessuti',2,shirts],[3,'Accessori',0],[0,'Pelle',null,tones],[9,'Occhi',null,eyes],[8,'Sfondi',null,backgrounds]]
+const fields=[[6,'Tagli',3],[1,'Tinte',1,hairs],[5,'Visi',4],[7,'Abiti',2],[2,'Tessuti',2,shirts],[3,'Accessori',0],[0,'Pelle',null,tones],[9,'Occhi',null,eyes],[8,'Sfondi',null,backgrounds]]
 const rarity=l=>l===30?'Celestiale':[8,15,20,25,28,29].includes(l)?'Mitico':l>=6?'Leggendario':l>=3?'Epico':'Raro'
 export function Pass({w,open}){
  const s=w.eclipse,[g,G]=useState(0),[tab,T]=useState(0),[band,B]=useState(Math.min(2,Math.floor(w.eclipse.level/10)))
@@ -44,7 +44,7 @@ export function Studio({h,send,open,pass=false}){
  <div className="filters"><button onClick={()=>{V(wardrobe(h.avatars));U(w.gear)}}>Ripristina</button><button className="saveLook" disabled={busy} onClick={async()=>{B(true);try{await send('style',{look:v,gear})}finally{B(false)}}}>Salva look</button></div>
  <details className="rulebox"><summary>Completi salvati</summary>{[0,1,2].map(i=>{
  const preset=w.presets?.[g+'-'+i]
- return <div key={i} className="filters"><b>{i+1}</b><button disabled={!preset} onClick={()=>{V([...preset.look,...v.slice(10)]);const next={...gear};for(let k=0;k<4;k++)delete next[g+'-'+k];U({...next,...preset.gear})}}>Prova</button><button onClick={()=>send('preset',{index:i,look:v,gear})}>{preset?'Aggiorna':'Memorizza'}</button></div>
+ return <div key={i} className="filters"><b>{i+1}</b><button disabled={!preset} onClick={()=>{V([...preset.look,...v.slice(10)]);const next={...gear};for(let k=0;k<slots.length;k++)delete next[g+'-'+k];U({...next,...preset.gear})}}>Prova</button><button onClick={()=>send('preset',{index:i,look:v,gear})}>{preset?'Aggiorna':'Memorizza'}</button></div>
  })}</details>
  <button className="link" onClick={()=>location.href='/profilo'}>Modifica nome utente e profilo →</button>
  </div><div className="inventory">
@@ -56,11 +56,11 @@ export function Studio({h,send,open,pass=false}){
  {items.map(x=>{
  const {avatar,next}=tryOn(x)
  const a=dress(avatar,next)
- if(x.base?[6,1,5,9].includes(field):[1,3].includes(x.slot)){a[3]=0;a[10]=null}
+ if(x.base?[6,1,5,9].includes(field):[1,3,4].includes(x.slot)){a[3]=0;a[10]=null}
  const label=x.base&&palette?(field===2?fabricNames[x.i]:'Tono '+(x.i+1)):x.name
  return <button key={x.id||x.i} aria-pressed={active(x)} onClick={()=>{V(avatar);U(next)}}>
  {palette&&x.base?<div className="swatchDisc" style={{background:x.name}}/>:<Player portrait garment={x.base?field===7:x.slot===2} avatar={a}/>}
- <b>{label}</b><small>{x.level?rarity(x.level)+' · LV '+x.level+' · ':!x.base?(x.price>=500?'Epico · ':x.price>=250?'Raro · ':'Comune · '):''}{active(x)?'✓ Selezionato':x.base?'':slots[x.slot]}</small></button>
+ <b>{label}</b><small>{x.level?rarity(x.level)+' · LV '+x.level+' · ':x.voxel?'Voxel · ':!x.base?(x.price>=500?'Epico · ':x.price>=250?'Raro · ':'Comune · '):''}{active(x)?'✓ Selezionato':x.base?'':slots[x.slot]}</small></button>
  })}</div>
  <small>Seleziona un articolo sul manichino e premi Salva look.</small>
  </div></div>
