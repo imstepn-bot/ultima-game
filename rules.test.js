@@ -426,3 +426,18 @@ for(const mode of ['Classica','Squadre','HARD a coppie'])test('Orari, canali e f
  sender.hand=[c('1')];r.piles=[[c('1')]];play(r)
  for(const rows of [globalChat(r),...r.p.map(x=>chatFor(r,x))])assert.deepEqual(rows.at(-1),{divider:1,sent:10})
 })
+
+import {shirts,fabricNames,edit as changeFabric} from './app/look.js'
+test('Tessuti per entrambi i personaggi e compatibilità colori salvati',()=>{
+ assert.deepEqual(shirts.slice(0,8),['#f83262','#3078ff','#ffb900','#06c796','#9954ff','#fff4da','#38394b','#fa769a'])
+ assert.equal(new Set(shirts).size,40)
+ assert.equal(limits[2],shirts.length)
+ assert.equal(fabricNames.length,shirts.length)
+ for(const i of shirts.keys()){
+  assert.match(shirts[i],/^#[a-f0-9]{6}$/)
+  const v=[1,0,4,0,0,0,1,1,2,0,1,0,7,0,1,0,1,1,3,0]
+  const both=changeFabric(changeFabric(changeFabric(v,2,i),4,1),2,i)
+  assert.equal(both[2],i);assert.equal(both[12],i)
+  assert.equal(both[8],3);assert.equal(both[18],2)
+ }
+})

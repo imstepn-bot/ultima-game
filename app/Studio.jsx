@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {styles,wardrobe,edit,hairs,shirts,tones,eyes,backgrounds} from './look'
+import {styles,wardrobe,edit,hairs,fabricNames,shirts,tones,eyes,backgrounds} from './look'
 import {dress,catalog,relics} from './shop'
 import {missions} from './game/season'
 import Player from './Player'
@@ -51,7 +51,7 @@ export function Studio({h,send,open}){
  if([6,1,5,9].includes(field)){a[3]=0;a[10]=null}
  return <button key={x.id||x.i} aria-pressed={active(x)} onClick={()=>{V(avatar);U(next)}}>
  {palette&&x.base?<div className="swatchDisc" style={{background:x.name}}/>:<Player portrait avatar={a}/>}
- <b>{palette&&x.base?'Tono '+(x.i+1):x.name}</b><small>{active(x)?'✓ In prova':x.base?'Base':w.owned.includes(x.id)?'Disponibile':x.level?'🔒 Pass '+x.level:'🪙 '+x.price}</small></button>
+ <b>{field===2?fabricNames[x.i]:palette&&x.base?'Tono '+(x.i+1):x.name}</b><small>{active(x)?'✓ In prova':x.base?'Base':w.owned.includes(x.id)?'Disponibile':x.level?'🔒 Pass '+x.level:'🪙 '+x.price}</small></button>
  })}</div>
  <div className="filters"><button onClick={()=>open('Negozio')}>Negozio</button><button onClick={()=>open('Season Pass')}>✦ Season Pass</button></div>
  </div></div>

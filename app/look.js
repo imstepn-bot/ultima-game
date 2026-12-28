@@ -1,13 +1,25 @@
-export const tones=['#ffe0bd','#ffc392','#d98b59','#99512f','#663526','#45251f'],hairs=['#23182e','#673320','#fac65c','#8d2023','#9e5cff'],shirts=['#f83262','#3078ff','#ffb900','#06c796','#9954ff']
+export const tones=['#ffe0bd','#ffc392','#d98b59','#99512f','#663526','#45251f'],hairs=['#23182e','#673320','#fac65c','#8d2023','#9e5cff']
+const fabrics={
+ Lampone:'#f83262',Blu:'#3078ff',Oro:'#ffb900',Giada:'#06c796',
+ Viola:'#9954ff',Avorio:'#fff4da',Grafite:'#38394b',Rosa:'#fa769a',
+ Bianco:'#ffffff',Perla:'#dbe1ec',Acciaio:'#8592a7',Nero:'#111117',
+ Sabbia:'#e8c89c',Cammello:'#bd8549',Cacao:'#70422f',Caffè:'#40251e',
+ Bordeaux:'#790e35',Rosso:'#e31c26',Corallo:'#ff6154',Pesca:'#ffba99',
+ Mattone:'#b74727',Arancio:'#ff8100',Limone:'#ffee32',Vaniglia:'#fff49b',
+ Lime:'#a5ef29',Prato:'#3ba337',Oliva:'#727b32',Bosco:'#105337',
+ Salvia:'#90b49a',Menta:'#92ffd1',Turchese:'#00e4dd',Petrolio:'#006770',
+ Ghiaccio:'#bceaff',Cielo:'#41baff',Cobalto:'#203bc2',Notte:'#102451',
+ Lilla:'#ceadff',Prugna:'#601864',Fucsia:'#ef11c4',Cipria:'#ffcae5'
+}
+export const shirts=Object.values(fabrics),fabricNames=Object.keys(fabrics)
 hairs.push('#f83d6d','#979dac','#144a91')
-shirts.push('#fff4da','#38394b','#fa769a')
 export const backgrounds=['#4a2d8e','#025a77','#974569','#13554d','#283858','#98411d'],eyes=['#663328','#368fd8','#40b789','#a677e4','#bf8a23']
 export function full(v=[1,0,4,0]){
 if(v.length!==4)return v
 const cut=(v[1]+v[2])%2
 return [...v,0,0,cut,0,0,0]
 }
-export const limits=[6,8,8,14,2,9,15,13,6,5]
+export const limits=[6,8,shirts.length,14,2,9,15,13,6,5]
 export const styles=[
 {3:['Nessuno','Rettangolari','Aviatore','Corona','Cuffie','Bandana','Fascia sport','Occhiali tondi'],5:['Classico','Morbido','Angolare'],6:['Spettinato','Riga laterale','Rasato','Riccio corto','Cresta','Pompadour','Tendina','Afro','Man bun'],7:['Felpa','College','Biker','Canotta','Smoking','Polo','Gilet']},
 {3:['Nessuno','Tondi','Cat-eye','Tiara','Fiocco','Fiori','Cerchietto','Fermagli'],5:['Ovale','Tondo','Definito'],6:['Caschetto','Lunghi','Frangia','Mossi','Doppio chignon','Trecce','Pixie','Coda alta','Ricci voluminosi'],7:['Maglia a barca','Blusa','Blazer','Marinara','Abito','Dolcevita','Salopette']}
