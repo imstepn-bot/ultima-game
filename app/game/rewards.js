@@ -1,3 +1,4 @@
+import {daily,purchase,record} from '../perks.js'
 import {season} from './season.js'
 import {catalog} from '../shop.js'
 const format=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'})
@@ -28,7 +29,7 @@ export function wallet(data={},t=Date.now(),result){
    if(progress(p,k)>=target&&!p[k+'Paid']){p[k+'Paid']=true;bonus+=price;completed.push(title)}
   }))
   w.coins+=base+bonus
-  w.last={tokens,level:w.eclipse.level>previous?w.eclipse.level:null,base,bonus,completed,match:result.match}
+  w.last={rating:record(w,result),tokens,level:w.eclipse.level>previous?w.eclipse.level:null,base,bonus,completed,match:result.match}
  }
  return w
 }
@@ -55,8 +56,13 @@ export function updateWallet(key,b,insert,result){
   if(insert&&!(await insert.run(client)).meta.changes)return {}
   const row=(await client.query('select wallet from accounts where id=$1 for update',[key])).rows[0]
   if(!row)return {}
-  const w=wallet(row.wallet,Date.now(),result)
-  if(!result)change(w,b)
+  const w=wallet(row.wallet,Date.now(),result?.forfeit?null:result)
+  if(result?.forfeit)record(w,result)
+  if(!result){
+  if(b.a==='daily'&&!daily(w,w.periods[0].id))return view(w)
+  if(b.a==='extra')purchase(w,b,w.periods[0].id)
+  else if(b.a!=='daily')change(w,b)
+ }
   await client.query('update accounts set wallet=$1 where id=$2',[w,key])
   return view(w)
  }}

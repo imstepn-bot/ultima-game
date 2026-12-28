@@ -357,3 +357,40 @@ test('Il pass esteso riconosce i token già accumulati e accredita le nuove miss
  assert.equal(next.last.tokens,75);assert.equal(next.eclipse.counts.games,2)
  assert.equal(new Set(relics.map(x=>x.id)).size,60)
 })
+import {chatFor} from './app/game/engine.js'
+import {daily,purchase,record,grade,deals,cost,goods,allowedTitle} from './app/perks.js'
+test('Messaggi privati solo alla coppia e ULTIMA solo nel feed',()=>{
+ const r=room('Squadre',6),sender=r.p[0]
+ step(r,{a:'chat',msg:'segreto',channel:'team'},sender.key,9)
+ for(const x of r.p)assert.equal(chatFor(r,x).length,Number(x.team===sender.team))
+ assert.deepEqual(chatFor(r,undefined),[])
+ assert.throws(()=>step(r,{a:'chat',msg:'x',channel:'table'},sender.key,10))
+ assert(!r.history.join('').includes('segreto'))
+ r.phase='wait';r.mode=null;r.choice='Classica'
+ assert.deepEqual(chatFor(r,sender),[])
+ const s=room('Classica');s.p[0].due=1000;step(s,{a:'call'},'a',50)
+ assert(s.history.at(-1).includes('ULTIMA!'));assert.deepEqual(chatFor(s,s.p[1]),[])
+})
+test('Coppie permanenti e scelta senza sovrapposizioni',()=>{
+ const r=room('Classica',6);r.phase='wait';r.mode=null;r.choice='Squadre';r.fixed=true
+ step(r,{a:'start',clubs:[{owner:'a',partner:'d',label:'Blu',logo:'🌙'},{owner:'a',partner:'c',label:'Rossi',logo:'🔥'}]},'a',80)
+ assert.equal(r.teamNames[0],'🌙 Blu')
+ assert.equal(r.p[0].team,r.p[3].team)
+ assert.notEqual(r.p[0].team,r.p[2].team)
+})
+test('Bonus unico, ripartenza dopo una pausa e prezzi decisi dal server',()=>{
+ const w=wallet({coins:3000}),day='2026-12-28'
+ assert.equal(daily(w,day),15);assert.equal(daily(w,day),0)
+ assert.equal(daily(w,'2026-12-29'),20);assert.equal(daily(w,'2027-01-01'),15)
+ const item=goods.find(x=>deals(day).includes(x.id)),price=cost(item,day),before=w.coins
+ assert.throws(()=>purchase(w,{item:item.id,price:0},day))
+ purchase(w,{item:item.id,price},day);purchase(w,{item:item.id,price},day)
+ assert.equal(w.coins,before-price);assert.notDeepEqual(deals(day),deals('2026-12-29'))
+})
+test('Gradi e statistiche, niente bot in classificata',()=>{
+ const r=room();r.phase='wait';r.ranked=true;r.max=8;assert.throws(()=>step(r,{a:'bot'},'a',100))
+ const w=wallet()
+ for(let n=0;n<4;n++)record(w,{win:true,ranked:true,actions:{sent:5}})
+ assert.equal(grade(w.records.rating),'Argento');assert(allowedTitle(w,2))
+ record(w,{win:false,ranked:true});assert.equal(w.records.rating,90);assert.equal(w.records.run,0);assert.equal(w.records.sent,20)
+})

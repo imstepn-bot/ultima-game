@@ -223,3 +223,50 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .rank>div:has(.duo){gap:6px;padding:7px}
 .rank>div:has(.duo) span{flex:none;font-size:11px}
 .rank>div:has(.duo) b{white-space:normal;overflow-wrap:anywhere}
+.clubNav,.clubSetup,.clubHead,.clubTabs,.clubRow,.daily>div{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.clubNav{margin:0 0 10px}
+.clubNav button,.clubTabs button,.club button,.clubSetup select,.club select{font-size:13px;padding:8px 9px}
+.clubNav button{flex:auto;background:#271445}
+.clubNav button:first-child,.clubHead b,.clubRow b,.nameTitle{color:#ffe394}
+.clubSetup select,.club select{border:1px solid #ffffff36;background:#241143;color:white;border-radius:12px}
+.clubSetup{margin:10px 0}
+.clubSetup label{margin:0}
+.clubHead,.daily{padding:14px;background:linear-gradient(120deg,#24104d,#522881);border-radius:16px;margin:12px 0}
+.clubTabs,.club form,.ranktabs{flex-wrap:wrap}
+.clubTabs button{flex:1 0 26%}
+.clubRow{padding:9px 10px;background:#ffffff0b;border-radius:14px;margin:7px 0;font-size:14px;overflow-wrap:anywhere}
+.clubRow>div{flex:1;min-width:0}
+.club small{display:block;color:#dbcbf1;margin:4px 0}
+.club form input{min-width:0;flex:1 1 43%;padding:10px;font-size:14px}
+.club form button{flex:1}
+.daily>div b{background:#1b093e;border-radius:9px;flex:1;text-align:center;padding:6px 0;font-size:12px}
+.daily>div .today{color:#231342;background:#ffdd6c}
+.numbers{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:12px 0}
+.numbers>div{background:#180932;padding:9px;color:#dacdee;font-size:13px;border-radius:14px}
+.numbers b{display:block;font-size:23px;color:white}
+.deckMini{font:26px/1 serif;display:grid;place-items:center;width:39px;height:53px;border:2px solid white;border-radius:7px;rotate:-7deg;margin-right:6px}
+.plate .nameTitle{display:block;font-size:.78em;margin:0}
+.lit .nameTitle{color:#581358}
+.showFx{position:relative;overflow:hidden;height:125px;display:grid;place-items:center;background:#14082a;border-radius:16px;margin:10px 0}
+.celebrate{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.celebrate i{position:absolute;top:-12%;left:var(--x);color:hsl(var(--hue) 96% 72%);font-style:normal;animation:confetti 2.2s var(--delay) infinite linear;font-size:clamp(12px,2vw,24px)}
+.fx2 i{color:#94edff;text-shadow:0 0 18px #65afff;animation:meteor 1.7s var(--delay) infinite linear}
+.fx3 i,.fx4 i{top:48%;left:48%;opacity:0;animation:nova 2s var(--delay) infinite ease-out;text-shadow:0 0 9px currentColor}
+.fx3 i{color:#b6feff;animation-duration:3.1s}
+@keyframes confetti{to{top:105%;transform:rotate(540deg)}}
+@keyframes meteor{from{transform:translateX(110px)}to{top:110%;transform:translateX(-110px)}}
+@keyframes nova{from{opacity:1;transform:rotate(var(--angle)) translateX(5px)}to{opacity:0;transform:rotate(var(--angle)) translateX(35cqw) scale(1.7)}}
+.power{position:absolute;pointer-events:none;left:50%;top:45%;font-style:italic;font-size:clamp(38px,8cqw,100px);font-weight:1000;translate:-50% -50%;color:white;text-shadow:0 0 20px var(--glow),0 4px #270432;z-index:5;animation:impact .95s both;--glow:#ff3a90}
+.power:before,.power:after{content:'';position:absolute;inset:-30% -35%;border:5px solid var(--glow);border-radius:50%;box-shadow:0 0 20px var(--glow);animation:wave .9s both}
+.power:after{animation-delay:.12s}
+.p7{--glow:#ffbd37}.p7:after{border-radius:6px;rotate:45deg}
+.p10{--glow:#55edff}.p10:before,.p10:after{border-style:dashed;border-width:9px}
+@keyframes impact{0%{scale:.2;opacity:0}32%{scale:1.2;opacity:1}72%{scale:.9;opacity:1}100%{scale:1.4;opacity:0}}
+@keyframes wave{to{transform:scale(1.7) rotate(60deg);opacity:0}}
+.board.felt1{background:radial-gradient(ellipse,#156545,#031e1e 72%);border-radius:25px;box-shadow:inset 0 0 0 3px #be9946}
+.board.felt2{background:radial-gradient(circle at 83% 16%,#fff5b4 0 4%,transparent 4.3%),linear-gradient(#318cc5,#ef9f85 35%,#217aa1 36%,#12465e 81%,#cd945f);border-radius:24px}
+.board.felt3{background:radial-gradient(1px 1px at 11px 20px,#fff,transparent) 0 0/54px 43px,radial-gradient(2px 2px at 29px 11px,#dbbfff,transparent) 0 0/79px 71px,radial-gradient(ellipse at 70% 20%,#591d91,#101136 40%,#070820);border-radius:24px}
+.board.felt4{background:repeating-linear-gradient(45deg,#ffcf660c 0 2px,transparent 2px 45px),repeating-linear-gradient(-45deg,#ffcf660c 0 2px,transparent 2px 45px),radial-gradient(#812439,#210a18 75%);box-shadow:inset 0 0 0 3px #c29747;border-radius:24px}
+@media(prefers-reduced-motion:reduce){.power,.celebrate{display:none}}
+.drawflight{display:grid;place-items:center;font-size:min(4cqw,38px)}
+.veil{z-index:35}

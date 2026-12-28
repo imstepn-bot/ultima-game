@@ -1,3 +1,6 @@
+import {myClubs,ladder,clubAction} from './clubs.js'
+import {periods} from './rewards.js'
+import {felt} from '../perks.js'
 import {pairs,leaderboard} from './pairs.js'
 import {limits} from '../look.js'
 import {catalog,slots} from '../shop.js'
@@ -5,7 +8,7 @@ import {social} from './social.js'
 import {wallet,view,updateWallet} from './rewards.js'
 import {dress} from '../shop.js'
 import {env} from '../../db.js'
-import {step} from './engine.js'
+import {step,chatFor} from './engine.js'
 const deadlines=new Map()
 function schedule(id,r){
  clearTimeout(deadlines.get(id));deadlines.delete(id)
@@ -37,6 +40,12 @@ let token=req.headers.get('cookie')?.match(/(?:^|; *)orbit_sid=([a-f0-9-]+)/)?.[
 let u=await q('select wallet,id,display,avatar,chatcolor from accounts join sessions on accounts.id=sessions.uid where token=? and expires>?',token,t).first()
 if(!u)return json({login:true})
 let key=u.id
+if(b.a==='club'){
+ const error=await clubAction(q,key,b)
+ if(error)return json({error})
+ return json({clubs:(await q(myClubs,key,key,key,key).all()).results})
+}
+b.clubs=[];b.extras=u.wallet.extras||{}
 if(b.a==='social')return json(await social(q,key,b))
 b.chatcolor=u.chatcolor;b.name=u.display;const avatars=JSON.parse(u.avatar)
 b.avatar=dress(avatars,u.wallet.gear)
@@ -53,24 +62,27 @@ if(b.a==='style'){
  const row=await q("update accounts set avatar=?,wallet=jsonb_set(wallet,'{gear}',?::jsonb,true) where id=? returning wallet",JSON.stringify(v),JSON.stringify(gear),key).first()
  return json({account:view(wallet(row.wallet)),avatars:v,avatar:dress(v,gear)})
 }
-if(['buy','equip','remove'].includes(b.a)){
+if(['buy','equip','remove','extra'].includes(b.a)){
  try{const [account]=await db.batch([updateWallet(key,b)])
  return json({account,avatar:dress(avatars,account.gear)})}
- catch(e){return json({error:['Articolo sconosciuto','Monete insufficienti','Articolo da acquistare'].includes(e.message)?e.message:'Acquisto non riuscito'})}
+ catch(e){return json({error:['Offerta cambiata','Titolo bloccato','Articolo sconosciuto','Monete insufficienti','Articolo da acquistare'].includes(e.message)?e.message:'Acquisto non riuscito'})}
 }
 if(b.a==='home'){
+const account=u.wallet.login?.day===periods(t)[0]?view(wallet(u.wallet)):(await db.batch([updateWallet(key,{a:'daily'})]))[0]
+const clubs=(await q(myClubs,key,key,key,key).all()).results
+const rankedList=(await q(ladder).all()).results
 let stats=await q('select coalesce(sum(survival_points),0) points,count(*) games,coalesce(sum(win),0) wins from results where player=?',key).first()
 let rank=(await q('select a.display as name,sum(win) wins,count(*) games from results join accounts a on a.id=player group by player,a.display order by wins desc, count(*) asc,a.display limit 10').all()).results
 let teams=(await q(leaderboard).all()).results
 let survival=(await q('select a.display as name,sum(survival_points) points,count(*) games from results join accounts a on a.id=player where survival_points is not null group by player,a.display order by points desc,count(*) asc,a.display limit 10').all()).results
-let rooms=(await q("select id,data from rooms where ts>? and data::jsonb->>'open'='true' order by ts desc limit 40",t-7200000).all()).results.map(({id,data})=>{let r=JSON.parse(data);return {id,name:r.p[0]?.name,count:r.p.length,max:r.max,mode:r.choice==='Survival'?'Sopravvivenza':r.choice==='Caos'?'Classica':r.choice,phase:r.phase,closed:r.closed}}).filter(x=>!x.closed)
-return json({account:view(wallet(u.wallet)),avatars,stats,rank,teams,survival,rooms,name:u.display,avatar:b.avatar})}
+let rooms=(await q("select id,data from rooms where ts>? and data::jsonb->>'open'='true' order by ts desc limit 40",t-7200000).all()).results.map(({id,data})=>{let r=JSON.parse(data);return {id,ranked:r.ranked,name:r.p[0]?.name,count:r.p.length,max:r.max,mode:r.choice==='Survival'?'Sopravvivenza':r.choice==='Caos'?'Classica':r.choice,phase:r.phase,closed:r.closed}}).filter(x=>!x.closed)
+return json({account,clubs,rankedList,avatars,stats,rank,teams,survival,rooms,name:u.display,avatar:b.avatar})}
 let fresh=b.a==='create',id=fresh?crypto.randomUUID().replaceAll('-','').slice(0,8).toUpperCase():b.id
 if(typeof id!=='string')return json({error:'Codice mancante'})
 for(let attempt=0;attempt<4;attempt++){
 let row=fresh?null:await q('select v,data from rooms where id=?',id).first()
 if(!fresh&&!row)return json({error:'Stanza inesistente'})
-let r=fresh?{multi:b.multi!==false,two:b.two!==false,four:b.four!==false,host:key,choice:['Classica','Veloce','Squadre','Sopravvivenza','HARD','Random'].includes(b.choice)?b.choice:'Classica',max:[2,3,4,5,6,7,8].includes(b.max)?b.max:4,auto:!!b.auto,tournament:!!b.tournament,open:!!b.open,p:[],phase:'wait',chat:[]}:JSON.parse(row.data)
+let r=fresh?{ranked:b.ranked===true,fixed:b.fixed===true,theme:Number.isInteger(b.theme)&&felt[b.theme]?b.theme:0,multi:b.multi!==false,two:b.two!==false,four:b.four!==false,host:key,choice:['Classica','Veloce','Squadre','Sopravvivenza','HARD','Random'].includes(b.choice)?b.choice:'Classica',max:[2,3,4,5,6,7,8].includes(b.max)?b.max:4,auto:!!b.auto,tournament:!!b.tournament,open:!!b.open,p:[],phase:'wait',chat:[]}:JSON.parse(row.data)
 if(r.choice==='Caos')r.choice='Classica'
 if(r.mode==='Caos')r.mode='Classica'
 if(r.choice==='Survival')r.choice='Sopravvivenza'
@@ -81,11 +93,18 @@ if(r.mode==='Survival'){
 if(r.closed)return json({error:'Stanza chiusa'})
 let v=row?.v||0,was=r.phase,dirty
 let seat=r.p.find(x=>x.key===key),change=seat&&JSON.stringify(seat.avatar)!==JSON.stringify(b.avatar)
+if(seat&&JSON.stringify(seat.extras)!==JSON.stringify(b.extras)){seat.extras=b.extras;change=true}
 if(change)seat.avatar=b.avatar
+if(r.fixed&&b.a==='start'&&r.phase==='wait'&&r.host===key){
+ const keys=r.p.map(x=>x.key).filter(Boolean)
+ b.clubs=(await q('select owner,partner,label,logo from clubs where accepted and owner=any(?::text[]) and partner=any(?::text[]) order by id desc',keys,keys).all()).results
+}
 try{dirty=step(r,fresh?{...b,a:'join'}:b,key,Date.now())}catch(e){return json({error:e.message})}
 if(dirty||change){
 let ops=[fresh?q('insert into rooms values(?,?,?,?)',id,1,JSON.stringify(r),t):q('update rooms set data=?,ts=?,v=v+1 where id=? and v=?',JSON.stringify(r),t,id,v)]
-if(was==='play'&&r.phase==='done')for(let x of r.p.filter(x=>!x.bot).sort((a,b)=>a.key.localeCompare(b.key)))ops.push(updateWallet(x.key,null,q("insert into results(id,player,name,win,survival_points) select ?,?,?,?::int,?::int where exists(select 1 from rooms where id=? and v=? and data::jsonb->>'phase'='done' and data=?) on conflict do nothing",id+'-'+r.round+'-'+x.key,x.key,x.name,+(r.mode==='Sopravvivenza'?x.out:r.winners.includes(x.name)),r.standings?.find(y=>y.name===x.name)?.points??null,id,v+1,JSON.stringify(r)),{match:id+'-'+r.round,win:r.mode==='Sopravvivenza'?!!x.out:r.winners.includes(x.name),mode:r.mode,actions:x.actions,place:r.standings?.find(y=>y.name===x.name)?.points,champ:r.tournament&&r.champion,counter:x.counter,calls:x.calls,multi:x.multiCount}))
+if(r.ranked&&was==='play'&&b.a==='leave'&&seat&&!seat.out)
+ ops.push(updateWallet(key,null,q("insert into results(id,player,name,win) select ?,?,?,0 where exists(select 1 from rooms where id=? and v=? and data=?) on conflict do nothing",id+'-'+r.round+'-'+key,key,u.display,id,v+1,JSON.stringify(r)),{match:id+'-'+r.round,ranked:true,win:false,forfeit:true}))
+if(was==='play'&&r.phase==='done')for(let x of r.p.filter(x=>!x.bot).sort((a,b)=>a.key.localeCompare(b.key)))ops.push(updateWallet(x.key,null,q("insert into results(id,player,name,win,survival_points) select ?,?,?,?::int,?::int where exists(select 1 from rooms where id=? and v=? and data::jsonb->>'phase'='done' and data=?) on conflict do nothing",id+'-'+r.round+'-'+x.key,x.key,x.name,+(r.mode==='Sopravvivenza'?x.out:r.winners.includes(x.name)),r.standings?.find(y=>y.name===x.name)?.points??null,id,v+1,JSON.stringify(r)),{match:id+'-'+r.round,win:r.mode==='Sopravvivenza'?!!x.out:r.winners.includes(x.name),ranked:r.ranked,mode:r.mode,actions:x.actions,place:r.standings?.find(y=>y.name===x.name)?.points,champ:r.tournament&&r.champion,counter:x.counter,calls:x.calls,multi:x.multiCount}))
 if(was==='play'&&r.phase==='done'&&r.mode==='Squadre'){
  for(const pair of pairs(r))ops.push(q("insert into team_results(match_id,first_id,second_id,label,win) select ?,?,?,?,?::int where exists(select 1 from rooms where id=? and v=? and data=?) on conflict do nothing",id+'-'+r.round,pair.a,pair.b,pair.name,pair.win,id,v+1,JSON.stringify(r)))
 }
@@ -93,7 +112,7 @@ let [res]=await db.batch(ops);if(!res.meta.changes)continue;v++;schedule(id,r)
 }
 let mine=r.p.findIndex(x=>x.key===key)
 const reward=r.phase==='done'&&mine>=0?(await q('select wallet from accounts where id=?',key).first()).wallet.last:null
-return json({reward:reward?.match===id+'-'+r.round?reward:null,id,v,now:Date.now(),due:r.p[mine]?.due||0,discard:r.piles?.[0]?.slice(-4),mine,host:key===r.host,hand:r.p[mine]?.hand||[],...Object.fromEntries(['teamNames','history','multi','two','four','drawn','shout','standings','phase','mode','choice','max','auto','tournament','open','chat','seq','end','alarm','grace','dir','turn','last','winners','champion','debt','sound','round'].map(k=>[k,r[k]])),tops:r.piles?.map(l=>l.at(-1)),players:r.p.map(({avatar,name,bot,hand,score,out,called,team,away})=>({avatar,name,bot,count:hand.length,score,out,called,team,away}))})
+return json({chat:chatFor(r,r.p[mine]),reward:reward?.match===id+'-'+r.round?reward:null,id,v,now:Date.now(),due:r.p[mine]?.due||0,discard:r.piles?.[0]?.slice(-4),mine,host:key===r.host,hand:r.p[mine]?.hand||[],...Object.fromEntries(['teamNames','history','multi','two','four','drawn','shout','standings','phase','mode','choice','max','auto','tournament','open','ranked','theme','fixed','fixedTeams','seq','end','alarm','grace','dir','turn','last','winners','champion','debt','sound','round'].map(k=>[k,r[k]])),tops:r.piles?.map(l=>l.at(-1)),players:r.p.map(({avatar,extras,name,bot,hand,score,out,called,team,away})=>({avatar,extras,name,bot,count:hand.length,score,out,called,team,away}))})
 }
 return json({error:'Riprova'})
 }

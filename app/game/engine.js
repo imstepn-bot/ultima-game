@@ -1,3 +1,9 @@
+import {arrange} from './clubs.js'
+export function chatFor(r,seat){
+ if(r.phase==='wait'&&r.choice==='Squadre')return []
+ if(r.mode==='Squadre'&&r.phase!=='wait')return seat?r.privateChat?.[seat.team]||[]:[]
+ return r.chat.filter(x=>typeof x!=='string')
+}
 import {legal,compatible,names} from '../hand.js'
 const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD']
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -29,7 +35,7 @@ export function step(r,b,key,t){
 let {p}=r,i=p.findIndex(x=>x.key===key),me=p[i],a=b.a
 function check(ok,msg='Mossa non valida'){if(!ok)throw Error(msg)}
 function log(msg){r.history=[...(r.history||[]),msg].slice(-150)}
-function say(msg){if(typeof msg==='string')log(msg);r.chat=[...r.chat,msg].slice(-30)}
+function say(msg){log(msg)}
 function declare(x){
  if(!x.bot)x.calls=(x.calls||0)+1;x.called=true;x.due=0;r.shout=p.indexOf(x);r.sound=t;say(x.name+' · ULTIMA!')
 }
@@ -50,9 +56,11 @@ const fresh=!replay&&r.phase!=='teams'&&(!r.mode||!r.round||!r.tournament||r.cha
 if(fresh)r.mode=r.choice==='Random'?shuffle(pool)[0]:r.choice
 check(pool.includes(r.mode),'Squadre richiede 4, 6 o 8 giocatori')
 if(r.mode==='Squadre'&&fresh){
- const ids=shuffle(p.map((_,j)=>j%(p.length/2)))
+ const fixed=arrange(p,r.fixed?b.clubs||[]:[])
+ r.fixedTeams=fixed;r.privateChat={}
+ const ids=p.map(x=>x.team)
  p.forEach((x,j)=>Object.assign(x,{team:ids[j],hand:[],out:false,due:0,score:0}))
- Object.assign(r,{phase:'teams',teamNames:['Comete','Fulmini','Draghi','Fenici'].slice(0,p.length/2),end:0,seq:(r.seq||0)+1})
+ Object.assign(r,{phase:'teams',teamNames:['Comete','Fulmini','Draghi','Fenici'].slice(0,p.length/2).map((n,j)=>fixed[j]||n),end:0,seq:(r.seq||0)+1})
  say('Coppie sorteggiate. Scegliete il nome della squadra.')
  return
 }
@@ -79,6 +87,10 @@ if(!cards.length)break
 r.deck=shuffle(cards)}
 const card=r.deck.pop();delete card.color;x.hand.push(card);x.called=false}
 }
+function credit(total){
+ const sender=p.find(y=>y.name===r.penaltyBy)
+ if(sender){sender.actions??={};sender.actions.sent=(sender.actions.sent||0)+total}
+}
 function finish(x){
 r.phase='done';r.winners=p.filter(y=>y.team===x.team).map(y=>{y.score++;return y.name})
 r.champion=!r.tournament||x.score>=3
@@ -90,7 +102,7 @@ if(me){if(!me.away)return false;me.away=false}
 else{check(r.phase==='wait'&&p.length<r.max,'Stanza piena o partita iniziata')
 let name=String(b.name||'').trim().slice(0,16)
 check(name&&!p.some(x=>x.name.toLowerCase()===name.toLowerCase()),'Nome occupato o mancante')
-p.push({avatar:b.avatar,key,name,hand:[],score:0})}
+p.push({avatar:b.avatar,extras:b.extras,key,name,hand:[],score:0})}
 return true}
 let expired=false
 if(r.phase==='play')for(const x of p){
@@ -101,7 +113,18 @@ if(r.phase==='play')for(const x of p){
 if(a==='expire')return expired
 if(expired&&me&&a==='call'&&!me.due)return true
 if(a==='sync'&&(!r.end||r.end>t))return expired
-if(a==='chat'){check(me&&typeof b.msg==='string');say({name:me.name,msg:b.msg.slice(0,140),color:b.chatcolor});return true}
+if(a==='chat'){
+ check(me&&typeof b.msg==='string'&&b.msg.trim())
+ check(r.phase!=='wait'||r.choice!=='Squadre','Attendi il sorteggio')
+ const privateRoom=r.mode==='Squadre'&&r.phase!=='wait'
+ check(b.channel===(privateRoom?'team':'table'),'Chat cambiata, riprova')
+ const message={name:me.name,msg:b.msg.slice(0,140),color:b.chatcolor}
+ if(privateRoom){
+  r.privateChat??={}
+  r.privateChat[me.team]=[...(r.privateChat[me.team]||[]),message].slice(-30)
+ }else r.chat=[...r.chat,message].slice(-30)
+ return true
+}
 if(a==='leave'){
  check(me)
  const playing=r.phase==='play',current=p[r.turn],wasTurn=current===me
@@ -131,7 +154,7 @@ if(a==='leave'){
  return true
 }
 if(a==='renameTeam'){
- check(r.phase==='teams'&&me&&Number.isInteger(b.team)&&r.teamNames[b.team]&&b.seq===r.seq)
+ check(!r.fixedTeams?.[b.team]&&r.phase==='teams'&&me&&Number.isInteger(b.team)&&r.teamNames[b.team]&&b.seq===r.seq)
  check(me.team===b.team||key===r.host&&p.filter(x=>x.team===b.team).every(x=>x.bot))
  const label=typeof b.label==='string'?b.label.trim().replace(/\s+/g,' '):''
  check(label.length>=1&&label.length<=18,'Usa da 1 a 18 caratteri')
@@ -150,7 +173,7 @@ if(a==='setMode'){
  check(r.phase==='wait'&&key===r.host&&[...modes,'Random'].includes(b.mode))
  r.choice=b.mode;return true
 }
-if(a==='bot'){check(key===r.host&&r.phase==='wait'&&p.length<r.max)
+if(a==='bot'){check(!r.ranked,'Niente bot in classificata');check(key===r.host&&r.phase==='wait'&&p.length<r.max)
 let name=['Niko','Luna','Milo','Aria','Leo','Zoe','Max','Iris','Teo'].find(n=>!p.some(x=>x.name===n))
 p.push({name,bot:true,hand:[],score:0});return true}
 if(a==='deal'){check(r.phase==='teams'&&key===r.host&&b.seq===r.seq);start();return true}
@@ -174,6 +197,7 @@ if(!move){
 check(auto||a==='draw','Mossa non valida')
 check(r.drawn==null,'Hai già pescato in questo turno')
 let n=r.debt||1,before=x.hand.length
+if(r.debt)credit(Math.min(n,r.deck.length+r.piles[0].length-1))
 draw(x,n);log(x.name+' pesca '+n+(n===1?' carta':' carte'));r.debt=0;r.last={from:r.turn,draw:n,seq:r.seq}
 if(n===1&&!x.out&&x.hand.length>before){
 let card=x.hand[before],top=r.piles[0].at(-1)
@@ -231,11 +255,11 @@ next()
 if(v==='S'||v==='R'&&p.filter(y=>!y.out).length===2){log(x.name+' salta '+p[r.turn].name);next()}
 if(v.startsWith('+')){
  if(r.debt&&!auto)x.counter=(x.counter||0)+1
- r.debt+=Number(v)
+ r.penaltyBy=x.name;r.debt+=Number(v)
  const y=p[r.turn],enabled=v==='+2'?r.two:v==='+4'?r.four:r.mode==='HARD'
  if(!enabled||!y.hand.some(z=>legal(z,card,y.hand,r.mode,r.debt))){
   log(x.name+' → '+y.name+' pesca '+r.debt+' e salta')
-  draw(y,r.debt);r.debt=0;next()
+  credit(Math.min(r.debt,r.deck.length+r.piles[0].length-1));draw(y,r.debt);r.debt=0;next()
  }else log(y.name+' può rispondere o pescare '+r.debt)
 }
 }

@@ -3,6 +3,8 @@ export const nameHint='Usa da 3 a 16 caratteri tra lettere, numeri, trattino e _
 function replaceLabel(r,player,name){
  const old=player.name
  player.name=name
+ if(r.penaltyBy===old)r.penaltyBy=name
+ for(const chat of Object.values(r.privateChat||{}))for(const entry of chat)if(entry.name===old)entry.name=name
  if(r.winners)r.winners=r.winners.map(n=>n===old?name:n)
  for(const entry of r.standings||[])if(entry.name===old)entry.name=name
  for(const entry of r.chat||[])if(entry?.name===old)entry.name=name

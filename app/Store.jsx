@@ -10,7 +10,7 @@ export default function Store({h,send,challenges,closet,open}){
  if(!w)return <p>Caricamento…</p>
  const both=wardrobe(h.avatars),base=both[4]===gender?both:both.slice(10)
  const look=dress(base,w.gear)
- return <div className="store"><div className="funds"><b>🪙 {w.coins}</b> +50 per vittoria</div>
+ return <div className="store">{!challenges&&<button className="passOpen" onClick={()=>open('Offerte')}>Offerte del giorno · Dorsi e animazioni −40%</button>}<div className="funds"><b>🪙 {w.coins}</b> +50 per vittoria</div>
  {challenges?<><p>Premi automatici a fine partita. Rinnovo a mezzanotte, ora italiana.</p>{w.challenges.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali · da lunedì','Mensili · dal primo'][i]}</h3>{list.map(x=><div className="quest" key={x.title}><b>{x.title}</b><span>{x.value===x.target?'✓ +': '+'}{x.price} 🪙</span><progress max={x.target} value={x.value}/><small>{x.value} / {x.target}</small></div>)}</div>)}</>:<>
  <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={i} className={gender===i?'active':''} onClick={()=>{G(i);C('');D('')}}>{l}</button>)}{closet?<button onClick={()=>open('Negozio')}>Negozio</button>:<button className={owned?'active':''} onClick={()=>O(!owned)}>I miei</button>}</div>
  {closet&&<><div className="fitting"><button className="mirror" onClick={()=>flip(!back)}>{back?<Back avatar={look}/>:<Player portrait avatar={look}/>}↻ {back?'Di fronte':'Di spalle'}</button>
