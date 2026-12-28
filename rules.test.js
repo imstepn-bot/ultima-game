@@ -846,3 +846,20 @@ test('Dettagli gratuiti indipendenti per i due avatar',()=>{
  }
  }
 })
+
+test('Trucco e gioielli · sei slot gratuiti indipendenti solo per ragazza',()=>{
+ const items=catalog.filter(x=>x.feminine)
+ assert.equal(items.length,30)
+ for(let slot=23;slot<=28;slot++){
+  const group=items.filter(x=>x.slot===slot)
+  assert.equal(group.length,5)
+  for(const x of group){
+   assert.ok(x.classic&&x.price===0&&fits(x,1,slot))
+   assert.ok(!fits(x,0,slot)&&!fits(x,1,12))
+  }
+ }
+ const gear=Object.fromEntries(items.map(x=>['1-'+x.slot,x.id]))
+ const saved=wallet({gear,presets:{'1-0':{gear}}})
+ const look=dress([0,1,1,0,1,0,0,0,0,0],saved.presets['1-0'].gear)
+ for(let i=23;i<=28;i++)assert.equal(equipped(look,i).id,gear['1-'+i])
+})

@@ -1,4 +1,4 @@
-import {Details,Lines} from './Details'
+import {Details,Lines,Earrings,Necklace} from './Details'
 import {Coat,Arm,Aura} from './Winter.jsx'
 import {Helmet,Plate,Glasses} from './Diamond'
 import {Rear} from './Racing'
@@ -40,7 +40,9 @@ return <svg className={preview?"toon":"backview"}  viewBox="0 0 220 166" aria-la
 </g>
 {!g&&!suit&&o===0&&<path d="M51 116Q110 200 169 116L145 100H75Z" fill={coat}/>}
 {!armor&&!suit?.winter&&!suit?.wheel&&<Finish back clip={id+"body"} g={g} color={coat} style={suit?.variant??o}/>}{!armor&&(suit?.winter||suit?.wheel)&&<Coat item={suit} back/>}{armor&&<Plate back/>}<rect x="83" y="86" width="54" height="45" rx="18" fill={skin}/>
+{g===1&&<Necklace avatar={avatar} back/>}
 <rect x="46" y="67" width="128" height="32" rx="16" fill={skin}/>
+{g===1&&!helmet&&<Earrings avatar={avatar} back/>}
 {/* Continuous crown and nape under the shaped hair, including clipped hats. */}
 <path d="M56 77C55 41 74 28 110 28S165 41 164 77L159 99Q154 117 132 122L110 126L88 122Q66 117 61 99Z" fill={hair} stroke="none"/>
 <g clipPath={fit}>{fitted&&!g?<path d="M44 47H176L171 93Q167 111 139 121Q110 132 81 121Q53 111 49 93Z" fill={hair}/>:<><path d="M52 76Q46 21 110 21Q174 21 168 76L163 99Q150 120 110 125Q70 120 57 99Z" stroke="none" fill={accent?'url(#'+id+')':hair}/><Trim g={g} cut={cut} paint={!equipped(avatar,17)&&!dye?.winter&&dye?.level>=15?'url(#'+id+')':hair}/>

@@ -72,7 +72,7 @@ export const equipment=[
  ['glasses','Pixel Glasses',11,150]
 ].map(([kind,name,slot,price])=>({id:'mc-'+kind,kind,name,slot,price,mc:true,headOnly:slot===8||slot===11}))
 export function fits(x,g,i){
- if(x.detail)return x.slot===i
+ if(x.detail)return x.slot===i&&(!x.feminine||g===1)
  if(x.creature)return i===4
  if(x.classic)return i===12
  if(i===12)return !!x.headOnly||x.slot===0&&x.g===g
@@ -113,3 +113,17 @@ for(const [i,[name,variants,colors]] of details.entries()){
  slots.push(name)
  variants.forEach((name,variant)=>catalog.push({id:'detail-'+slot+'-'+variant,slot,variant,classic:true,detail:true,name,color:colors?.[variant],price:0}))
 }
+
+const feminine=[
+ ['Rossetti',['Rosa nude','Ciliegia','Prugna','Corallo','Gloss fragola'],['#c76d79','#d81941','#842253','#ff6551','#ee4882']],
+ ['Ombretti',['Champagne','Orchidea','Oceano','Smeraldo','Smoky'],['#ffbc63','#bc68ee','#55a9ff','#20c7ad','#514064']],
+ ['Eyeliner',['Cat eye','Cacao','Viola elettrico','Doppia ala','Stelle'],['#20142f','#723924','#7a2fde','#111023','#32224a']],
+ ['Blush',['Pesca','Petalo','Frutti rossi','Aurora','Cuoricini'],['#ff8463','#ff74a4','#ce3557','#ff94c0','#f5416e']],
+ ['Orecchini',['Perle','Cerchi dorati','Gocce zaffiro','Cuori rubino','Stelle pendenti']],
+ ['Collanine',['Perle','Cuore d’oro','Cristallo','Choker luna','Doppia catena']]
+]
+feminine.forEach(([label,names,colors],i)=>{
+ const slot=23+i
+ slots.push(label)
+ names.forEach((name,variant)=>catalog.push({id:'jewel-'+slot+'-'+variant,slot,variant,classic:true,detail:true,feminine:true,name,color:colors?.[variant],price:0}))
+})

@@ -639,3 +639,7 @@ main.winterHome{gap:32px;justify-content:center}
 .rack .freshPick{box-shadow:0 0 0 3px #8bfcef,0 0 16px #75fff8;border-radius:10px}
 .noEffects .eyeMotion,.noEffects .reaction{animation:none}
 .noEffects .power{display:none}
+.inventory .closetSources.wardrobeZones.withJewels{grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+.inventory .wardrobeZones.withJewels button:nth-child(n){grid-column:span 3;font-size:clamp(11px,3vw,14px);padding:10px 0}
+.inventory .wardrobeZones.withJewels button:nth-child(n+5){grid-column:span 4}
+.inventory .wardrobeZones.withJewels button:nth-child(n+6):not([aria-pressed=true]){color:#ffcae9;background:#502450}

@@ -1,4 +1,4 @@
-import {Details} from './Details'
+import {Details,Earrings,Necklace,Cheeks,Lipstick,Liner} from './Details'
 import {Coat,Arm,Aura} from './Winter.jsx'
 import {Helmet,Plate,Glasses} from './Diamond'
 import {Racer,Gloves} from './Racing'
@@ -31,10 +31,11 @@ return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 </g><Clothing custom={!suit&&!g} color={coat} g={g} outfit={suit?.level?4:suit?([1,4,0,2,3,1,2,4,3,0,2,5,6,2][suit.variant]):outfit} paint={ref(2)} skin={skin} clip={id+"coat"}/>
 {suit?.winter||suit?.wheel?<Coat item={suit}/>:suit?.level?<Regalia item={suit}/>:suit?.variant>=2&&<g clipPath={'url(#'+id+'coat)'}>{!mob&&[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>{suit.variant>=11?<path d={['M22 182L56 194M20 193L54 205','M35 177L51 192L35 208L19 192Z','M24 205L43 161L47 182L66 169L44 209Z'][suit.variant-11]} fill="none" stroke={['white','gold','#6fffff'][suit.variant-11]} strokeWidth="5"/>:suit.variant>=8?<path d={['M15 195L45 176L68 197L48 190L32 205Z','M21 185L31 163L35 181L56 182L39 190L44 208L28 197L14 204Z','M35 165L68 175L46 181L68 204L26 177L49 174Z'][suit.variant-8]} fill={['#fff9cb','#ffd348','#78ffff'][suit.variant-8]}/>:suit.variant===7?<path d="M24 205L42 161L63 193L48 185L37 208Z" fill="#ffd770"/>:suit.variant===6?<path d="M32 146L50 221M46 146L64 221" stroke="white" strokeWidth="8"/>:<path d="M8 181L42 192M8 191L42 202" stroke="#fff9" strokeWidth="5"/>}</g>)}</g>}
 {!armor&&!suit?.winter&&!suit?.wheel&&<Finish clip={id+"coat"} g={g} color={coat} style={suit?.variant??outfit}/>}{armor&&<Plate/>}
+{g===1&&<Necklace avatar={avatar}/>}
 <path d="M52 83C26 63 31 115 56 113M168 83C194 63 189 115 164 113" fill={skin}/>
 <path d={!g?['M45 79Q45 21 110 21T175 79L171 113Q167 134 132 151Q110 157 88 151Q53 134 49 113Z','M43 79Q43 20 110 20T177 79L175 110Q169 154 110 154T45 110Z','M43 80Q43 21 110 21T177 80L173 124 142 152H78L47 124Z'][f%3]:['M49 81Q49 22 110 22T171 81L168 108Q166 139 110 152Q54 139 52 108Z','M45 79Q45 21 110 21T175 79Q190 151 110 151T45 79','M49 81Q49 22 110 22T171 81L159 128 132 151H88L61 128Z'][f%3]} fill={ref(0)}/>
 {!mob&&[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>
-<g className={portrait?'':'eyeMotion '+(mood||'')}>{f===6&&k===0?null:shape>0?<g>
+{g===1&&<Cheeks avatar={avatar} shape={shape}/>}<g className={portrait?'':'eyeMotion '+(mood||'')}>{f===6&&k===0?null:shape>0?<g>
  <path d={shape===1?'M64 96Q64 81 82 81Q100 81 100 96Q100 112 82 112Q64 112 64 96Z':'M60 89Q81 81 101 96Q82 115 60 89Z'} fill="white" strokeWidth="2"/>
  <ellipse cx="82" cy="96" rx={shape===1?11:8} ry={shape===1?14:7} fill={iris} strokeWidth="1.5"/>
  <circle cx="82" cy="96" r={shape===1?6:4.5} fill="#171326"/>
@@ -56,16 +57,16 @@ return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 <path d="M60 86Q69 89 73 86Q87 83 98 93Q78 85 64 95Z" fill="#241227"/>
 <path d="M65 76Q76 66 96 78" stroke={shade(hair,.62)} strokeWidth="4" fill="none"/>
 {g===1&&<><path d="M64 91l-8 -10 12 6 -4 -9 12 9" fill="#241227"/></>}
-<ellipse cx="68" cy="114" rx="12" ry="6" fill="#ff736c" opacity=".46" stroke="none"/>
+{!equipped(avatar,26)&&<ellipse cx="68" cy="114" rx="12" ry="6" fill="#ff736c" opacity=".46" stroke="none"/>}
 </>}
-</g>{f===1&&<path d="M65 116h1m8 -3h1m6 5h1" stroke="#a75438"/>}
+{g===1&&!(f===6&&k===0)&&<Liner avatar={avatar} shape={shape}/>}</g>{f===1&&<path d="M65 116h1m8 -3h1m6 5h1" stroke="#a75438"/>}
 </g>)}
- <g key={mood||'rest'} className={mood?'reaction':''}>{mood==='shock'?<ellipse cx="110" cy="123" rx="8" ry="9" fill="#6c2449"/>:mood==='happy'?<path d="M93 118Q110 124 127 118Q112 148 93 118Z" fill="#fff"/>:mood==='focus'?<path d="M99 123H121" strokeWidth="4"/>:g?<path d="M108 108l-2 4 5 1M100 121q10 10 20 0" fill="none" stroke="#a03d50" strokeWidth="2.6"/>:<path d="M109 105l-4 8 7 1M97 121Q114 126 124 118" fill="none" stroke="#713e36" strokeWidth="3"/>}</g>
-<Details avatar={avatar} hair={hair}/><Face g={g} f={f} hair={hair}/> {fitted?<><path d="M44 53L47 77L51 77L55 57H165L169 77L173 77L176 53Z" fill={ref(1)}/><HatFit id={id} hat={hat} g={g}/></>:<Hair avatar={avatar} g={g} cut={cut} paint={ref(1)}/>}
+ <g key={mood||'rest'} className={mood?'reaction':''}>{equipped(avatar,23)?<Lipstick avatar={avatar} face={f} mood={mood}/>:mood==='shock'?<ellipse cx="110" cy="123" rx="8" ry="9" fill="#6c2449"/>:mood==='happy'?<path d="M93 118Q110 124 127 118Q112 148 93 118Z" fill="#fff"/>:mood==='focus'?<path d="M99 123H121" strokeWidth="4"/>:g?<path d="M108 108l-2 4 5 1M100 121q10 10 20 0" fill="none" stroke="#a03d50" strokeWidth="2.6"/>:<path d="M109 105l-4 8 7 1M97 121Q114 126 124 118" fill="none" stroke="#713e36" strokeWidth="3"/>}</g>
+<Details avatar={avatar} hair={hair}/>{!(equipped(avatar,23)&&[4,7].includes(f))&&<Face g={g} f={f} hair={hair}/>} {fitted?<><path d="M44 53L47 77L51 77L55 57H165L169 77L173 77L176 53Z" fill={ref(1)}/><HatFit id={id} hat={hat} g={g}/></>:<Hair avatar={avatar} g={g} cut={cut} paint={ref(1)}/>}
 {special&&<g fill={g?'#fffaff':'#8cffff'} stroke="none">{[82,138].map(x=><path key={x} transform={'translate('+x+' 96)'} d="M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z"/>)}</g>}
 {equipped(avatar,16)&&<Arm/>}
 {!fitted&&equipped(avatar,3)?.winter&&<g fill="none" strokeWidth="4" stroke={equipped(avatar,3).level===17?'#ff7b12':'#fff9'}><path d={equipped(avatar,3).level===1?'M46 57L60 45L64 53L80 41':equipped(avatar,3).level===17?'M56 40L68 28L79 38L90 21L101 33L117 20L131 31L148 23':'M64 42L84 31M96 35L114 24'}/></g>}
- {helmet&&<Helmet/>}{glasses&&<Glasses/>}{!helmet&&!glasses&&(hat?<Accessories item={hat}/>:<Extras g={g} a={a}/>)}
+ {g===1&&!helmet&&<Earrings avatar={avatar}/>}{helmet&&<Helmet/>}{glasses&&<Glasses/>}{!helmet&&!glasses&&(hat?<Accessories item={hat}/>:<Extras g={g} a={a}/>)}
 <Aura item={equipped(avatar,14)}/></>}
 {!portrait&&count>0&&<>{Array.from({length:count},(_,j)=><g key={j} transform={'rotate('+((j-(count-1)/2)*Math.min(14,72/Math.max(1,count-1)))+' 110 225)'}><rect x="84" y="123" width="52" height="76" rx="6" fill="white"/><rect x="87" y="126" width="46" height="70" rx="4" fill={backs[0][1]} stroke="none"/><text x="110" y="172" textAnchor="middle" fontSize="30" fill={backs[0][2]} stroke="none">{backs[0][3]}</text></g>)}
 {mob?.racing&&<Gloves item={mob} count={count}/>}
