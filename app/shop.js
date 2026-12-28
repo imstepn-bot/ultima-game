@@ -127,3 +127,7 @@ feminine.forEach(([label,names,colors],i)=>{
  slots.push(label)
  names.forEach((name,variant)=>catalog.push({id:'jewel-'+slot+'-'+variant,slot,variant,classic:true,detail:true,feminine:true,name,color:colors?.[variant],price:0}))
 })
+
+export function purchasedDyes(owned,g){
+ return catalog.filter(x=>x.g===g&&x.slot===1&&!x.winter&&!x.wheel&&!x.level&&owned.includes(x.id))
+}

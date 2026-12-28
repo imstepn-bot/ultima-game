@@ -862,3 +862,16 @@ test('Trucco e gioielli · sei slot gratuiti indipendenti solo per ragazza',()=>
  const look=dress([0,1,1,0,1,0,0,0,0,0],saved.presets['1-0'].gear)
  for(let i=23;i<=28;i++)assert.equal(equipped(look,i).id,gear['1-'+i])
 })
+
+import {purchasedDyes} from './app/shop.js'
+test('Guardaroba · le tinte acquistate sono disponibili per il personaggio corretto',()=>{
+ for(const g of [0,1]){
+  const w=wallet({coins:50000})
+  const all=catalog.filter(x=>x.g===g&&x.slot===1&&!x.winter)
+  for(const x of all)change(w,{a:'buy',item:x.id})
+  const restored=wallet(JSON.parse(JSON.stringify(w)))
+  assert.deepEqual(purchasedDyes(restored.owned,g),all)
+  assert.deepEqual(purchasedDyes(restored.owned,1-g),[])
+  assert.deepEqual(purchasedDyes([...restored.owned,...winter.map(x=>x.id)],g),all)
+ }
+})

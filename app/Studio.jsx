@@ -3,7 +3,7 @@ import {wear} from './creatures.js'
 import {winter} from './winter.js'
 import {useState} from 'react'
 import {closetGroup,styles,wardrobe,edit,hairs,fabricNames,shirts,tones,eyes,backgrounds,eyeShapes,eyeShape,eyeColor,eyeValue} from './look'
-import {dress,catalog,slots,putOn,fits,ornaments} from './shop'
+import {dress,catalog,slots,putOn,fits,ornaments,purchasedDyes} from './shop'
 
 import Player from './Player'
 import Back from './Back'
@@ -38,7 +38,8 @@ export function Studio({h,send,open}){
  const earned=catalog.filter(x=>x.g===g&&(x.winter||x.wheel)&&w.owned.includes(x.id))
  const extras=catalog.filter(x=>w.owned.includes(x.id)&&(x.g===g||x.mc)&&
   (field===3?[0,8,11,16].includes(x.slot)&&(!gear[g+'-4']||fits(x,g,12)):x.slot===14))
- const base=field===3||field===10?[...basics,...extras]:[...earned.filter(x=>field===9?x.slot===13:field!==2&&slot!=null&&slot===x.slot),...basics]
+ const dyes=purchasedDyes(w.owned,g)
+ const base=field===3||field===10?[...basics,...extras]:[...(field===1?dyes:[]),...earned.filter(x=>field===9?x.slot===13:field!==2&&slot!=null&&slot===x.slot),...basics]
  const mine=catalog.filter(x=>(x.mc||x.creature||x.g===g)&&closetGroup(x,w.owned)==='Acquistati')
  const lists={Base:base,Acquistati:mine.filter(x=>!x.creature&&!x.wheel),'Winter Pass':earned.filter(x=>x.winter),Skin:mine.filter(x=>x.creature)}
  const skin=gear[g+'-4']?.startsWith('mob-')&&gear[g+'-4']
@@ -77,7 +78,7 @@ export function Studio({h,send,open}){
  {field===9&&<><b>Forma degli occhi</b>
  <Choices group="Forma degli occhi" labels={eyeShapes} current={eyeShape(v[9])} choose={i=>{U(wear(gear,g,null));V(edit(v,9,eyeValue(i,selected)))}}/>
  <b>Colore degli occhi</b></>}
- </>:<div className="filters"><b>{'I tuoi acquisti'}</b><button className="link" onClick={()=>open('Negozio')}>{'Negozio →'}</button></div>}
+ </>:<div className="filters"><b>I tuoi acquisti</b>{dyes.length>0&&<button onClick={()=>{F('Base');selectSection(0);T(1);H(false)}}>Tinte capelli · {dyes.length}</button>}<button className="link" onClick={()=>open('Negozio')}>{'Negozio →'}</button></div>}
  {filter==='Base'&&field===2&&gear[g+'-2']&&<small>Se scegli una tinta torni al tuo abito base.</small>}
  <div className="collection" key={sectionName+tab+filter+g}>
  {!items.length&&<p className="emptyLooks">{filter==='Base'&&field===10?'Sblocca gli effetti nel Winter Pass. Il primo è al livello 11.':filter==='Winter Pass'?'Completa le missioni per sbloccare il primo premio.':'Non hai ancora acquistato cosmetici per questo personaggio.'}</p>}
@@ -90,7 +91,7 @@ export function Studio({h,send,open}){
  const label=x.base&&palette?(field===9?eyeNames[x.i]:field===2?fabricNames[x.i]:'Tono '+(x.i+1)):x.name
  return <button key={x.id||x.i||'none'} data-tier={x.winter?rarity(x.level):x.wheel?"Mitico":x.price>=500?"Epico":x.price>=250?"Raro":"Comune"} aria-pressed={active(x)} onClick={()=>{V(avatar);U(next)}}>
  {palette&&x.base?<div className="swatchDisc" style={{background:x.name}}/>:<Player portrait garment={x.base?field===7:x.slot===2&&!x.winter&&!x.wheel} avatar={a}/>}
- <b>{label}</b><small>{x.detail?'Base · ':x.classic?'Base · ':x.winter?'❄ Season Pass · LV '+x.level+' · ':x.wheel?'Ruota · ':x.racing?'Formula 1 · ':x.creature?(x.group===3?'Ostili · ':'Skin · '):!x.base?(x.price>=500?'Epico · ':x.price>=250?'Raro · ':'Comune · '):''}{active(x)?'✓ Selezionato':x.base?'':x.creature?'Skin intera':slots[x.slot]}</small></button>
+ <b>{label}</b><small>{x.slot===1&&!x.base&&!x.winter&&!x.wheel?'Acquistata · ':x.detail?'Base · ':x.classic?'Base · ':x.winter?'❄ Season Pass · LV '+x.level+' · ':x.wheel?'Ruota · ':x.racing?'Formula 1 · ':x.creature?(x.group===3?'Ostili · ':'Skin · '):!x.base?(x.price>=500?'Epico · ':x.price>=250?'Raro · ':'Comune · '):''}{active(x)?'✓ Selezionato':x.base?'':x.slot===1?'Tinta':x.creature?'Skin intera':slots[x.slot]}</small></button>
  })}</div>
  <small>Conferma con Salva look.</small>
  </div></div></>
