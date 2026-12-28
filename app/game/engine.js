@@ -1,7 +1,9 @@
 import {arrange} from './clubs.js'
 export function chatFor(r,seat){
- if(r.phase==='wait'&&teamChoice(r.choice))return []
  if(r.mode==='Squadre'&&r.phase!=='wait')return seat?r.privateChat?.[seat.team]||[]:[]
+ return globalChat(r)
+}
+export function globalChat(r){
  return r.chat.filter(x=>typeof x!=='string')
 }
 import {cardMode,teamChoice,legal,compatible,names} from '../hand.js'
@@ -91,8 +93,17 @@ function credit(total){
  const sender=p.find(y=>y.name===r.penaltyBy)
  if(sender){sender.actions??={};sender.actions.sent=(sender.actions.sent||0)+total}
 }
+function closeRound(){
+ r.phase='done'
+ const marker={divider:r.round,sent:t}
+ r.chat=[...r.chat,marker].slice(-30)
+ if(r.mode==='Squadre'){
+  r.privateChat??={}
+  r.teamNames.forEach((_,i)=>{r.privateChat[i]=[...(r.privateChat[i]||[]),marker].slice(-30)})
+ }
+}
 function finish(x){
-r.phase='done';r.winners=p.filter(y=>y.team===x.team).map(y=>{y.score++;return y.name})
+closeRound();r.winners=p.filter(y=>y.team===x.team).map(y=>{y.score++;return y.name})
 r.champion=!r.tournament||x.score>=3
 r.end=r.auto||!r.champion?t+6500:0
 say('Vittoria · '+r.winners.join(' e '))}
@@ -115,11 +126,10 @@ if(expired&&me&&a==='call'&&!me.due)return true
 if(a==='sync'&&(!r.end||r.end>t))return expired
 if(a==='chat'){
  check(me&&typeof b.msg==='string'&&b.msg.trim())
- check(r.phase!=='wait'||!teamChoice(r.choice),'Attendi il sorteggio')
  const privateRoom=r.mode==='Squadre'&&r.phase!=='wait'
- check(b.channel===(privateRoom?'team':'table'),'Chat cambiata, riprova')
- const message={name:me.name,msg:b.msg.slice(0,140),color:b.chatcolor}
- if(privateRoom){
+ check(privateRoom?['team','global'].includes(b.channel):b.channel==='table','Chat cambiata, riprova')
+ const message={sent:t,name:me.name,msg:b.msg.slice(0,140),color:b.chatcolor}
+ if(privateRoom&&b.channel==='team'){
   r.privateChat??={}
   r.privateChat[me.team]=[...(r.privateChat[me.team]||[]),message].slice(-30)
  }else r.chat=[...r.chat,message].slice(-30)
@@ -143,7 +153,7 @@ if(a==='leave'){
   r.standings.push({name:live[0].name,points:0})
   const first=p.find(x=>x.name===r.standings[0].name)
   if(first)finish(first)
-  else {r.phase='done';r.winners=[r.standings[0].name];r.end=0}
+  else {closeRound();r.winners=[r.standings[0].name];r.end=0}
  }else if(live.length<2||r.phase==='done'||r.phase==='teams'||r.mode==='Squadre'){
   Object.assign(r,{phase:'wait',end:0,mode:null,drawn:null,debt:0,standings:[]})
   p.forEach(x=>Object.assign(x,{hand:[],out:false,due:0,score:0}))
@@ -246,7 +256,7 @@ if(!x.hand.length){
  say(active[0].name+' perde la mano')
  const first=p.find(y=>y.name===r.standings[0].name)
  if(first)finish(first)
- else {r.phase='done';r.winners=[r.standings[0].name];r.end=0}
+ else {closeRound();r.winners=[r.standings[0].name];r.end=0}
  return true
 }
 if(x.hand.length===1)arm(x)

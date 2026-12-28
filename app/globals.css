@@ -270,3 +270,10 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 @media(prefers-reduced-motion:reduce){.power,.celebrate{display:none}}
 .drawflight{display:grid;place-items:center;font-size:min(4cqw,38px)}
 .veil{z-index:35}
+
+.chatTabs{display:flex;gap:4px;padding:3px;background:#100c21;border-radius:14px;margin-bottom:6px}
+.chatTabs button{flex:1;font-size:12px;white-space:nowrap;background:transparent;border:none;color:#c5badb}
+.chatTabs button[aria-pressed=true]{background:#6840bc;color:white}
+.log time{float:right;color:#c0b9d5;font-size:11px;font-variant-numeric:tabular-nums;margin-left:4px}
+.matchBreak{display:flex;align-items:center;gap:7px;color:#d4beff;font-size:12px;margin:15px 0}
+.matchBreak:before,.matchBreak:after{content:'';flex:1;height:1px;background:#b598fb66}

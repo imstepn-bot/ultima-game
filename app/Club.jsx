@@ -16,7 +16,7 @@ export function Club({h,send,start}){
  {tab===0?<><div className="daily"><b>Bonus di accesso · +{w.login?.bonus||0} 🪙</b><small>{w.login?.streak||1} giorni consecutivi · Accredito automatico</small><div>{[15,20,25,30,40,50,100].map((n,i)=><b key={i} className={i===((w.login?.streak||1)-1)%7?'today':''}>{n}</b>)}</div></div>
  <div className="numbers">{[[stats.games,'Partite'],[stats.wins,'Vittorie'],[stats.games?Math.round(stats.wins/stats.games*100)+'%':'—','Vittorie %'],[z.run,'Serie attuale'],[z.streak,'Miglior serie'],[z.sent,'Carte fatte pescare'],[z.hard,'Vittorie HARD'],[z.ranked,'Classificate']].map(([n,label])=><div key={label}><b>{n||0}</b>{label}</div>)}</div>
  <small>Serie, penalità e titoli partono da questo aggiornamento. Le penalità accumulate contano per chi ha giocato l’ultima carta.</small>
- <h3>Gradi competitivi</h3><p>+25 per vittoria, −10 per sconfitta o abbandono. Minimo 0. Solo giocatori reali.</p>
+ <h3>Rank competitivi</h3><p>+25 per vittoria, −10 per sconfitta o abbandono. Minimo 0. Solo giocatori reali.</p>
  {grades.map((l,i)=><div className="clubRow" key={l}><b>{grade(z.rating)===l?'★ ':''}{l}</b>{i*100} pt</div>)}</>:tab===1?<><h3>Squadre permanenti</h3><p>Invita un compagno con il suo nome utente. Attiva Coppie fisse alla creazione della stanza. Se più coppie si sovrappongono ha priorità la più recente.</p>
  <form onSubmit={e=>{e.preventDefault();const f=e.currentTarget;run('club',{op:'create',partner:f.elements.namedItem("partner").value,label:f.elements.namedItem("label").value,logo})}}>
  <input required name="partner" maxLength={16} placeholder="Nome del compagno"/><input required name="label" maxLength={18} placeholder="Nome squadra"/>

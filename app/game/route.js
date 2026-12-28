@@ -8,7 +8,7 @@ import {social} from './social.js'
 import {wallet,view,updateWallet} from './rewards.js'
 import {dress} from '../shop.js'
 import {env} from '../../db.js'
-import {step,chatFor} from './engine.js'
+import {step,chatFor,globalChat} from './engine.js'
 const deadlines=new Map()
 function schedule(id,r){
  clearTimeout(deadlines.get(id));deadlines.delete(id)
@@ -112,7 +112,7 @@ let [res]=await db.batch(ops);if(!res.meta.changes)continue;v++;schedule(id,r)
 }
 let mine=r.p.findIndex(x=>x.key===key)
 const reward=r.phase==='done'&&mine>=0?(await q('select wallet from accounts where id=?',key).first()).wallet.last:null
-return json({chat:chatFor(r,r.p[mine]),reward:reward?.match===id+'-'+r.round?reward:null,id,v,now:Date.now(),due:r.p[mine]?.due||0,discard:r.piles?.[0]?.slice(-4),mine,host:key===r.host,hand:r.p[mine]?.hand||[],...Object.fromEntries(['teamNames','history','multi','two','four','drawn','shout','standings','phase','mode','choice','max','auto','tournament','open','ranked','theme','fixed','fixedTeams','seq','end','alarm','grace','dir','turn','last','winners','champion','debt','sound','round'].map(k=>[k,r[k]])),tops:r.piles?.map(l=>l.at(-1)),players:r.p.map(({avatar,extras,name,bot,hand,score,out,called,team,away})=>({avatar,extras,name,bot,count:hand.length,score,out,called,team,away}))})
+return json({chat:chatFor(r,r.p[mine]),globalChat:r.mode==='Squadre'&&r.phase!=='wait'?globalChat(r):undefined,reward:reward?.match===id+'-'+r.round?reward:null,id,v,now:Date.now(),due:r.p[mine]?.due||0,discard:r.piles?.[0]?.slice(-4),mine,host:key===r.host,hand:r.p[mine]?.hand||[],...Object.fromEntries(['teamNames','history','multi','two','four','drawn','shout','standings','phase','mode','choice','max','auto','tournament','open','ranked','theme','fixed','fixedTeams','seq','end','alarm','grace','dir','turn','last','winners','champion','debt','sound','round'].map(k=>[k,r[k]])),tops:r.piles?.map(l=>l.at(-1)),players:r.p.map(({avatar,extras,name,bot,hand,score,out,called,team,away})=>({avatar,extras,name,bot,count:hand.length,score,out,called,team,away}))})
 }
 return json({error:'Riprova'})
 }

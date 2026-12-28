@@ -415,3 +415,14 @@ for(const n of [4,6,8])test('HARD a coppie · '+n+' giocatori, contrasti e rivin
 test('HARD a coppie rifiuta tavoli incompleti',()=>{
  for(const n of [2,3,5,7])assert.throws(()=>room('HARD a coppie',n))
 })
+
+import {globalChat} from './app/game/engine.js'
+for(const mode of ['Classica','Squadre','HARD a coppie'])test('Orari, canali e fine partita '+mode,()=>{
+ const r=room(mode,4),team=mode!=='Classica',sender=r.p[0]
+ if(team)step(r,{a:'chat',msg:'segreto',channel:'team'},sender.key,7)
+ step(r,{a:'chat',msg:'ciao',channel:team?'global':'table'},sender.key,8)
+ assert.deepEqual(globalChat(r).map(x=>[x.msg,x.sent]),[['ciao',8]])
+ if(team)assert.equal(chatFor(r,r.p[1]).length,0)
+ sender.hand=[c('1')];r.piles=[[c('1')]];play(r)
+ for(const rows of [globalChat(r),...r.p.map(x=>chatFor(r,x))])assert.deepEqual(rows.at(-1),{divider:1,sent:10})
+})
