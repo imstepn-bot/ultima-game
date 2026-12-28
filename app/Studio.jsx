@@ -7,9 +7,11 @@ import {dress,catalog,slots,putOn,fits,ornaments} from './shop'
 import Player from './Player'
 import Back from './Back'
 const sections=[
- ['Testa',[[6,'Tagli capelli',3],[1,'Tinte capelli',1,hairs],[3,'Accessori testa',0]]],
+ ['Testa',[[6,'Tagli capelli',3],[1,'Tinte capelli',1,hairs]]],
  ['Viso',[[5,'Tipi di viso'],[0,'Pelle',null,tones],[9,'Occhi',null,eyes]]],
- ['Busto',[[7,'Abiti',2],[2,'Tessuti',2,shirts],[8,'Sfondi',null,backgrounds],[10,'Effetti',14,[]],[12,'Guanti',16,[]]]]
+ ['Busto',[[7,'Abiti',2],[2,'Tessuti',2,shirts],[8,'Sfondi',null,backgrounds]]],
+ ['Accessori',[[3,'Accessori',0]]],
+ ['Effetti',[[10,'Effetti',14,[]]]]
 ]
 const eyeNames=['Castani','Azzurri','Verdi','Viola','Ambra']
 function Choices({labels,current,choose,group}){
@@ -27,7 +29,9 @@ export function Studio({h,send,open}){
  const selected=field===9?eyeColor(v[9]):v[field]
  const basics=(palette||styles[g][field]).map((name,i)=>({name,i,base:true,slot}))
  const earned=catalog.filter(x=>x.g===g&&(x.winter||x.wheel)&&w.owned.includes(x.id))
- const base=[...earned.filter(x=>field===9?x.slot===13:field===7?x.slot===2:field===10?x.slot===14:field===12?x.slot===16:field!==2&&slot!=null&&slot===x.slot),...basics]
+ const extras=catalog.filter(x=>w.owned.includes(x.id)&&(x.g===g||x.mc)&&
+  (field===3?[0,8,11,16].includes(x.slot)&&(!gear[g+'-4']||fits(x,g,12)):x.slot===14))
+ const base=field===3||field===10?[...basics,...extras]:[...earned.filter(x=>field===9?x.slot===13:field!==2&&slot!=null&&slot===x.slot),...basics]
  const mine=catalog.filter(x=>(x.mc||x.creature||x.g===g)&&closetGroup(x,w.owned)==='Acquistati')
  const lists={Base:base,Acquistati:mine.filter(x=>!x.creature&&!x.wheel),'Winter Pass':earned.filter(x=>x.winter),Skin:mine.filter(x=>x.creature)}
  const skin=gear[g+'-4']
@@ -56,16 +60,16 @@ export function Studio({h,send,open}){
  <button className="link" onClick={()=>location.href='/profilo'}>Modifica nome utente e profilo →</button>
  </div><div className="inventory">
  <div className="closetSources">{Object.keys(lists).map(label=><button key={label} aria-pressed={filter===label} onClick={()=>{F(label);H(false)}}>{label}{label!=='Base'&&<small> {lists[label].length}</small>}</button>)}</div>
+ <div className="closetSources wardrobeZones" role="group" aria-label="Categorie del guardaroba">{sections.map(([name],i)=><button key={name} aria-pressed={filter==='Base'&&section===i} onClick={()=>{F('Base');H(false);if(section!==i){selectSection(i);T(0)}}}>{name}</button>)}</div>
  {filter==='Skin'?<>{skin&&<div className="filters"><button className={!heads?'active':''} onClick={()=>H(false)}>Skin</button><button className={heads?'active':''} onClick={()=>H(true)}>Accessori testa</button></div>}<button className="link" onClick={()=>open('Skin Minecraft')}>Apri negozio skin →</button></>:filter==='Winter Pass'?<button className="link" onClick={()=>open('Winter Pass')}>Premi e missioni →</button>:filter==='Base'?<>
- <div className="closetSources" role="group" aria-label="Zona del personaggio">{sections.map(([name],i)=><button key={name} aria-pressed={section===i} onClick={()=>{if(section!==i){selectSection(i);T(0)}}}>{name}</button>)}</div>
- <Choices group={sectionName} labels={fields.map(x=>x[1])} current={tab} choose={T}/>
+ {fields.length>1&&<Choices group={sectionName} labels={fields.map(x=>x[1])} current={tab} choose={T}/>}
  {field===9&&<><b>Forma degli occhi</b>
  <Choices group="Forma degli occhi" labels={eyeShapes} current={eyeShape(v[9])} choose={i=>{U(wear(gear,g,null));V(edit(v,9,eyeValue(i,selected)))}}/>
  <b>Colore degli occhi</b></>}
  </>:<div className="filters"><b>{'I tuoi acquisti'}</b><button className="link" onClick={()=>open('Negozio')}>{'Negozio →'}</button></div>}
  {filter==='Base'&&field===2&&gear[g+'-2']&&<small>Se scegli una tinta torni al tuo abito base.</small>}
  <div className="collection" key={sectionName+tab+filter+g}>
- {!items.length&&<p className="emptyLooks">{filter==='Winter Pass'||(filter==='Base'&&field>=10)?'Completa le missioni per sbloccare il primo premio.':'Non hai ancora acquistato cosmetici per questo personaggio.'}</p>}
+ {!items.length&&<p className="emptyLooks">{filter==='Base'&&field===10?'Sblocca gli effetti nel Winter Pass. Il primo è al livello 11.':filter==='Winter Pass'?'Completa le missioni per sbloccare il primo premio.':'Non hai ancora acquistato cosmetici per questo personaggio.'}</p>}
  {items.map(x=>{
  const {avatar,next}=tryOn(x)
  const a=dress(avatar,next)

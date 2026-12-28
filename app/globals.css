@@ -431,3 +431,10 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
  .winterHome .icePal{animation-delay:-1.9s,-1.9s;animation-duration:4.4s,4.4s}
 }
 @keyframes snowPalSway{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+.closetSources.wardrobeZones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.45fr 1fr;gap:3px}
+.closetSources.wardrobeZones button{min-width:0;padding:9px 1px;font-size:clamp(12px,3.3vw,15px)}
+@media(max-width:370px){
+ .closetSources.wardrobeZones{grid-template-columns:repeat(6,1fr)}
+ .wardrobeZones button{grid-column:span 2}
+ .wardrobeZones button:nth-child(n+4){grid-column:span 3}
+}
