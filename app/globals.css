@@ -407,3 +407,21 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .call13::after{animation-delay:-.65s}
 @keyframes ultimaSnow{from{transform:translateY(-5px) rotate(-35deg)}to{transform:translateY(4px) rotate(65deg)}}
 @media(prefers-reduced-motion:reduce){.call13::before,.call13::after{animation:none}}
+
+/* Home only */
+.snowVista,.snowPal,.snowLights,.powderLayer{pointer-events:none;user-select:none}
+.snowVista{position:fixed;inset:0;overflow:hidden;z-index:-1;background:radial-gradient(ellipse at 42% 0%,#39ccd933,transparent 58%),linear-gradient(0deg,#4878dd46,transparent 48%)}
+.snowVista>svg{position:absolute;bottom:0;width:100%;height:min(32vh,340px);opacity:.69}
+.powderLayer{position:absolute;inset:-100% 0 0;animation:ultimaFlurry 24s linear infinite;opacity:.72}
+.powderLayer i{position:absolute;width:1em;height:1em;background:#ecfbff;border-radius:100%;box-shadow:0 100vh #ecfbff,0 0 6px #c5f9ff}
+@keyframes ultimaFlurry{0%{transform:translate(-1%,0)}50%{transform:translate(1%,25%)}100%{transform:translate(-1%,50%)}}
+.festiveArt{position:relative;isolation:isolate}
+.snowLights{width:100%;position:absolute;top:-12px;left:0;overflow:visible}
+.snowLights ellipse{filter:drop-shadow(0 0 5px currentColor);color:#ffdc91}
+.snowPal{width:22%;max-width:108px;position:absolute;bottom:-9%;filter:drop-shadow(0 6px 6px #15083775)}
+.berryPal{left:-2%;transform:rotate(-6deg)}
+.icePal{right:-2%;transform:scaleX(-1) rotate(-5deg)}
+.winterHome .subbrand::before,.winterHome .subbrand::after{content:'❄';color:#bfefff;font-style:normal;letter-spacing:0;margin:0 .6em}
+.winterHome>.panel{border-top:2px solid #d5faff;box-shadow:inset 0 4px 10px #94dfff30,0 12px 45px #13062e60}
+@media(max-width:900px){.snowPal{width:19%;bottom:-3%}.berryPal{left:0}.icePal{right:0}.snowLights{top:-4px}.snowVista>svg{height:20vh}}
+@media(prefers-reduced-motion:reduce){.powderLayer,.winterHome .art .card{animation:none}}
