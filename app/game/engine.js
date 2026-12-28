@@ -234,7 +234,7 @@ if(a==='start'||a==='sync'&&r.phase==='done'){check(['wait','done'].includes(r.p
 check(r.phase==='play')
 if(a==='call'){check(me?.due&&t<me.due&&!me.called);declare(me);return true}
 let x=p[r.turn],moves=[]
-const blocked=r.debt&&((r.cap&&r.debt>=r.cap)||(r.piles[0].at(-1).v==='+2'?!r.two:!r.four)&&r.mode==='Vendetta')
+const blocked=r.debt&&((r.piles[0].at(-1).v==='+2'?!r.two:!r.four)&&r.mode==='Vendetta')
 x.hand.forEach((card,j)=>{
 if(blocked||r.drawn!=null&&j!==r.drawn)return
 if(legal(card,r.piles[0].at(-1),x.hand,cardMode(r),r.debt,r.drawn===j))moves.push({j,k:0})
@@ -326,9 +326,8 @@ if(v==='S'||v==='R'&&p.filter(y=>!y.out).length===2){log(x.name+' salta '+p[r.tu
 if(v.startsWith('+')){
  if(r.debt&&!auto)x.counter=(x.counter||0)+1
  r.returned=false;r.penaltyBy=x.name;r.debt+=Number(v)
- if(r.cap)r.debt=Math.min(r.cap,r.debt)
  const y=p[r.turn],enabled=v==='+2'?r.two:v==='+4'?r.four:['HARD','HARD Extreme'].includes(cardMode(r))
- const stack=enabled&&(!r.cap||r.debt<r.cap)&&y.hand.some(z=>legal(z,card,y.hand,cardMode(r),r.debt))
+ const stack=enabled&&y.hand.some(z=>legal(z,card,y.hand,cardMode(r),r.debt))
  if(!stack&&r.mode!=='Vendetta'){
   log(x.name+' → '+y.name+' pesca '+r.debt+' e salta')
   credit(Math.min(r.debt,r.deck.length+r.piles[0].length-1),y);draw(y,r.debt);r.debt=0;next()

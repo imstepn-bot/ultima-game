@@ -547,12 +547,13 @@ test('Torneo seriale completo, durata e distribuzione personalizzate',()=>{
   }
  }
 })
-test('Limite di accumulo effettivo',()=>{
- const r=room('HARD',3)
+for(const mode of ['HARD','HARD Extreme'])test(mode+' · il vecchio limite non interrompe la catena',()=>{
+ const r=room(mode,3)
  r.cap=10
  for(const x of r.p)x.hand=[c('+7',5),c('2'),c('3')]
  play(r,{color:0});assert.equal(r.debt,7)
- play(r,{color:0});assert.equal(r.debt,0);assert.equal(r.p[2].hand.length,13)
+ play(r,{color:0});assert.equal(r.debt,14)
+ play(r,{color:0});assert.equal(r.debt,0);assert.equal(r.p[0].hand.length,23)
 })
 test('Profilo, storico, rivalità e bonus permanenti',()=>{
  const t=Date.parse('2026-12-28')
