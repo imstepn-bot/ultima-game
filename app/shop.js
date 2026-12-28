@@ -1,5 +1,6 @@
+import {species} from './creatures.js'
 import {full} from "./look.js"
-export const slots=['Accessori','Tinte','Abiti','Tagli','Visi']
+export const slots=['Accessori','Tinte','Abiti','Tagli','Skin']
 export const catalog=[
  ['Visore laser','Orecchie cyber',100,'#36f5ff'],
  ['Corna di lava','Diadema lunare',280,'#ffa446'],
@@ -13,7 +14,7 @@ export function dress(avatar,gear={}){
  const g=avatar[4]||0
  return [...avatar.slice(0,10),...slots.map((_,i)=>gear[g+'-'+i]||null)]
 }
-export function equipped(avatar,i){return catalog.find(x=>x.id===avatar?.[10+i]&&x.slot===i&&x.g===avatar[4])}
+export function equipped(avatar,i){return catalog.find(x=>x.id===avatar?.[10+i]&&x.slot===i&&(x.creature||x.g===avatar[4]))}
 ;[
  [
  ['Berretto Bronx','Basco parigino',130,'#f1434f','#e8629b'],
@@ -93,15 +94,7 @@ export const relics=[
  [2,'Imperatore cosmico','Imperatrice cosmica','#321255','#ffe074'],
  [0,'Titano della supernova','Dea della supernova','#e44159','#fff19a']
 ].flatMap(([slot,m,f,color,accent],i)=>[m,f].map((name,g)=>({id:'s1-'+g+'-'+i,g,name,slot,color,accent,level:i+1,variant:20+i})))
-catalog.push(...relics)
-
-export const biomes=['Bosco','Magma','Geode']
-export const blocks=[
- ['#285043','#a4ef74','#ecb15c',['Guardaboschi','Rami di quercia','Ciuffo muschio','Esploratore'],['Custode del bosco','Germogli','Trecce di edera','Ninfa']],
- ['#63263a','#ff7636','#ffe579',['Forgia ardente','Casco da miniera','Cresta lavica','Fabbro'],['Veste di brace','Diadema di fuoco','Chignon di cenere','Scintilla']],
- ['#343067','#68ecff','#e4afff',['Armatura di quarzo','Visore prismatico','Taglio cristallo','Sentinella'],['Mantello di ametista','Corona di quarzo','Cascata di gemme','Veggente']]
-].flatMap(([color,accent,detail,m,f],biome)=>[m,f].flatMap((list,g)=>list.map((name,i)=>{
- const slot=[2,0,3,4][i]
- return {id:'voxel-'+g+'-'+biome+'-'+slot,voxel:true,biome,g,slot,name,color,accent,detail,price:[350,210,180,140][i]+biome*60}
-})))
-catalog.push(...blocks)
+export const creatures=species.map(([name,width,height,group],index)=>({
+ name,width,height,group,index,id:'mob-'+index,price:[180,350,700,index>=66?700:400][group],slot:4,creature:true
+}))
+catalog.push(...creatures,...relics)

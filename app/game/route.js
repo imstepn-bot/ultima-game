@@ -69,7 +69,7 @@ if(b.a==='style'||b.a==='preset'){
  for(const g of [0,1])for(let i=0;i<slots.length;i++){
   const k=g+'-'+i,id=b.gear?.[k]
   if(!id)continue
-  if(!allowed.includes(id)||!catalog.some(x=>x.g===g&&x.slot===i&&x.id===id))return json({error:'Articolo da sbloccare'})
+  if(!allowed.includes(id)||!catalog.some(x=>(x.creature||x.g===g)&&x.slot===i&&x.id===id))return json({error:'Articolo da sbloccare'})
   gear[k]=id
  }
  if(b.a==='preset'){
@@ -82,6 +82,7 @@ if(b.a==='style'||b.a==='preset'){
  const row=await q("update accounts set avatar=?,wallet=jsonb_set(wallet,'{gear}',?::jsonb,true) where id=? returning wallet",JSON.stringify(v),JSON.stringify(gear),key).first()
  return json({account:view(wallet(row.wallet)),avatars:v,avatar:dress(v,gear)})
 }
+b.gender=avatars[4]||0
 if(['buy','equip','remove','extra','spin','flair'].includes(b.a)){
  try{const [account]=await db.batch([updateWallet(key,b)])
  return json({account,avatar:dress(avatars,account.gear)})}
@@ -136,4 +137,3 @@ return json({chat:chatFor(r,r.p[mine]),globalChat:r.mode==='Squadre'&&r.phase!==
 }
 return json({error:'Riprova'})
 }
-

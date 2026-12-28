@@ -576,26 +576,30 @@ test('Ruota una volta al giorno e vetrina con verifica sul server',()=>{
  collect(w,{a:'spin'},'2026-12-29')
 })
 
-import {blocks,slots} from './app/shop.js'
-test('Mondi voxel · set separati, acquisto singolo, rimozione e salvataggio',()=>{
- assert.equal(new Set(blocks.map(x=>x.id)).size,24)
- assert.equal(slots[4],'Visi')
- const w=wallet({coins:20000})
- for(const g of [0,1])for(const biome of [0,1,2]){
-  const base=[1,0,4,0,g,0,2,1,2,0]
-  const set=blocks.filter(x=>x.g===g&&x.biome===biome)
-  assert.deepEqual(set.map(x=>x.slot),[2,0,3,4])
-  for(const x of set){
-   assert.throws(()=>change(w,{a:'equip',item:x.id}))
-   const before=w.coins
-   change(w,{a:'buy',item:x.id,price:0})
-   change(w,{a:'buy',item:x.id})
-   assert.equal(w.coins,before-x.price)
+import {creatures} from './app/shop.js'
+test('68 skin complete, 32 mob ostili e nessun pezzo del vecchio set',()=>{
+ assert.equal(creatures.length,68)
+ assert.equal(creatures.filter(x=>x.group===3).length,32)
+ assert.equal(new Set(creatures.map(x=>x.id)).size,68)
+ assert(!catalog.some(x=>x.id.startsWith('voxel-')))
+ const w=wallet({coins:100000})
+ for(const x of creatures){
+  const before=w.coins
+  change(w,{a:'buy',gender:0,item:x.id})
+  change(w,{a:'buy',gender:1,item:x.id})
+  assert.equal(w.coins,before-x.price)
+  for(const g of [0,1]){
+   const base=[1,1,1,0,g,0,1,1,0,0]
+   assert.equal(equipped(dress(base,w.gear),4).id,x.id)
+   change(w,{a:'remove',gender:g,item:x.id})
+   assert.equal(equipped(dress(base,w.gear),4),undefined)
   }
-  const saved=dress(base,JSON.parse(JSON.stringify(w.gear)))
-  for(const x of set)assert.equal(equipped(saved,x.slot)?.id,x.id)
-  change(w,{a:'remove',item:set[3].id})
-  assert(!equipped(dress(base,w.gear),4))
-  assert.equal(equipped(dress(base,w.gear),0)?.id,set[1].id)
  }
+})
+test('Il rimborso degli articoli ritirati avviene una sola volta e conserva gli altri acquisti',()=>{
+ const old='voxel-1-2-2',other=catalog[0].id
+ const w=wallet({coins:0,owned:[old,other],gear:{'1-2':old,'0-0':other},presets:{'1-0':{gear:{'1-2':old}}}})
+ assert.equal(w.coins,470);assert.equal(wallet(w).coins,470)
+ assert.deepEqual(w.owned,[other]);assert.equal(w.gear['0-0'],other)
+ assert.deepEqual(w.presets['1-0'].gear,{})
 })
