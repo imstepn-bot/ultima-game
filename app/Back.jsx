@@ -1,3 +1,4 @@
+import {Helmet,Plate,Tool,Glasses} from './Diamond'
 import Creature from './Blocks'
 import {Extra,Prism,Regalia} from './Atelier'
 import {Trim,HatFit} from './Wardrobe'
@@ -5,14 +6,15 @@ import {useId} from 'react'
 import Accessories from './Accessories'
 import {equipped} from './shop'
 import {trimColor,hairs,shirts,tones,full,coversHair} from './look'
-export default function Back({avatar}){
+export default function Back({avatar,preview=false}){
 let [s,h,c,a,g,,baseCut,o]=full(avatar),cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||hairs[h],coat=suit?.color||shirts[c],skin=tones[s]
 const ink=trimColor(coat),id=useId(),accent=equipped(avatar,1)?.accent
 const dye=equipped(avatar,1)
-const fitted=coversHair(hat,a),fit=fitted?'url(#'+id+'fit)':undefined
+const helmet=equipped(avatar,8),armor=equipped(avatar,9),tool=equipped(avatar,10),glasses=equipped(avatar,11)
+ const fitted=!!helmet||(!glasses&&coversHair(hat,a)),fit=fitted?'url(#'+id+'fit)':undefined
 const mob=equipped(avatar,4)
-if(mob)return <svg className="backview" viewBox="0 0 220 166"><Creature item={mob} body={equipped(avatar,5)} arms={equipped(avatar,6)} legs={equipped(avatar,7)} back/></svg>
-return <svg className="backview"  viewBox="0 0 220 166" aria-label="Tu, di spalle"><defs>{dye?.level>=15?<Prism id={id} item={dye}/>:<linearGradient id={id} x2="0" y2="1"><stop offset="55%" stopColor={hair}/><stop offset="100%" stopColor={accent||hair}/></linearGradient>}</defs><g stroke="#1b0e2b" strokeWidth="3" strokeLinejoin="round">
+if(mob)return <svg className={preview?"toon":"backview"} viewBox="0 0 220 166"><Creature ornament={equipped(avatar,12)} item={mob} body={equipped(avatar,5)} arms={equipped(avatar,6)} legs={equipped(avatar,7)} back/></svg>
+return <svg className={preview?"toon":"backview"}  viewBox="0 0 220 166" aria-label="Tu, di spalle"><defs>{dye?.level>=15?<Prism id={id} item={dye}/>:<linearGradient id={id} x2="0" y2="1"><stop offset="55%" stopColor={hair}/><stop offset="100%" stopColor={accent||hair}/></linearGradient>}</defs><g stroke="#1b0e2b" strokeWidth="3" strokeLinejoin="round">
 <defs><clipPath id={id+'body'}><path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z"/></clipPath></defs>
 <path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z" fill={coat}/>
 <g clipPath={'url(#'+id+'body)'} stroke={suit?.accent||ink} strokeWidth="5" fill="none">
@@ -33,7 +35,7 @@ return <svg className="backview"  viewBox="0 0 220 166" aria-label="Tu, di spall
  ][o]} strokeWidth={!suit&&!g&&[1,3,7,8].includes(o)?18:o===6?12:5} strokeDasharray={!suit&&g&&o===1?'3 7':undefined}/>}
 </g>
 {!g&&!suit&&o===0&&<path d="M51 116Q110 200 169 116L145 100H75Z" fill={coat}/>}
-<rect x="83" y="86" width="54" height="45" rx="18" fill={skin}/>
+{armor&&<Plate back/>}<rect x="83" y="86" width="54" height="45" rx="18" fill={skin}/>
 <rect x="46" y="67" width="128" height="32" rx="16" fill={skin}/>
 <g clipPath={fit}>{fitted&&!g?<path d="M44 47H176L171 93Q167 111 139 121Q110 132 81 121Q53 111 49 93Z" fill={hair}/>:<><Trim g={g} cut={cut} paint={dye?.level>=15?'url(#'+id+')':hair}/>
 {!fitted&&g===1&&cut===4&&[53,167].map(x=><circle key={x} cx={x} cy="38" r="29" fill={hair}/>)}
@@ -48,10 +50,9 @@ return <svg className="backview"  viewBox="0 0 220 166" aria-label="Tu, di spall
 ][g][cut-5]:g?(cut===4?'M110 10Q198 10 163 99Q110 142 57 99Q22 10 110 10Z':'M110 7Q48 6 49 72L32 '+(cut===0?122:171)+' Q110 '+(cut===0?140:148)+' 188 '+(cut===0?122:171)+' L171 72Q172 6 110 7Z'):['M57 92L38 64 48 62 32 27 66 34 68 8 103 20 141 4 136 23 182 18 174 49 187 42 160 98 133 119 110 112 86 119Z','M55 92Q31 49 64 26Q124 -13 169 35Q177 63 161 100Q113 139 55 92Z','M55 91C23 -12 197 -12 165 91L140 114H80Z','M54 90Q25 77 45 53Q31 24 65 25Q75 1 101 14Q119 0 144 15Q175 9 172 38Q202 49 164 93Q110 145 54 90Z','M55 92Q25 40 77 31L89 5 112 15 139 4 145 36Q188 41 163 98L110 124Z'][cut]}/>
 <path d="M64 49Q100 23 154 44M78 61Q102 46 122 50" fill="none" stroke="#fff2" strokeWidth="9" strokeLinecap="round"/>
 </>}</g>{fitted&&<HatFit id={id} hat={hat} g={g} back/>}
-{!hat&&a===3&&<path d="M73 33L66 3 95 19 110 2 126 19 154 3 147 33Z" fill="#ffcc47"/>}
+{!helmet&&!glasses&&<>{!hat&&a===3&&<path d="M73 33L66 3 95 19 110 2 126 19 154 3 147 33Z" fill="#ffcc47"/>}
 {!hat&&a===4&&!g&&<path d="M48 91C25 -17 195 -17 172 91" stroke="#1f193c" strokeWidth="14" fill="none"/>}
 {!hat&&a===5&&!g&&<path d="M47 58Q110 47 173 58V74H47Z" fill="#f54257"/>}
 {!hat&&g===1&&a>=4&&a<=5&&<path d="M110 57L77 38V75L110 62 143 75V38Z" fill={!hat&&a===4?'#ff5588':'#fff1c9'}/>}
 {!hat&&a>=8&&<Extra back a={a} g={g}/>}
-{suit?.level&&<g transform="translate(0 -35)"><Regalia item={suit} back/></g>}
-<Accessories item={hat} back/></g></svg>}
+<Accessories item={hat} back/></>}{!armor&&suit?.level&&<g transform="translate(0 -35)"><Regalia item={suit} back/></g>}{helmet&&<Helmet back/>}<Tool item={tool} back/></g></svg>}

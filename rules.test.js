@@ -619,7 +619,28 @@ test('Skin già acquistate · quattro pezzi e combinazioni tra creature',()=>{
  step(r,{a:'join',avatar:outfit,name:'Alice'},'a',0)
  step(r,{a:'join',name:'Bob'},'b',1)
  step(r,{a:'start'},'a',2)
- assert.deepEqual(r.p.find(p=>p.name==='Alice').avatar.slice(14),['mob-19','mob-0','mob-20','mob-60'])
+ assert.deepEqual(r.p.find(p=>p.name==='Alice').avatar.slice(14,18),['mob-19','mob-0','mob-20','mob-60'])
  assert.deepEqual(wear(w.gear,g,null),{})
+ }
+})
+test('Equipaggiamento separato per avatar e testa delle skin',()=>{
+ const w=wallet({coins:5000})
+ for(const gender of [0,1]){
+ const base=[1,1,1,0,gender,0,0,1,2,1]
+ const buy=(item,mob=false,part)=>change(w,{a:'buy',gender,item,mob,part})
+ for(const item of ['mc-armor','mc-pick','mc-sword','mc-helmet','mc-glasses'])buy(item)
+ const outfit=()=>dress(base,w.gear)
+ assert.deepEqual(outfit().slice(18,22),['mc-helmet','mc-armor','mc-sword','mc-glasses'])
+ buy('mob-19');buy('mob-0',false,2)
+ const coins=w.coins
+ assert.throws(()=>buy('mc-goldpick',true))
+ assert.throws(()=>buy('mc-armor',true))
+ buy('mc-helmet',true);buy('mc-glasses',true)
+ assert.equal(w.coins,coins)
+ assert.equal(equipped(outfit(),12).id,'mc-glasses')
+ assert.deepEqual(outfit().slice(14,18),['mob-19','mob-19','mob-0','mob-19'])
+ change(w,{a:'remove',gender,item:'mc-glasses',mob:true})
+ assert.equal(equipped(outfit(),12),undefined)
+ assert.equal(equipped(outfit(),8).id,'mc-helmet')
  }
 })

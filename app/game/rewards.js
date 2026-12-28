@@ -2,7 +2,7 @@ import {wear} from '../creatures.js'
 import {earn,collect} from '../career.js'
 import {daily,purchase,record} from '../perks.js'
 import {season} from './season.js'
-import {catalog} from '../shop.js'
+import {catalog,fits,putOn} from '../shop.js'
 const format=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'})
 export function periods(t){
  const day=format.format(t),monday=new Date(day)
@@ -53,7 +53,8 @@ export function view(w){
 export function change(w,b){
  const item=catalog.find(x=>x.id===b.item)
  if(!item)throw Error('Articolo sconosciuto')
- const g=item.creature?(b.gender===1?1:0):item.g,key=g+'-'+item.slot
+ const g=item.creature||item.mc?(b.gender===1?1:0):item.g,mob=b.mob===true,key=g+'-'+(mob?12:item.slot)
+ if(mob&&(!w.gear[g+'-4']||!fits(item,g,12)||g!==(b.gender===1?1:0)))throw Error('Accessorio non compatibile')
  if(item.level&&!w.owned.includes(item.id))throw Error('Esclusiva del pass')
  if(b.a==='buy'&&!w.owned.includes(item.id)){
   if(w.coins<item.price)throw Error('Monete insufficienti')
@@ -67,8 +68,7 @@ export function change(w,b){
  }
  else if(b.a==='remove'){if(w.gear[key]===item.id)delete w.gear[key]}
  else {
-  w.gear=wear(w.gear,g,null)
-  w.gear[key]=item.id
+  w.gear=putOn(mob?w.gear:wear(w.gear,g,null),g,item,mob)
  }
  return w
 }

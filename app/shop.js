@@ -1,6 +1,6 @@
 import {species,pieces,partIds} from './creatures.js'
 import {full} from "./look.js"
-export const slots=['Accessori','Tinte','Abiti','Tagli',...pieces]
+export const slots=['Accessori','Tinte','Abiti','Tagli',...pieces,'Casco','Corazza','Strumento','Occhiali','Testa skin']
 export const catalog=[
  ['Visore laser','Orecchie cyber',100,'#36f5ff'],
  ['Corna di lava','Diadema lunare',280,'#ffa446'],
@@ -12,9 +12,9 @@ export const catalog=[
 export function dress(avatar,gear={}){
  avatar=full(avatar)
  const g=avatar[4]||0
- return [...avatar.slice(0,10),...slots.slice(0,4).map((_,i)=>gear[g+'-'+i]||null),...partIds(gear,g)]
+ return [...avatar.slice(0,10),...slots.slice(0,4).map((_,i)=>gear[g+'-'+i]||null),...partIds(gear,g),...slots.slice(8).map((_,i)=>gear[g+'-'+(8+i)]||null)]
 }
-export function equipped(avatar,i){return catalog.find(x=>x.id===avatar?.[10+i]&&(x.creature?i>=4&&i<8:x.slot===i&&x.g===avatar[4]))}
+export function equipped(avatar,i){return catalog.find(x=>x.id===avatar?.[10+i]&&fits(x,avatar[4],i))}
 ;[
  [
  ['Berretto Bronx','Basco parigino',130,'#f1434f','#e8629b'],
@@ -98,4 +98,22 @@ export const creatures=species.map((name,index)=>{
  const group=index<19?0:index<33?1:index<36?2:3
  return {name,group,index,id:'mob-'+index,price:[180,350,700,index>=66?700:400][group],slot:4,creature:true}
 })
-catalog.push(...creatures,...relics)
+export const equipment=[
+ ['helmet','Diamond Helmet',8,350],['armor','Diamond Chestplate',9,500],
+ ['pick','Diamond Pickaxe',10,300],['sword','Diamond Sword',10,400],
+ ['goldpick','Golden Pickaxe',10,220],['goldsword','Golden Sword',10,260],
+ ['glasses','Pixel Glasses',11,150]
+].map(([kind,name,slot,price])=>({id:'mc-'+kind,kind,name,slot,price,mc:true,headOnly:slot===8||slot===11}))
+export function fits(x,g,i){
+ if(x.creature)return i>=4&&i<8
+ if(i===12)return !!x.headOnly||x.slot===0&&x.g===g
+ return x.slot===i&&(x.mc||x.g===g)
+}
+export function putOn(gear,g,item,mob){
+ const next={...gear}
+ if(!mob&&item.slot===0){delete next[g+'-8'];delete next[g+'-11']}
+ if(!mob&&item.slot===2)delete next[g+'-9']
+ if(item.slot!=null)next[g+'-'+(mob?12:item.slot)]=item.id||null
+ return next
+}
+catalog.push(...creatures,...equipment,...relics)

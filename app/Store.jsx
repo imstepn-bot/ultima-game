@@ -1,22 +1,25 @@
 import {CreatureShop} from './Blocks'
 import Back from './Back'
 import {useState} from 'react'
-import {catalog,dress,slots,previewHair} from './shop'
+import {catalog,dress,slots,previewHair,equipment,fits} from './shop'
 import {wardrobe,styles} from './look'
 import Player from './Player'
 export default function Store({h,send,challenges,closet,open,skins=false}){
- const [mobs,M]=useState(skins),[group,W]=useState(skins?3:0)
+ const [mobs,M]=useState(skins),[group,W]=useState(0),[kit,K]=useState(false)
  const [cut,C]=useState(''),[dye,D]=useState(''),[hide,H]=useState(true)
  const [tab,T]=useState(0),[gender,G]=useState(h.avatar?.[4]||0),[owned,O]=useState(!!closet),[back,flip]=useState(false),[busy,B]=useState(false)
  const w=h.account
  if(!w)return <p>Caricamento…</p>
  const both=wardrobe(h.avatars),base=both[4]===gender?both:both.slice(10)
  const classic={...w.gear,[gender+'-4']:null}
+ if(tab!==2){delete classic[gender+'-8'];delete classic[gender+'-11']}
+ if(tab===2)delete classic[gender+'-9']
  const look=dress(base,classic)
  return <div className="store"><div className="funds"><b>🪙 {w.coins}</b> +50 per vittoria</div>
  {challenges?<><p>Premi automatici a fine partita. Rinnovo a mezzanotte, ora italiana.</p>{w.challenges.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali · da lunedì','Mensili · dal primo'][i]}</h3>{list.map(x=><div className="quest" key={x.title}><b>{x.title}</b><span>{x.value===x.target?'✓ +': '+'}{x.price} 🪙</span><progress max={x.target} value={x.value}/><small>{x.value} / {x.target}</small></div>)}</div>)}</>:<>
- <div className="filters skinTabs"><button aria-pressed={!mobs} onClick={()=>{M(false);O(false)}}>Classici</button><button aria-pressed={mobs} onClick={()=>{M(true);O(false)}}>Skin Minecraft</button></div>
- {mobs?<CreatureShop w={w} send={send} gender={both[4]} busy={busy} B={B} owned={owned} O={O} group={group} W={W}/>:<>
+ <div className="filters skinTabs"><button aria-pressed={!mobs} onClick={()=>{M(false);O(false)}}>Classici</button><button aria-pressed={mobs} onClick={()=>{M(true);O(false)}}>Minecraft</button></div>
+ {mobs?<><div className="filters skinTabs"><button aria-pressed={!kit} onClick={()=>K(false)}>Skin · 68</button><button aria-pressed={kit} onClick={()=>K(true)}>Equipaggiamento</button></div>
+ {kit?<Kit w={w} base={both} send={send} busy={busy} B={B}/>:<CreatureShop w={w} send={send} gender={both[4]} busy={busy} B={B} owned={owned} O={O} group={group} W={W}/>}</>:<>
  <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={i} className={gender===i?'active':''} onClick={()=>{G(i);C('');D('')}}>{l}</button>)}{closet?<button onClick={()=>open('Negozio')}>Negozio</button>:<button className={owned?'active':''} onClick={()=>O(!owned)}>I miei</button>}</div>
  {closet&&<><div className="fitting"><button className="mirror" onClick={()=>flip(!back)}>{back?<Back avatar={look}/>:<Player portrait avatar={look}/>}↻ {back?'Di fronte':'Di spalle'}</button>
  <div>{slots.slice(0,4).map((l,i)=>{
@@ -44,4 +47,33 @@ export default function Store({h,send,challenges,closet,open,skins=false}){
  <button disabled={busy||(!has&&w.coins<x.price)} onClick={async()=>{B(true);try{await send(on?'remove':has?'equip':'buy',{item:x.id})}finally{B(false)}}}>{on?'✓ Rimuovi':has?'Indossa':(w.coins<x.price?'🔒 ':'Compra ')+x.price+' 🪙'}</button></div>
  })}</div></div>:null})}</>}</>}
  </div>
+}
+
+function Kit({w,base,send,busy,B}){
+ const [normal,N]=useState(false)
+ const g=base[4],skin=w.gear[g+'-4'],mob=!!skin&&!normal
+ const display=mob?w.gear:{...w.gear,[g+'-4']:null}
+ const [rear,R]=useState(false)
+ const items=mob?catalog.filter(x=>fits(x,g,12)&&(x.mc||w.owned.includes(x.id))):equipment
+ async function apply(a,item){
+  B(true)
+  try{await send(a,{item,mob:mob&&item!==skin})}finally{B(false)}
+ }
+ return <div className="bestiary">
+ {skin&&<div className="filters"><button className={mob?'active':''} onClick={()=>N(false)}>Testa della skin</button><button className={!mob?'active':''} onClick={()=>N(true)}>Avatar normale</button></div>}
+ <div className="mobMaker">
+ {rear?<Back preview avatar={dress(base,display)}/>:<Player portrait avatar={dress(base,display)}/>}
+ <div><b>{mob?'Accessorio testa':'Equipaggiamento avatar'}</b>
+ <p>{mob?'Scegli un solo accessorio. I quattro pezzi della skin restano invariati.':'Combina casco, corazza e occhiali con una spada o un piccone. Gli acquisti valgono per entrambi i personaggi.'}</p>
+ <button onClick={()=>R(!rear)}>{rear?'Fronte':'Retro'}</button>
+ {mob&&<button disabled={busy} onClick={()=>apply('remove',skin)}>Rimuovi skin</button>}
+ </div></div>
+ {skin&&!mob&&<p>Se indossi un oggetto qui, torni al personaggio normale.</p>}
+ <div className="goods">{items.map(x=>{
+ const key=g+'-'+(mob?12:x.slot),has=w.owned.includes(x.id),on=w.gear[key]===x.id
+ const avatar=dress(base,{...display,[key]:x.id})
+ return <div key={x.id} style={{'--tint':x.kind?.startsWith('gold')?'#ffd455':'#36eccb'}}>
+ <Player portrait avatar={avatar}/><b>{x.name}</b><small>{slots[mob?12:x.slot]}</small>
+ <button disabled={busy||(!has&&w.coins<x.price)} onClick={()=>apply(on?'remove':has?'equip':'buy',x.id)}>{on?'✓ Rimuovi':has?'Indossa':(w.coins<x.price?'🔒 ':'Compra ')+x.price+' 🪙'}</button></div>
+ })}</div></div>
 }
