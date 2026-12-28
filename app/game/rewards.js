@@ -1,7 +1,7 @@
 import {wear} from '../creatures.js'
 import {earn,collect} from '../career.js'
 import {daily,purchase,record} from '../perks.js'
-import {retiredSkin} from './season.js'
+import {retiredSkin,missions,track,season} from './season.js'
 import {catalog,fits,putOn} from '../shop.js'
 const format=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'})
 export function periods(t){
@@ -9,11 +9,6 @@ export function periods(t){
  monday.setUTCDate(monday.getUTCDate()-(monday.getUTCDay()+6)%7)
  return [day,monday.toISOString().slice(0,10),day.slice(0,7)]
 }
-const goals=[
- [['games',2,25,'Completa 2 partite'],['wins',1,35,'Vinci una partita'],['calls',3,20,'Dichiara ULTIMA! 3 volte']],
- [['games',12,100,'Completa 12 partite'],['wins',5,140,'Ottieni 5 vittorie'],['modes',3,80,'Prova 3 modalità']],
- [['games',40,300,'Completa 40 partite'],['wins',15,450,'Ottieni 15 vittorie'],['multi',30,200,'Gioca 30 combinazioni']]
-]
 const retired=new Map([['mc-pick',300],['mc-sword',400],['mc-goldpick',220],['mc-goldsword',260]])
 function cleanGear(gear){
  return Object.fromEntries(Object.entries(gear||{}).filter(([k,id])=>!retiredSkin(id)&&!retired.has(id)&&!/-([567]|10)$/.test(k)))
@@ -41,31 +36,25 @@ export function wallet(data={},t=Date.now(),result){
  if(w.badges)w.badges=w.badges.filter(i=>i!==6)
  if(w.extras?.frame===11)w.extras={...w.extras,frame:0}
  if(w.career?.pass){w.career={...w.career};delete w.career.pass}
- w.periods=periods(t).map((id,i)=>{
-  const p=w.periods?.[i]?.id===id?w.periods[i]:{id,games:0,wins:0,calls:0,multi:0,modes:[]}
-  if(result){
-   p.games++;p.wins+=Number(result.win);p.calls+=result.calls||0;p.multi+=result.multi||0
-   if(!p.modes.includes(result.mode))p.modes.push(result.mode)
-  }
-  return p
- })
+ w.periods=periods(t).map((id,i)=>track(w.periods?.[i],id,result))
+ const tokens=season(w,result)
  if(result){
   let base=result.win?50:0,{bonus,completed,xp}=earn(w,result,t,w.periods[2].id)
-  w.periods.forEach((p,i)=>goals[i].forEach(([k,target,price,title])=>{
-   if(progress(p,k)>=target&&!p[k+'Paid']){p[k+'Paid']=true;bonus+=price;completed.push(title)}
+  w.periods.forEach((p,i)=>missions(p,i).forEach(({k,target,price,title,value})=>{
+   if(value>=target&&!p[k+'Paid']){p[k+'Paid']=true;bonus+=price;completed.push(title)}
   }))
   w.coins+=base+bonus
-  w.last={xp,rating:record(w,result),base,bonus,completed,match:result.match}
+  w.last={xp,winterTokens:tokens,rating:record(w,result),base,bonus,completed,match:result.match}
  }
  return w
 }
-function progress(p,k){return k==='modes'?p.modes.length:p[k]}
 export function view(w){
- return {...w,challenges:w.periods.map((p,i)=>goals[i].map(([k,target,price,title])=>({title,target,price,value:Math.min(target,progress(p,k))})))}
+ return {...w,now:Date.now(),challenges:w.periods.map((p,i)=>missions(p,i)),winterMissions:w.winter.periods?.map((p,i)=>missions(p,i,true))||[]}
 }
 export function change(w,b){
  const item=catalog.find(x=>x.id===b.item)
  if(!item)throw Error('Articolo sconosciuto')
+ if((item.winter||item.wheel)&&!w.owned.includes(item.id))throw Error('Articolo da sbloccare')
  const g=item.creature||item.mc||item.classic?(b.gender===1?1:0):item.g,mob=b.mob===true,key=g+'-'+(mob?12:item.slot)
  if(item.classic&&!mob)throw Error("Scegli una skin")
  if(mob&&(!w.gear[g+'-4']||!fits(item,g,12)||g!==(b.gender===1?1:0)))throw Error('Accessorio non compatibile')

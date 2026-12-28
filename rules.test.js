@@ -134,12 +134,12 @@ import {catalog,dress,equipped} from './app/shop.js'
 test('Premi automatici una volta per periodo, ora italiana',()=>{
  const t=Date.parse('2026-03-29T21:59Z'),match={win:true,mode:'HARD',calls:1,multi:1}
  let w=wallet({},t,match)
- assert.equal(w.coins,235)
- w=wallet(w,t,match);assert.equal(w.coins,310)
- w=wallet(w,t,match);assert.equal(w.coins,380)
+ assert.equal(w.coins,290)
+ w=wallet(w,t,match);assert.equal(w.coins,445)
+ w=wallet(w,t,match);assert.equal(w.coins,590)
  assert.deepEqual(periods(t+60000),['2026-03-30','2026-03-30','2026-03'])
- w=wallet(w,t+60000,match);assert.equal(w.coins,465)
- assert.deepEqual(view(w).challenges.map(l=>l[0].value),[1,1,4])
+ w=wallet(w,t+60000,match);assert.equal(w.coins,640)
+ assert.deepEqual(w.periods.map(p=>p.games),[1,1,4])
  assert.equal(wallet(w,Date.parse('2026-04-01')).periods[2].games,0)
 })
 test('Acquisti controllati, inventari separati e rimozione gratuita',()=>{
@@ -225,7 +225,7 @@ test('La tinta resta acquistata e indossata cambiando taglio',()=>{
  const w=wallet({coins:5000}),base=[1,1,1,0,g,0,2,0,0,0]
  const dye=catalog.find(x=>x.g===g&&x.slot===1)
  change(w,{a:'buy',item:dye.id})
- for(const cut of catalog.filter(x=>x.g===g&&x.slot===3)){
+ for(const cut of catalog.filter(x=>!x.winter&&x.g===g&&x.slot===3)){
  const old=structuredClone(w)
  const v=previewHair(base,w.gear,cut.id,dye.id,true)
  assert.equal(equipped(v,3).id,cut.id);assert.deepEqual(w,old)
@@ -351,7 +351,7 @@ test('Le nuove partite non generano più progressi Eclissi',()=>{
  let w=wallet({})
  for(let i=0;i<100;i++)w=wallet(w,Date.now(),{mode:'HARD',win:true,calls:1,multi:2,counter:1})
  assert.equal(w.eclipse,undefined);assert.equal(w.last.tokens,undefined)
- assert.equal(w.owned.length,0);assert.equal(w.career.games,100)
+ assert(!w.owned.some(id=>id.startsWith('s1-')));assert.equal(w.career.games,100)
 })
 import {chatFor} from './app/game/engine.js'
 import {daily,purchase,record,grade,goods,allowedTitle} from './app/perks.js'
@@ -562,14 +562,14 @@ test('Carriera, storico, rivalità e bonus permanenti',()=>{
  assert.equal(w.months['2026-12'].wins,23);assert.equal(w.duels.uabc.games,23)
  assert.equal(w.career.xp,23*65);assert.equal(w.badges.filter(x=>x===1).length,1)
 })
-test('Ruota una volta al giorno e vetrina con verifica sul server',()=>{
+test('Ruota ogni 24 ore e vetrina con verifica sul server',()=>{
  const day='2026-12-28',w=wallet({coins:2000})
  collect(w,{a:'spin'},day)
  assert.throws(()=>collect(w,{a:'spin'},day))
  const option=rotation(day)[0]
  assert.throws(()=>collect(w,{a:'flair',option,price:0},day))
  assert.throws(()=>collect(w,{a:'flair',option:9,price:0},day))
- collect(w,{a:'spin'},'2026-12-29')
+ collect(w,{a:'spin'},'2026-12-29',w.spin.at+86400000)
 })
 
 import {creatures} from './app/shop.js'
@@ -638,4 +638,43 @@ test('Spade e picconi rimossi e rimborsati una volta per acquisto',()=>{
  assert.deepEqual(w.gear,{'0-8':'mc-helmet'})
  assert.deepEqual(w.presets.a.gear,w.gear)
  for(const item of old)assert.throws(()=>change(w,{a:'buy',item}))
+})
+
+import {winter,knit} from './app/winter.js'
+test('Winter Pass · sessanta premi vincolati ai livelli e ai rispettivi slot',()=>{
+ const t=Date.parse('2027-01-05'),w=wallet({coins:9000},t)
+ assert.equal(new Set(winter.map(x=>x.id)).size,60)
+ for(const x of [...winter,...knit])assert.throws(()=>change(w,{a:'buy',item:x.id}))
+ for(let level=1;level<=30;level++){
+ const unlocked=wallet({winter:{tokens:level*100}},t)
+ assert.equal(unlocked.owned.length,2*level)
+ for(const x of winter.filter(y=>y.level===level)){
+ change(unlocked,{a:'equip',item:x.id})
+ assert.equal(equipped(dress([0,1,1,0,x.g,0,1,1,1,1],unlocked.gear),x.slot).id,x.id)
+ }}
+})
+test('Missioni distinte, rotazione Roma e premi una tantum',()=>{
+ const t=Date.parse('2027-01-31T22:59Z'),match={mode:'HARD',win:true,multi:8,calls:8,metrics:{turns:100,played:200}}
+ let w=wallet({},t)
+ const first=view(w)
+ for(let i=0;i<30;i++)w=wallet(w,t,{...match,mode:'M'+i%4})
+ assert.equal(w.winter.tokens,75+285+720)
+ assert.equal(w.last.winterTokens,0)
+ const next=view(wallet(w,t+60000))
+ for(const key of ['winterMissions','challenges'])for(let i=0;i<3;i++){
+ assert.notDeepEqual(first[key][i].map(x=>x.k),next[key][i].map(x=>x.k))
+ assert(next[key][i].every(x=>x.value===0))
+ }
+ const end=wallet(w,Date.parse('2027-03-20T23:00Z'),match)
+ assert(end.winter.ended);assert.equal(end.winter.tokens,w.winter.tokens)
+})
+test('Ruota · 2%, doppione e intervallo mobile',()=>{
+ const w=wallet({}),t=Date.parse('2027-01-10T22:59Z')
+ collect(w,{a:'spin'},'2027-01-10',t,()=>.01999)
+ assert(knit.every(x=>w.owned.includes(x.id)))
+ assert.throws(()=>collect(w,{a:'spin'},'2027-01-11',t+86399999))
+ collect(w,{a:'spin'},'2027-01-11',t+86400000,()=>0)
+ assert.equal(w.coins,400)
+ collect(w,{a:'spin'},'2027-01-12',t+172800000,()=>.02)
+ assert.equal(w.coins,420)
 })

@@ -390,3 +390,10 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .board .actor .toon:has(.mobFigure){scale:1.09;transform-origin:50% 40%}
 .board .backview:has(.mobFigure){bottom:0;filter:drop-shadow(0 3px 4px #16062955)}
 @media(max-width:600px){.board .actor .toon:has(.mobFigure){scale:1.15}}
+
+.frostPass{background:radial-gradient(ellipse at 70% 0%,#45c8ca65,transparent 58%),linear-gradient(125deg,#101f46,#2d4d89 56%,#755db7);border:1px solid #aff6ff;color:white}
+.winterSpark{animation:winterFloat 2.4s ease-in-out infinite;filter:drop-shadow(0 0 4px #aeeaff)}
+@keyframes winterFloat{0%,100%{opacity:.25;transform:translateY(-13px) scale(.6)}50%{opacity:1;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.winterSpark{animation:none}}
+.winterJackpot{display:flex;align-items:center;text-align:left;gap:12px;background:linear-gradient(110deg,#223d35,#151c38);border:1px solid #88df75;border-radius:16px;padding:8px 14px;margin:12px auto;max-width:350px;color:#ceff94}
+.winterJackpot .toon{width:85px;flex:none}

@@ -46,19 +46,26 @@ function unlock(w,id){
  const ids=w.flair??=[]
  if(!ids.includes(id))ids.push(id)
 }
-export function collect(w,b,day){
+export function spinReady(spin,day,now){
+ return spin?.at!=null?spin.at+86400000:spin?.day===day?now+1:0
+}
+export function collect(w,b,day,now=Date.now(),random=Math.random){
  w.extras??={}
  if(b.a==='podium'){unlock(w,9);return}
  if(b.a==='spin'){
-  if(w.spin?.day===day)throw Error('Giro già usato')
-  const i=Math.floor(Math.random()*prizes.length)
+  if(spinReady(w.spin,day,now)>now)throw Error('Giro già usato')
+  const roll=random(),i=roll<.02?7:Math.floor((roll-.02)/.98*prizes.length)
   let amount=prizes[i]
-  if(i===7){
+  if(roll<.02){
+   const ids=['lime-knit-0','lime-knit-1']
+   if(ids.every(id=>w.owned.includes(id)))amount=250
+   else {for(const id of ids)if(!w.owned.includes(id))w.owned.push(id);amount='Dispetto di Natale'}
+  }else if(i===7){
    if(w.flair?.includes(11))amount=150
    else unlock(w,11)
   }
   if(typeof amount==='number')w.coins+=amount
-  w.spin={day,i,label:typeof amount==='number'?amount+' monete':flair[11][1]}
+  w.spin={day,i,at:now,label:roll<.02&&typeof amount==="string"?amount:typeof amount==='number'?amount+' monete':flair[11][1]}
   return
  }
  if(b.a==='preset'){

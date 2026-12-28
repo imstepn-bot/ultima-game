@@ -33,14 +33,14 @@ export default function Store({h,send,challenges,closet,open,skins=false}){
  <select value={tab===1?cut:dye} onChange={e=>tab===1?C(e.target.value):D(e.target.value)}>
  <option value="">Come indossato</option>
  <optgroup label="Base">{(tab===1?styles[gender][6]:['Nero','Castano','Biondo','Ramato','Viola','Rosa','Argento','Blu']).map((name,i)=><option key={i} value={'base-'+i}>{name}</option>)}</optgroup>
- <optgroup label="Negozio">{catalog.filter(x=>!x.level&&x.g===gender&&x.slot===(tab===1?3:1)).map(x=><option key={x.id} value={x.id}>{x.name}{w.owned.includes(x.id)?' ✓':''}</option>)}</optgroup>
+ <optgroup label="Negozio">{catalog.filter(x=>!x.level&&!x.wheel&&x.g===gender&&x.slot===(tab===1?3:1)).map(x=><option key={x.id} value={x.id}>{x.name}{w.owned.includes(x.id)?' ✓':''}</option>)}</optgroup>
  </select></label>
  <label><input type="checkbox" checked={hide} onChange={()=>H(!hide)}/> Nascondi accessori in anteprima</label>
  <small>Prova gratis. Una tinta vale per tutti i tagli del personaggio. Il prezzo si riferisce solo all’articolo nella scheda.</small></div>}
- {owned&&!catalog.some(x=>!x.level&&x.g===gender&&x.slot===tab&&w.owned.includes(x.id))&&<p>Ancora nessun acquisto in questa categoria.</p>}
+ {owned&&!catalog.some(x=>!x.level&&!x.wheel&&x.g===gender&&x.slot===tab&&w.owned.includes(x.id))&&<p>Ancora nessun acquisto in questa categoria.</p>}
  {slots.slice(0,4).map((label,i)=>{
  if(tab!==i)return null
- const items=catalog.filter(x=>!x.level&&x.g===gender&&x.slot===i&&(!owned||w.owned.includes(x.id))).sort((a,b)=>a.price-b.price)
+ const items=catalog.filter(x=>!x.level&&!x.wheel&&x.g===gender&&x.slot===i&&(!owned||w.owned.includes(x.id))).sort((a,b)=>a.price-b.price)
  return items.length?<div key={i}><h3>{label}</h3><div className="goods">{items.map(x=>{
  const mob=i===0&&gender===both[4]&&!!w.gear[gender+'-4'],key=gender+'-'+(mob?12:i),on=w.gear[key]===x.id,has=w.owned.includes(x.id)
  return <div key={x.id} style={{'--tint':x.color}}><Player portrait avatar={i===1||i===3?previewHair(base,classic,i===1?cut:x.id,i===1?x.id:dye,hide):dress(base,{...(mob?w.gear:classic),[key]:x.id})}/><b>{x.name}</b>{i===1&&<i className="dye" style={{background:'linear-gradient(100deg,'+x.color+','+(x.accent||x.color)+')'}}/>}

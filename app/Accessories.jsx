@@ -1,7 +1,9 @@
+import {Cap} from './Winter.jsx'
 import {Regalia} from './Atelier'
 export default function Accessories({item,back=false}){
  if(!item)return null
  const {g,variant:v}=item
+ if(item.winter)return <Cap item={item} back={back}/>
  if(item.level)return <Regalia item={item} back={back}/>
  const c=item.color
  const mirror=fn=>[0,1].map(i=><g key={i} transform={i?'translate(220 0) scale(-1 1)':''}>{fn(i)}</g>)
