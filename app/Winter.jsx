@@ -5,6 +5,7 @@ function Star({x=110,y=180,r=14,c='white'}){
 }
 export function Cap({item,back}){
  const {level:n,g}=item,c=g?lilac:n>=16?fire:ice
+ if(n===23)return <WinterHead g={g} back={back}/>
  if(n===4&&g||n===19)return <g><path d="M34 89C15 -19 205 -19 186 89" fill="none" stroke={n===4?'white':navy} strokeWidth="11"/><Pair><rect x="17" y="61" width="36" height="55" rx="17" fill={n===4?'#ede7ff':navy}/><Star x={35} y={88} r={13} c={n===4?'#8f62cc':ice}/></Pair>{!g&&!back&&<path d="M186 98Q187 131 131 129h-9" fill="none" strokeWidth="6"/>}</g>
  if(n===6||n===24)return <g><path fill={n===6?(g?'#a16aea':'#667795'):navy} d={g||back?'M41 122Q110 157 179 122L183 155Q110 195 37 155Z':'M46 96L110 113L174 96L162 146L110 166L58 146Z'}/>{g?<><path d="M48 143Q117 178 172 142" stroke={ice} fill="none"/><Star y={151} r={11}/></>:!back&&<path d="M60 116L78 143L82 122L98 142L104 126L117 143L127 123L140 145L159 115L110 129Z" fill="white" strokeWidth="1"/>}</g>
  if(n===7)return <g><circle cx="158" cy="43" r="20" fill="#8061ad"/><Star x={158} y={43} r={23}/><path d="M158 60l-6 15 6 8 6-8Z" fill={ice}/></g>
@@ -23,12 +24,13 @@ export function Cap({item,back}){
 }
 export function Coat({item,back}){
  const {level:n,g,wheel}=item
- const c=wheel?'#99dc38':g?lilac:n>15?fire:ice
- const base=wheel?'#56971c':g?({8:'#fff8eb',9:'#966ae4',14:'#7d69d8',15:'#efefff',21:'#cddafe',22:'#c597eb',28:'#353754',30:'#e8faff'})[n]:({9:'#5183ac',25:fire,28:fire})[n]||navy
+ const c=wheel?'#fff2d6':g?lilac:n>15?fire:ice
+ const base=wheel?'#bd1738':g?({8:'#fff8eb',9:'#966ae4',14:'#7d69d8',15:'#efefff',21:'#cddafe',22:'#c597eb',28:'#353754',30:'#e8faff'})[n]:({9:'#5183ac',25:fire,28:fire})[n]||navy
  return <g transform={back?'translate(0 -38)':undefined}>
  <path fill={base} d="M4 215Q6 142 58 135L76 126H144L162 135Q214 142 216 215Z"/>
  <Pair><path d="M54 161L45 213M13 180L47 190" fill="none" stroke={c} strokeWidth="7"/></Pair>
- {wheel&&<><path fill="#d73543" d="M48 135Q110 192 172 135L158 126H62Z"/><path fill="white" d="M17 176L41 162L64 180L84 169L110 187L136 169L156 180L179 162L203 176L208 190L177 176L157 194L134 183L110 203L86 183L63 194L43 176L12 190Z"/><Star y={179} r={13} c="#bc2428"/></>}
+ {!wheel&&<Tailoring n={n} g={g} c={c} back={back}/>}
+ {wheel&&<Holiday/>}
  {n===7&&<><path fill="#374361" d="M33 147L42 106L110 141L178 106L187 147L110 179Z"/><path fill="white" d="M30 154L75 169L48 168L62 181L37 172L45 186Z"/></>}
  {n===8&&<><path d="M24 161L63 185L110 163L157 185L196 161M17 187L62 207L110 188L158 207L203 187" stroke={g?lilac:'white'} strokeWidth="8" fill="none"/><Star c={g?'#7850b5':ice} r={22} y={181}/></>}
  {(n===9||n===21)&&<><path d="M34 145L24 108L110 145L196 108L186 145L110 172Z" fill={c}/><Pair><path d="M87 153V184" stroke="white" strokeWidth="5"/></Pair>{g&&<path d="M59 208L93 175L108 193L131 170L160 208Z" fill={navy}/>}</>}
@@ -39,9 +41,6 @@ export function Coat({item,back}){
  {n===14&&g&&<><path d="M25 167L5 214L61 208L81 175M194 167L215 214L160 208L139 175" fill="#935bf4"/><Star x={40} y={191}/><Star x={176} y={191}/></>}
  {n===30&&<><path d="M11 211L73 145L96 167L153 142L205 208L148 180L90 211L70 183Z" fill={c}/><path d="M13 201L88 161L107 189L182 157" stroke={g?navy:'#21f6ef'} strokeWidth="10" fill="none"/><path d="M44 145L72 209M175 145L164 209" stroke={navy} strokeWidth="13"/><path d="M44 145L72 209M175 145L164 209" stroke="#8495b5" strokeWidth="3"/><path d="M110 154V210" stroke="white"/><Star x={148} y={191} c="#ffcb44"/></>}
  </g>
-}
-export function Boots({item}){
- return <g stroke={navy} strokeWidth="4"><Pair><path fill="#35405d" d="M40 215H110V283H43Z"/><path fill={item.g?lilac:navy} d="M30 246H100V310H8V286L32 270Z"/><path d="M34 258H95M33 272H92M10 300H97" stroke={item.g?'white':fire} strokeWidth="8"/></Pair></g>
 }
 export function Aura({item,back}){
  if(!item)return null
@@ -54,3 +53,63 @@ export function Aura({item,back}){
  </g>
 }
 export function Arm(){return <g fill="#4a95c7" stroke={navy} strokeWidth="3"><path d="M12 212L25 154L48 149L68 170L61 212Z"/><path fill={ice} d="M12 188L37 166L65 187L38 181ZM20 200L41 186L62 199Z"/></g>}
+
+export function Grinch({back}){
+ return <g stroke="#274424" strokeWidth="2.6" strokeLinejoin="round">
+ <path fill="#79b335" d="M97 39Q117 30 88 4Q109 8 111 23Q113 1 143 4Q120 9 118 26Q127 13 147 17Q119 22 123 40Z"/>
+ <path fill="#83bd35" d="M109 24Q56 24 42 70L32 65L36 79L17 84L25 90L11 103L28 102L16 116L38 114Q50 145 87 150L110 161L133 150Q170 145 182 114L204 116L192 102L209 103L195 90L203 84L184 79L188 65L178 70Q164 24 109 24Z"/>
+ {!back&&<>
+ <path fill="#b9dd40" stroke="none" d="M110 32Q165 37 174 86L190 98L176 99L181 109Q150 143 110 147Q70 143 39 109L44 99L30 98L46 86Q55 37 110 32"/>
+ <ellipse cx="110" cy="111" rx="51" ry="25" fill="#dfea58" stroke="none"/>
+ <Pair>
+ <path d="M50 70Q73 59 104 85Q101 101 70 95Q51 91 50 70" fill="#fffada"/>
+ <circle cx="87" cy="83" r="10" fill="#358447"/><circle cx="88" cy="83" r="6" fill="#10251d"/><circle cx="85" cy="80" r="2.6" fill="white" stroke="none"/>
+ <path d="M39 54L56 58L45 47Q80 49 109 83Q89 78 71 69L48 71L56 64Z" fill="#295d21"/>
+ <path d="M54 56Q69 57 88 70" stroke="#699b31" fill="none"/>
+ <path d="M39 92L51 89M48 99L57 95" stroke="#8bb032"/>
+ </Pair>
+ <path fill="#438434" d="M98 103C97 90 123 90 122 103L110 110Z"/>
+ <path d="M78 132Q102 107 144 135" fill="none" stroke="#4d5320" strokeWidth="4"/>
+ <path d="M79 139Q103 122 132 137" stroke="#9abc39" fill="none"/>
+ </>}
+ </g>
+}
+function WinterHead({g,back}){
+ if(g)return <g transform="translate(152 37) rotate(12)" stroke="#443876" strokeWidth="2.5">
+ <path fill="#8160c7" d="M-9 4L-30 47L-14 40L-5 50L0 9L17 46L23 34L34 36L9 2Z"/>
+ <path fill="#ac90ff" d="M0 -3Q-51 -53 -45 -8T0 8Q46 40 43 -5T0 -3"/>
+ <path d="M-39 -19L-5 0L-37 13M37 -19L5 0L37 13" fill="#80efff" stroke="#fff"/>
+ <circle r="14" fill="#586bcf"/><Star x={0} y={0} r={13}/>
+ </g>
+ return <g stroke="#17233b"><Pair><path d="M36 58L31 4L83 28Z" fill="#485773"/><path d="M42 40L40 17L61 29Z" fill={ice}/></Pair>
+ <path fill="#304461" d="M20 97L27 47Q44 10 110 10Q176 10 193 47L200 97L180 86L172 108L160 61H60L48 108L40 86Z"/>
+ <Pair><path fill="#dcecff" d="M29 53L54 29L45 49L79 33L110 64L58 65L43 82L42 61Z"/>{!back&&<path d="M67 30L101 49L77 46Z" fill={ice}/>}</Pair>
+ <path fill="#162137" d="M97 55H123L110 68Z"/></g>
+}
+function Holiday(){
+ return <g strokeWidth="2">
+ <path d="M46 135Q110 198 174 135L152 125H68Z" fill="#135445"/>
+ <path d="M47 140Q110 204 173 140" stroke="#fff2d6" fill="none" strokeWidth="6"/>
+ <Pair><path d="M20 165L74 184L63 211L9 192Z" fill="#135445"/><path d="M23 171L32 183L47 178L54 192L68 188" fill="none" stroke="#fff7d9" strokeWidth="4"/><Star x={43} y={153} r={9}/><Star x={81} y={192} r={8}/></Pair>
+ <path fill="#116452" stroke="#fffae4" d="M110 167L95 185H102L89 198H99L86 209H134L121 198H131L118 185H125Z"/>
+ <Star y={168} r={10} c="#ffdd70"/><path stroke="#ffdd70" d="M100 191L116 186M122 196L99 202"/>
+ {[100,110,120].map(x=><circle key={x} cx={x} cy={x===110?185:204} r="3" fill="white" stroke="none"/>)}
+ </g>
+}
+function Tailoring({n,g,c,back}){
+ const dark=g?'#342751':'#0a1429'
+ return <g strokeWidth="2">
+ <Pair>
+ <path d="M4 214Q6 171 33 151L51 152L28 171L43 168L20 202L53 191L48 215Z" fill={dark} opacity=".42" stroke="none"/>
+ <path d="M19 170L44 149L69 147" stroke="#ffffff99" strokeWidth="4" fill="none"/>
+ <path d="M54 167L45 213" stroke="#ffffff88" strokeDasharray="2 4" fill="none"/>
+ </Pair>
+ {n===8&&<><path d="M46 145L54 125H166L174 145Q110 183 46 145" fill={g?'#d3b8f5':'#3e5b7c'}/>{Array.from({length:13},(_,i)=><path key={i} d={'M'+(53+i*9.5)+' 134l'+(i-6)+' '+(17-Math.abs(6-i))} stroke="#ffffff99"/>)}<Pair><Star x={39} y={182} r={9} c={g?'#6a51a0':ice}/></Pair></>}
+ {n===22&&<Pair>{[0,1,2].map(i=><path key={i} d={'M16 '+(157+21*i)+'q24 -12 82 2'} stroke={g?'#ffeaff':'#7698b6'} strokeWidth="5" fill="none"/>)}</Pair>}
+ {(n===28||n===22)&&<Pair><path d="M37 141L28 112L63 117L110 153L94 173Z" fill={g?'#9c7dc9':'#1f3345'}/><path d="M32 126L90 165" stroke={g?ice:fire} strokeWidth="4"/></Pair>}
+ {n===21&&!g&&<Pair><path d="M8 215Q0 161 45 144L55 161L38 215Z" fill="#ecf1f8"/><path d="M10 178L44 189M9 188L42 199" stroke={fire} strokeWidth="6"/></Pair>}
+ {n===25&&<><path d="M33 140L110 180L187 140L140 128H80Z" fill={navy}/><Pair><path d="M14 174L55 192M8 194L51 210" stroke="white" strokeWidth="8"/></Pair></>}
+ {n===30&&<Pair><path d="M41 147L17 106L49 115L94 148L84 169Z" fill={g?'#9483d2':fire}/><path d="M32 123L79 160" stroke="white" strokeWidth="4"/></Pair>}
+ {n===7&&<path fill="#99afcf" d="M22 172L81 208L95 200L40 169Z"/>}
+ </g>
+}

@@ -60,7 +60,8 @@ export function closetGroup(item,owned){
 
 export function coversHair(hat,a){
  if(!hat)return a===9
- if(hat.winter)return hat.g?[5,20,25].includes(hat.level):[4,5,13,18,20].includes(hat.level)
+ if(hat.wheel)return true
+ if(hat.winter)return hat.g?[5,20,25].includes(hat.level):[4,5,13,18,20,23].includes(hat.level)
  if(hat.level)return !hat.g&&[12,30].includes(hat.level)
  return [2,6,9,12].includes(hat.variant)||(!hat.g&&hat.variant===13)
 }

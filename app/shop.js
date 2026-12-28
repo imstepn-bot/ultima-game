@@ -1,7 +1,7 @@
-import {winter,knit} from './winter.js'
+import {winter,holidaySet} from './winter.js'
 import {species} from './creatures.js'
 import {full,styles} from "./look.js"
-export const slots=['Accessori','Tinte','Abiti','Tagli','Skin',null,null,null,'Casco','Corazza',null,'Occhiali','Testa skin','Occhi','Effetti','Scarpe','Guanti']
+export const slots=['Accessori','Tinte','Abiti','Tagli','Skin',null,null,null,'Casco','Corazza',null,'Occhiali','Testa skin','Occhi','Effetti',null,'Guanti']
 export const catalog=[
  ['Visore laser','Orecchie cyber',100,'#36f5ff'],
  ['Corna di lava','Diadema lunare',280,'#ffa446'],
@@ -89,4 +89,4 @@ export const classics=styles.flatMap((style,g)=>style[3].slice(1).map((name,i)=>
  id:'classic-'+g+'-'+(i+1),name,classic:true,g,a:i+1,slot:12,price:0
 })))
 export const ornaments=(g,w)=>catalog.filter(x=>fits(x,g,12)&&(x.classic||x.mc||w.owned.includes(x.id)))
-catalog.push(...creatures,...classics,...equipment,...winter,...knit)
+catalog.push(...creatures,...classics,...equipment,...winter,...holidaySet)

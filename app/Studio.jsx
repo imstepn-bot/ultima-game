@@ -9,7 +9,7 @@ import Back from './Back'
 const sections=[
  ['Testa',[[6,'Tagli capelli',3],[1,'Tinte capelli',1,hairs],[3,'Accessori testa',0]]],
  ['Viso',[[5,'Tipi di viso'],[0,'Pelle',null,tones],[9,'Occhi',null,eyes]]],
- ['Busto',[[7,'Abiti',2],[2,'Tessuti',2,shirts],[8,'Sfondi',null,backgrounds],[10,'Effetti',14,[]],[11,'Scarpe',15,[]],[12,'Guanti',16,[]]]]
+ ['Busto',[[7,'Abiti',2],[2,'Tessuti',2,shirts],[8,'Sfondi',null,backgrounds],[10,'Effetti',14,[]],[12,'Guanti',16,[]]]]
 ]
 const eyeNames=['Castani','Azzurri','Verdi','Viola','Ambra']
 function Choices({labels,current,choose,group}){
@@ -27,7 +27,7 @@ export function Studio({h,send,open}){
  const selected=field===9?eyeColor(v[9]):v[field]
  const basics=(palette||styles[g][field]).map((name,i)=>({name,i,base:true,slot}))
  const earned=catalog.filter(x=>x.g===g&&(x.winter||x.wheel)&&w.owned.includes(x.id))
- const base=[...earned.filter(x=>field===9?x.slot===13:field===7?x.slot===2:field===10?x.slot===14:field===11?x.slot===15:field===12?x.slot===16:field!==2&&slot!=null&&slot===x.slot),...basics]
+ const base=[...earned.filter(x=>field===9?x.slot===13:field===7?x.slot===2:field===10?x.slot===14:field===12?x.slot===16:field!==2&&slot!=null&&slot===x.slot),...basics]
  const mine=catalog.filter(x=>(x.mc||x.creature||x.g===g)&&closetGroup(x,w.owned)==='Acquistati')
  const lists={Base:base,Acquistati:mine.filter(x=>!x.creature&&!x.wheel),'Winter Pass':earned.filter(x=>x.winter),Skin:mine.filter(x=>x.creature)}
  const skin=gear[g+'-4']
@@ -45,7 +45,7 @@ export function Studio({h,send,open}){
  return <div className="studioGrid"><div className="doll">
  <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={i} className={g===i?'active':''} onClick={()=>V(edit(v,4,i))}>{l}</button>)}</div>
  <div className="stage" style={{'--bg':backgrounds[v[8]]}}>{side===1?<Back avatar={look}/>:<Player portrait={side===0} count={5} avatar={look}/>}</div>
- {(gear[g+'-4']?[12]:[8,9,11,13,14,15,16]).map(k=>gear[g+'-'+k]&&<button key={k} onClick={()=>{const next={...gear};delete next[g+'-'+k];U(next)}}>× {slots[k]}</button>)}
+ {(gear[g+'-4']?[12]:[8,9,11,13,14,16]).map(k=>gear[g+'-'+k]&&<button key={k} onClick={()=>{const next={...gear};delete next[g+'-'+k];U(next)}}>× {slots[k]}</button>)}
  {gear[g+'-4']&&<button onClick={()=>{U(wear(gear,g,null));H(false)}}>Rimuovi skin</button>}<div className="filters">{['Fronte','Retro','Tavolo'].map((l,i)=><button key={i} className={side===i?'active':''} onClick={()=>S(i)}>{l}</button>)}</div>
  <div className="filters"><button onClick={()=>{V(wardrobe(h.avatars));U(w.gear)}}>Ripristina</button><button className="saveLook" disabled={busy} onClick={async()=>{B(true);try{await send('style',{look:v,gear})}finally{B(false)}}}>Salva look</button></div>
  <details className="rulebox"><summary>Completi salvati</summary>{[0,1,2].map(i=>{

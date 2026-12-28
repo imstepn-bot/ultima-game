@@ -1,8 +1,8 @@
-import {Coat,Boots,Arm,Aura} from './Winter.jsx'
+import {Coat,Arm,Aura} from './Winter.jsx'
 import {Helmet,Plate,Glasses} from './Diamond'
 import Creature from './Blocks'
 import {Extra,Prism,Regalia} from './Atelier'
-import {Trim,HatFit} from './Wardrobe'
+import {Finish,Trim,HatFit} from './Wardrobe'
 import {useId} from 'react'
 import Accessories from './Accessories'
 import {equipped} from './shop'
@@ -36,7 +36,7 @@ return <svg className={preview?"toon":"backview"}  viewBox="0 0 220 166" aria-la
  ][o]} strokeWidth={!suit&&!g&&[1,3,7,8].includes(o)?18:o===6?12:5} strokeDasharray={!suit&&g&&o===1?'3 7':undefined}/>}
 </g>
 {!g&&!suit&&o===0&&<path d="M51 116Q110 200 169 116L145 100H75Z" fill={coat}/>}
-{!armor&&(suit?.winter||suit?.wheel)&&<Coat item={suit} back/>}{armor&&<Plate back/>}<rect x="83" y="86" width="54" height="45" rx="18" fill={skin}/>
+{!armor&&!suit?.winter&&!suit?.wheel&&<Finish back clip={id+"body"} g={g} color={coat} style={suit?.variant??o}/>}{!armor&&(suit?.winter||suit?.wheel)&&<Coat item={suit} back/>}{armor&&<Plate back/>}<rect x="83" y="86" width="54" height="45" rx="18" fill={skin}/>
 <rect x="46" y="67" width="128" height="32" rx="16" fill={skin}/>
 <g clipPath={fit}>{fitted&&!g?<path d="M44 47H176L171 93Q167 111 139 121Q110 132 81 121Q53 111 49 93Z" fill={hair}/>:<><Trim g={g} cut={cut} paint={!dye?.winter&&dye?.level>=15?'url(#'+id+')':hair}/>
 {!fitted&&g===1&&cut===4&&[53,167].map(x=><circle key={x} cx={x} cy="38" r="29" fill={hair}/>)}

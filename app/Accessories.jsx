@@ -1,8 +1,9 @@
-import {Cap} from './Winter.jsx'
+import {Cap,Grinch} from './Winter.jsx'
 import {Regalia} from './Atelier'
 export default function Accessories({item,back=false}){
  if(!item)return null
  const {g,variant:v}=item
+ if(item.wheel)return <Grinch back={back}/>
  if(item.winter)return <Cap item={item} back={back}/>
  if(item.level)return <Regalia item={item} back={back}/>
  const c=item.color

@@ -397,3 +397,8 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 @media(prefers-reduced-motion:reduce){.winterSpark{animation:none}}
 .winterJackpot{display:flex;align-items:center;text-align:left;gap:12px;background:linear-gradient(110deg,#223d35,#151c38);border:1px solid #88df75;border-radius:16px;padding:8px 14px;margin:12px auto;max-width:350px;color:#ceff94}
 .winterJackpot .toon{width:85px;flex:none}
+.winterShortcuts{display:grid;grid-template-columns:1fr 1.15fr;gap:8px;margin:0 0 10px}
+.winterShortcuts .passOpen{margin:0}
+.wheelShortcut{background:linear-gradient(130deg,#882660,#53246e);color:#fff3ce;border:1px solid #ffc96caa;font-weight:900;padding:8px;border-radius:12px}
+.wheelShortcut span{color:#ffdc76;font-size:20px;vertical-align:middle}
+@media(max-width:550px){.winterShortcuts{grid-template-columns:1fr}}

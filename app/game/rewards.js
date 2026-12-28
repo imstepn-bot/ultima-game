@@ -11,7 +11,7 @@ export function periods(t){
 }
 const retired=new Map([['mc-pick',300],['mc-sword',400],['mc-goldpick',220],['mc-goldsword',260]])
 function cleanGear(gear){
- return Object.fromEntries(Object.entries(gear||{}).filter(([k,id])=>!retiredSkin(id)&&!retired.has(id)&&!/-([567]|10)$/.test(k)))
+ return Object.fromEntries(Object.entries(gear||{}).filter(([k,id])=>!retiredSkin(id)&&!retired.has(id)&&!/-([567]|10|15)$/.test(k)))
 }
 export function wallet(data={},t=Date.now(),result){
  const w={coins:150,owned:[],gear:{},...data}

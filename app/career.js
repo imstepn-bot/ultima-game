@@ -1,3 +1,4 @@
+import {holidaySet} from './winter.js'
 export const milestones=[
  ['games',10,100,'Primi passi'],['wins',5,150,'Cinque vittorie'],['wins',25,500,'Veterano'],['wins',100,1500,'Centenario'],['mvp',10,350,'Fuoriclasse'],['played',500,400,'Mano veloce']
 ]
@@ -57,9 +58,9 @@ export function collect(w,b,day,now=Date.now(),random=Math.random){
   const roll=random(),i=roll<.02?7:Math.floor((roll-.02)/.98*prizes.length)
   let amount=prizes[i]
   if(roll<.02){
-   const ids=['lime-knit-0','lime-knit-1']
+   const ids=holidaySet.map(x=>x.id)
    if(ids.every(id=>w.owned.includes(id)))amount=250
-   else {for(const id of ids)if(!w.owned.includes(id))w.owned.push(id);amount='Dispetto di Natale'}
+   else {for(const id of ids)if(!w.owned.includes(id))w.owned.push(id);amount='Maschera del Grinch + maglione Natale alpino'}
   }else if(i===7){
    if(w.flair?.includes(11))amount=150
    else unlock(w,11)

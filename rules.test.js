@@ -678,3 +678,27 @@ test('Ruota · 2%, doppione e intervallo mobile',()=>{
  collect(w,{a:'spin'},'2027-01-12',t+172800000,()=>.02)
  assert.equal(w.coins,420)
 })
+test('Premio 23 intero per entrambi, compatibile con i vecchi look',()=>{
+ const w=wallet({winter:{tokens:2300},gear:{'0-15':'winter27-0-23'},presets:{a:{gear:{'1-15':'winter27-1-23'}}}})
+ assert.deepEqual(w.gear,{})
+ assert.deepEqual(w.presets.a.gear,{})
+ assert(!catalog.some(x=>x.slot===15||/boots|scarpe|pantaloni/i.test(x.name)))
+ for(const g of [0,1]){
+ const id='winter27-'+g+'-23'
+ assert(w.owned.includes(id))
+ change(w,{a:'equip',item:id})
+ assert.equal(w.gear[g+'-0'],id)
+ }
+})
+test('Il giro raro consegna maschera e maglione insieme anche a chi aveva il maglione',()=>{
+ for(const owned of [[],knit.map(x=>x.id)]){
+ const w=wallet({owned})
+ collect(w,{a:'spin'},'2026-12-28',100000000,()=>0.01)
+ assert.equal(new Set(w.owned).size,4)
+ assert.equal(w.owned.length,4)
+ for(const g of [0,1])for(const [slot,prefix] of [[0,'grinch-mask-'],[2,'lime-knit-']]){
+ change(w,{a:'equip',item:prefix+g})
+ assert.equal(w.gear[g+'-'+slot],prefix+g)
+ }
+ }
+})

@@ -146,3 +146,24 @@ function Street({o,ink,paint,skin,clip}){
  {o===12&&<>{pair(<><path d="M29 166L76 138L80 151L40 177Z"/><path d="M8 179L37 194M5 190L34 205" stroke="#ffd274" strokeWidth="5"/>{[177,192,207].map(y=><circle key={y} cx="87" cy={y} r="5" fill="#ffcf61"/>)}</>)}<path d="M110 152V218" stroke={ink} strokeWidth="4"/><path d="M147 171H169V184L158 195L147 184Z" fill="#fd625c"/></>}
  </g><path d={body} fill="none"/></g>
 }
+
+export function Finish({clip,g,color,style,back=false}){
+ const ink=trimColor(color),accent=ink==='#17132b'?'#ffcd68':g?'#fab5e1':'#67edff'
+ const seam=style%4
+ return <g clipPath={'url(#'+clip+')'} stroke="none">
+ <g transform={back?'translate(0 -38)':undefined}>
+ {[0,1].map(i=><g key={i} transform={i?'translate(220 0) scale(-1 1)':''}>
+ <path fill="#130c2f42" d="M0 148L32 165L14 202L45 184L34 204L54 194L48 219H0Z"/>
+ <path fill="none" stroke="#fff6" strokeWidth="4" d={g?'M22 179Q27 161 55 154':'M16 178L42 151L65 146'}/>
+ <path fill="none" stroke={ink} opacity=".7" strokeWidth="1.5" strokeDasharray="3 4" d={g?'M62 149Q44 168 58 215':'M50 147L62 213'}/>
+ {seam===0&&<path d="M19 157L49 177L35 181L50 201L7 173Z" fill={accent}/>}
+ {seam===1&&<path d="M10 178L48 193M10 188L48 203" fill="none" stroke={accent} strokeWidth="4"/>}
+ {seam===2&&<path d="M8 155L47 142L38 178L13 195Z" fill={ink} opacity=".85"/>}
+ {seam===3&&<path d="M21 211L33 187L33 203L46 188L39 215Z" fill={accent}/>}
+ </g>)}
+ {!back&&style!==3&&<g transform={g?'translate(148 176)':'translate(151 177)'}>
+ {g?<><path fill={ink} d="M0 -12Q2 -2 12 0Q2 2 0 12Q-2 2 -12 0Q-2 -2 0 -12"/><circle fill={accent} r="3"/><circle fill={ink} cx="11" cy="-9" r="2.5"/></>:<><path d="M-11 -9H11V4L0 12L-11 4Z" fill={ink}/><path d="M-7 3L-2 -5L2 1L5 -3L8 3Z" fill={accent}/></>}
+ </g>}
+ <path d="M32 211H188" stroke={ink} opacity=".42" strokeWidth="2" strokeDasharray="4 3"/>
+ </g></g>
+}

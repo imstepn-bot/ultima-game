@@ -1,11 +1,11 @@
-import {Coat,Boots,Arm,Aura} from './Winter.jsx'
+import {Coat,Arm,Aura} from './Winter.jsx'
 import {Helmet,Plate,Glasses} from './Diamond'
 import Creature from './Blocks'
 import {backs} from './perks'
 import {Face,Prism,Regalia} from './Atelier'
 import Accessories from './Accessories'
 import {equipped} from './shop'
-import {Clothing,Hair,Extras,Trim,HatFit} from './Wardrobe'
+import {Finish,Clothing,Hair,Extras,Trim,HatFit} from './Wardrobe'
 import {useId} from 'react'
 import {tones,hairs,shirts,eyes,eyeColor,eyeShape,full,coversHair} from './look'
 function shade(color,factor){
@@ -13,22 +13,22 @@ return '#'+color.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*factor).
 }
 export default function Player({mood,avatar,deck=0,index=0,count=5,portrait=false,garment=false}){
 const [s,h,c,a,g,f,baseCut,outfit,bg,eye]=avatar?full(avatar):[index%4,index%4,index%5,0,index%2,index%3,index%5,index%4,0,index%5],skin=tones[s],cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||(equipped(avatar,3)?.winter?equipped(avatar,3).color:hairs[h]),coat=suit?.color||shirts[c],id='toon'+useId().replace(/:/g,'')
-const special=equipped(avatar,13),boots=portrait&&!garment&&!equipped(avatar,4)&&equipped(avatar,15)
+const special=equipped(avatar,13)
 const shape=special?(g?1:2):eyeShape(eye),iris=special?(g?'#9061ff':'#33dbff'):eyes[eyeColor(eye)]
 let long=g===1&&[1,2,3,14,15,18].includes(cut);let ref=k=>'url(#'+id+k+')'
 const dye=equipped(avatar,1),mob=equipped(avatar,4)
 const helmet=equipped(avatar,8),armor=equipped(avatar,9),glasses=equipped(avatar,11)
  const fitted=!!helmet||(!glasses&&coversHair(hat,a)),fit=fitted?'url(#'+id+'fit)':undefined
-return <svg viewBox={boots?"0 0 220 314":garment?'0 119 220 104':'0 0 220 222'} className="toon">
+return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 <defs>{[skin,hair,coat].map((v,i)=>i===1&&!dye?.winter&&dye?.level>=15?<Prism key={i} item={dye} id={id+i}/>:<linearGradient key={i} id={id+i} x1="0" x2="0" y1="0" y2="1"><stop stopColor={v}/><stop offset="60%" stopColor={v}/><stop offset="100%" stopColor={(i===1&&equipped(avatar,1)?.accent)||shade(v,[.88,.75,.80][i])}/></linearGradient>)}</defs>
 <g stroke="#201025" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-{boots&&<Boots item={boots}/>}{mob?<Creature ornament={equipped(avatar,12)} item={mob} playing={!portrait&&count>0}/>:<><g clipPath={fit}><Trim g={g} cut={cut} paint={ref(1)}/>
+{mob?<Creature ornament={equipped(avatar,12)} item={mob} playing={!portrait&&count>0}/>:<><g clipPath={fit}><Trim g={g} cut={cut} paint={ref(1)}/>
 {g===1&&cut===0&&<path d="M42 61Q17 95 39 134L181 134Q203 95 178 61" fill={ref(1)}/> }
 {!fitted&&g===1&&cut===4&&<g fill={ref(1)}><circle cx="48" cy="41" r="31"/><circle cx="172" cy="41" r="31"/></g>}
 {long&&<path d="M56 59Q14 156 28 204L54 190 170 205Q201 135 162 44" fill={ref(1)}/>}
 </g><Clothing custom={!suit&&!g} color={coat} g={g} outfit={suit?.level?4:suit?([1,4,0,2,3,1,2,4,3,0,2,5,6,2][suit.variant]):outfit} paint={ref(2)} skin={skin} clip={id+"coat"}/>
 {suit?.winter||suit?.wheel?<Coat item={suit}/>:suit?.level?<Regalia item={suit}/>:suit?.variant>=2&&<g clipPath={'url(#'+id+'coat)'}>{!mob&&[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>{suit.variant>=11?<path d={['M22 182L56 194M20 193L54 205','M35 177L51 192L35 208L19 192Z','M24 205L43 161L47 182L66 169L44 209Z'][suit.variant-11]} fill="none" stroke={['white','gold','#6fffff'][suit.variant-11]} strokeWidth="5"/>:suit.variant>=8?<path d={['M15 195L45 176L68 197L48 190L32 205Z','M21 185L31 163L35 181L56 182L39 190L44 208L28 197L14 204Z','M35 165L68 175L46 181L68 204L26 177L49 174Z'][suit.variant-8]} fill={['#fff9cb','#ffd348','#78ffff'][suit.variant-8]}/>:suit.variant===7?<path d="M24 205L42 161L63 193L48 185L37 208Z" fill="#ffd770"/>:suit.variant===6?<path d="M32 146L50 221M46 146L64 221" stroke="white" strokeWidth="8"/>:<path d="M8 181L42 192M8 191L42 202" stroke="#fff9" strokeWidth="5"/>}</g>)}</g>}
-{armor&&<Plate/>}
+{!armor&&!suit?.winter&&!suit?.wheel&&<Finish clip={id+"coat"} g={g} color={coat} style={suit?.variant??outfit}/>}{armor&&<Plate/>}
 <path d="M52 83C26 63 31 115 56 113M168 83C194 63 189 115 164 113" fill={skin}/>
 <path d={!g?['M45 79Q45 21 110 21T175 79L171 113Q167 134 132 151Q110 157 88 151Q53 134 49 113Z','M43 79Q43 20 110 20T177 79L175 110Q169 154 110 154T45 110Z','M43 80Q43 21 110 21T177 80L173 124 142 152H78L47 124Z'][f%3]:['M49 81Q49 22 110 22T171 81L168 108Q166 139 110 152Q54 139 52 108Z','M45 79Q45 21 110 21T175 79Q190 151 110 151T45 79','M49 81Q49 22 110 22T171 81L159 128 132 151H88L61 128Z'][f%3]} fill={ref(0)}/>
 {!mob&&[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>
