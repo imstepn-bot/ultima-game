@@ -712,3 +712,25 @@ test('Livello 30 · due corone e chiamata esclusiva anche per i veterani',()=>{
  assert.equal(v.extras.call,13)
  for(const g of [0,1])assert(v.owned.includes('summit-crown-'+g))
 })
+import {racingTeams} from './app/shop.js'
+test('Formula 1 · acquisto condiviso, guardaroba e tavolo',()=>{
+ assert.equal(racingTeams.length,11)
+ for(const x of racingTeams){
+ const w=wallet({coins:499})
+ assert.throws(()=>change(w,{a:'buy',item:x.id,price:0}))
+ w.coins=500
+ for(const gender of [0,1]){
+ change(w,{a:'buy',item:x.id,gender})
+ assert.equal(w.coins,0)
+ const avatar=dress([1,1,1,0,gender,0,1,1,0,0],w.gear)
+ const r={host:'a',max:2,choice:'Classica',p:[],phase:'wait',chat:[]}
+ step(r,{a:'join',avatar,name:'Alice'},'a',0)
+ step(r,{a:'join',name:'Bob'},'b',1)
+ step(r,{a:'start'},'a',2)
+ assert.equal(equipped(r.p.find(p=>p.name==='Alice').avatar,4).id,x.id)
+ change(w,{a:'remove',item:x.id,gender})
+ assert(!w.gear[gender+'-4'])
+ }
+ assert.deepEqual(w.owned,[x.id])
+ }
+})

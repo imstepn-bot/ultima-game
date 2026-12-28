@@ -57,7 +57,7 @@ export function change(w,b){
  if((item.winter||item.wheel)&&!w.owned.includes(item.id))throw Error('Articolo da sbloccare')
  const g=item.creature||item.mc||item.classic?(b.gender===1?1:0):item.g,mob=b.mob===true,key=g+'-'+(mob?12:item.slot)
  if(item.classic&&!mob)throw Error("Scegli una skin")
- if(mob&&(!w.gear[g+'-4']||!fits(item,g,12)||g!==(b.gender===1?1:0)))throw Error('Accessorio non compatibile')
+ if(mob&&(w.gear[g+'-4']?.startsWith('gp26-')||!w.gear[g+'-4']||!fits(item,g,12)||g!==(b.gender===1?1:0)))throw Error('Accessorio non compatibile')
 
  if(!item.classic&&b.a==='buy'&&!w.owned.includes(item.id)){
   if(w.coins<item.price)throw Error('Monete insufficienti')

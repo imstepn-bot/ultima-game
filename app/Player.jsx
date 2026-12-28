@@ -1,5 +1,6 @@
 import {Coat,Arm,Aura} from './Winter.jsx'
 import {Helmet,Plate,Glasses} from './Diamond'
+import {Racer} from './Racing'
 import Creature from './Blocks'
 import {backs} from './perks'
 import {Face,Prism,Regalia} from './Atelier'
@@ -22,7 +23,7 @@ const helmet=equipped(avatar,8),armor=equipped(avatar,9),glasses=equipped(avatar
 return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 <defs>{[skin,hair,coat].map((v,i)=>i===1&&!dye?.winter&&dye?.level>=15?<Prism key={i} item={dye} id={id+i}/>:<linearGradient key={i} id={id+i} x1="0" x2="0" y1="0" y2="1"><stop stopColor={v}/><stop offset="60%" stopColor={v}/><stop offset="100%" stopColor={(i===1&&equipped(avatar,1)?.accent)||shade(v,[.88,.75,.80][i])}/></linearGradient>)}</defs>
 <g stroke="#201025" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-{mob?<Creature ornament={equipped(avatar,12)} item={mob} playing={!portrait&&count>0}/>:<><g clipPath={fit}><Trim g={g} cut={cut} paint={ref(1)}/>
+{mob?.racing?<Racer item={mob} playing={!portrait}/>:mob?<Creature ornament={equipped(avatar,12)} item={mob} playing={!portrait&&count>0}/>:<><g clipPath={fit}><Trim g={g} cut={cut} paint={ref(1)}/>
 {g===1&&cut===0&&<path d="M42 61Q17 95 39 134L181 134Q203 95 178 61" fill={ref(1)}/> }
 {!fitted&&g===1&&cut===4&&<g fill={ref(1)}><circle cx="48" cy="41" r="31"/><circle cx="172" cy="41" r="31"/></g>}
 {long&&<path d="M56 59Q14 156 28 204L54 190 170 205Q201 135 162 44" fill={ref(1)}/>}

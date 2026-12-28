@@ -1,5 +1,6 @@
 import {Coat,Arm,Aura} from './Winter.jsx'
 import {Helmet,Plate,Glasses} from './Diamond'
+import {Rear} from './Racing'
 import Creature from './Blocks'
 import {Extra,Prism,Regalia} from './Atelier'
 import {Finish,Trim,HatFit} from './Wardrobe'
@@ -14,6 +15,7 @@ const dye=equipped(avatar,1)
 const helmet=equipped(avatar,8),armor=equipped(avatar,9),glasses=equipped(avatar,11)
  const fitted=!!helmet||(!glasses&&coversHair(hat,a)),fit=fitted?'url(#'+id+'fit)':undefined
 const mob=equipped(avatar,4)
+if(mob?.racing)return <Rear item={mob} preview={preview}/>
 if(mob)return <svg className={preview?"toon":"backview"} viewBox="0 0 220 166"><Creature ornament={equipped(avatar,12)} item={mob} back/></svg>
 return <svg className={preview?"toon":"backview"}  viewBox="0 0 220 166" aria-label="Tu, di spalle"><defs>{!dye?.winter&&dye?.level>=15?<Prism id={id} item={dye}/>:<linearGradient id={id} x2="0" y2="1"><stop offset="55%" stopColor={hair}/><stop offset="100%" stopColor={accent||hair}/></linearGradient>}</defs><g stroke="#1b0e2b" strokeWidth="3" strokeLinejoin="round">
 <defs><clipPath id={id+'body'}><path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z"/></clipPath></defs>

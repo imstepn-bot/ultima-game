@@ -90,3 +90,10 @@ export const classics=styles.flatMap((style,g)=>style[3].slice(1).map((name,i)=>
 })))
 export const ornaments=(g,w)=>catalog.filter(x=>fits(x,g,12)&&(x.classic||x.mc||w.owned.includes(x.id)))
 catalog.push(...creatures,...classics,...equipment,...winter,...holidaySet)
+
+export const racingTeams=['Ferrari','Mercedes','McLaren','Red Bull Racing','Aston Martin','Alpine','Williams','Racing Bulls','Haas','Audi','Cadillac'].map((name,index)=>({
+ name,index,slot:4,creature:true,racing:true,id:'gp26-'+index,price:500,
+ color:['#ed1432','#212535','#ff8610','#172253','#057361','#1261db','#1741bb','#f4f6ff','#eeeeee','#a7adb7','#272836'][index],
+ trim:['#ffce24','#14e0bc','#242534','#ff353d','#baff33','#fa89c1','#36cdff','#183dcc','#de1131','#ff321b','#f2ca73'][index]
+}))
+catalog.push(...racingTeams)
