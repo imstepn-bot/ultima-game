@@ -508,3 +508,70 @@ test('Effetto ritirato non acquistabile, Eclissi conserva indice e prezzo',()=>{
  assert.equal(w.extras.fx,10)
  assert.equal(w.coins,820)
 })
+
+import {collect,rotation} from './app/career.js'
+test('Vendetta restituisce la pesca una sola volta',()=>{
+ const r=room('Vendetta',3)
+ r.p[0].hand=[c('+2'),c('3'),c('4')];r.piles=[[c('1')]]
+ play(r)
+ assert.equal(r.debt,2)
+ step(r,{a:'revenge',seq:r.seq},r.p[1].key,20)
+ assert.equal(r.p[0].hand.length,4);assert.equal(r.debt,0);assert.equal(r.turn,1)
+ assert.throws(()=>step(r,{a:'revenge',seq:r.seq},r.p[1].key,22))
+})
+test('HARD Extreme: scambio e rotazione in entrambi i sensi',()=>{
+ for(const v of ['⇆','⟳'])for(const dir of [1,-1]){
+  const r=room('HARD Extreme',3)
+  const all=[...r.deck,...r.p.flatMap(x=>x.hand),...r.piles.flat()]
+  assert.equal(all.filter(x=>x.v===v).length,4)
+  r.dir=dir;r.p[0].hand=[c(v,5),c('4'),c('3')]
+  const target=dir===1?1:2
+  play(r,{color:1})
+  assert.equal(r.p[target].hand.length,2)
+  assert.equal(r.p[0].hand.length,7)
+  assert.equal(r.piles[0].at(-1).color,1)
+ }
+})
+test('Torneo seriale completo, durata e distribuzione personalizzate',()=>{
+ for(const n of [2,4,8]){
+  const r=room('Classica',n)
+  Object.assign(r,{knockout:true,tournament:true,phase:'wait',initial:9,seconds:20})
+  const winners=[]
+  for(let i=0;i<n-1;i++){
+   step(r,{a:'start'},r.host,5)
+   assert.equal(r.cup.index,i);assert.equal(r.end,20005)
+   assert.equal(r.p.filter(x=>!x.out).length,2)
+   assert.deepEqual(r.p.slice(0,2).map(x=>x.name).sort(),[...r.cup.matches[i].names].sort())
+   if(i>=n/2)assert(r.p.slice(0,2).every(p=>winners.includes(p.name)))
+   assert.equal(r.p[0].hand.length,9)
+   winners.push(r.p[0].name)
+   r.p[0].hand=[c('1')];r.piles=[[c('1')]];play(r)
+   assert.equal(r.report.length,2);assert.equal(r.report[0].played,1)
+   assert.equal(r.champion,i===n-2)
+  }
+ }
+})
+test('Limite di accumulo effettivo',()=>{
+ const r=room('HARD',3)
+ r.cap=10
+ for(const x of r.p)x.hand=[c('+7',5),c('2'),c('3')]
+ play(r,{color:0});assert.equal(r.debt,7)
+ play(r,{color:0});assert.equal(r.debt,0);assert.equal(r.p[2].hand.length,13)
+})
+test('Carriera, storico, rivalità e bonus permanenti',()=>{
+ const t=Date.parse('2026-12-28')
+ let w=wallet({},t)
+ for(let i=0;i<23;i++)w=wallet(w,t,{mode:'Classica',opponents:['abc'],win:true,ranked:true,metrics:{played:5},mvp:true})
+ assert.equal(w.recent.length,20)
+ assert.equal(w.months['2026-12'].wins,23);assert.equal(w.duels.uabc.games,23)
+ assert.equal(w.career.xp,23*65);assert.equal(w.badges.filter(x=>x===1).length,1)
+})
+test('Ruota una volta al giorno e vetrina con verifica sul server',()=>{
+ const day='2026-12-28',w=wallet({coins:2000})
+ collect(w,{a:'spin'},day)
+ assert.throws(()=>collect(w,{a:'spin'},day))
+ const option=rotation(day)[0]
+ assert.throws(()=>collect(w,{a:'flair',option,price:0},day))
+ assert.throws(()=>collect(w,{a:'flair',option:9,price:0},day))
+ collect(w,{a:'spin'},'2026-12-29')
+})

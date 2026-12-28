@@ -7,6 +7,7 @@ export function globalChat(r){
  return r.chat.filter(x=>typeof x!=='string')
 }
 import {cardMode,teamChoice,legal,compatible,names} from '../hand.js'
+const more=['Vendetta','HARD Extreme']
 const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD']
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function shuffleSeats(players){
@@ -48,15 +49,24 @@ function arm(x){
 }
 function timer(){
  let x=p[r.turn]
+ r.started=t
  if(!r.debt&&x.hand.length===2&&compatible(r,x.hand)&&x.hand.some((c,j)=>(r.drawn==null||r.drawn===j)&&legal(c,r.piles[0].at(-1),x.hand,cardMode(r),0)))arm(x)
- r.end=t+(p[r.turn].bot||p[r.turn].away?1450:r.mode==='Veloce'?5000:10000)}
+ r.end=t+(p[r.turn].bot||p[r.turn].away?1450:r.seconds?r.seconds*1000:r.mode==='Veloce'?5000:10000)}
 function start(){
 check(p.length>=2,'Servono almeno due giocatori')
 let pool=modes.filter(m=>m!=='Squadre'||p.length>=4&&p.length%2===0)
 const replay=r.phase==='done'&&r.mode==='Squadre'&&r.teamNames?.length===p.length/2
 const fresh=!replay&&r.phase!=='teams'&&(!r.mode||!r.round||!r.tournament||r.champion)
 if(fresh)r.mode=r.choice==='Random'?shuffle(pool)[0]:teamChoice(r.choice)?'Squadre':r.choice
-check(pool.includes(r.mode),'Squadre richiede 4, 6 o 8 giocatori')
+if(r.knockout){
+ check(r.choice!=='Random'&&!['Random','Squadre','Sopravvivenza'].includes(r.mode)&&[2,4,8].includes(p.length),'Eliminazione diretta individuale con 2, 4 o 8 giocatori')
+ if(!r.cup||r.champion){
+  const list=shuffle(p.map(x=>x.name))
+  r.cup={matches:[],index:0}
+  for(let n=list.length;n>=2;n/=2)for(let j=0;j<n;j+=2)r.cup.matches.push({size:n,names:n===list.length?list.slice(j,j+2):[null,null]})
+ }else r.cup.index++
+}
+check(more.includes(r.mode)||pool.includes(r.mode),'Squadre richiede 4, 6 o 8 giocatori')
 if(r.mode==='Squadre'&&fresh){
  const fixed=arrange(p,r.fixed?b.clubs||[]:[])
  r.fixedTeams=fixed;r.privateChat={}
@@ -66,35 +76,47 @@ if(r.mode==='Squadre'&&fresh){
  say('Coppie sorteggiate. Scegliete il nome della squadra.')
  return
 }
-if(r.mode==='Squadre')seatPartners(p,!!r.round)
+if(r.knockout){
+ const pair=r.cup.matches[r.cup.index].names
+ p.sort((a,b)=>Number(pair.includes(b.name))-Number(pair.includes(a.name)))
+ if(Math.random()<.5)[p[0],p[1]]=[p[1],p[0]]
+}else if(r.mode==='Squadre')seatPartners(p,!!r.round)
 else if(r.round)shuffleSeats(p)
 if(r.mode!=='Squadre')r.teamNames=null
 if(r.champion||!r.tournament)p.forEach(x=>x.score=0)
 Object.assign(r,{phase:'play',history:[],drawn:null,shout:null,standings:[],champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})
 for(let c=0;c<5;c++)for(let v of '01234567890123456789SSRR22'.split('').map((x,j)=>j>=24?'+2':x))r.deck.push({c,v})
 for(let j=0;j<10;j++)r.deck.push({c:5,v:j%2?'★':'+4'})
-if(cardMode(r)==='HARD')for(let i=0;i<3;i++)r.deck.push({c:5,v:'+7'},{c:5,v:'+10'})
+if(cardMode(r)==='HARD Extreme')for(let j=0;j<4;j++)r.deck.push({c:5,v:'⇆'},{c:5,v:'⟳'})
+if(['HARD','HARD Extreme'].includes(cardMode(r)))for(let i=0;i<3;i++)r.deck.push({c:5,v:'+7'},{c:5,v:'+10'})
 shuffle(r.deck)
 for(let pile of r.piles)pile.push(...r.deck.splice(r.deck.findIndex(x=>/^\d$/.test(x.v)),1))
-p.forEach((x,j)=>Object.assign(x,{actions:{},counter:0,calls:0,multiCount:0,hand:r.deck.splice(0,7),out:false,due:0,called:false,team:r.mode==='Squadre'?x.team:j}))
+p.forEach((x,j)=>Object.assign(x,{metrics:{played:0,draws:0,hits:0,misses:0,time:0,turns:0},idle:!!r.knockout&&j>1,actions:{},counter:0,calls:0,multiCount:0,hand:r.knockout&&j>1?[]:r.deck.splice(0,r.initial||7),out:!!r.knockout&&j>1,due:0,called:false,team:r.mode==='Squadre'?x.team:j}))
+r.report=null;r.returned=false;r.penaltyBy=null
 timer();say('Giro '+r.round+' · '+(r.choice==='HARD a coppie'?r.choice:r.mode))
 if(r.round>1)say('Posti sorteggiati · Inizia '+p[0].name)
 }
 function draw(x,n){
 x.due=0;
+if(x.metrics&&n>1)x.metrics.hits++
 while(n--){
 if(!r.deck.length){
 let cards=r.piles.flatMap(l=>l.splice(0,l.length-1))
 if(!cards.length)break
 r.deck=shuffle(cards)}
-const card=r.deck.pop();delete card.color;x.hand.push(card);x.called=false}
+const card=r.deck.pop();delete card.color;if(x.metrics)x.metrics.draws++;x.hand.push(card);x.called=false}
 }
 function credit(total){
  const sender=p.find(y=>y.name===r.penaltyBy)
  if(sender){sender.actions??={};sender.actions.sent=(sender.actions.sent||0)+total}
 }
 function closeRound(){
- r.phase='done'
+ r.report=p.filter(x=>!x.idle).map(x=>{
+ const m=x.metrics||{}
+ const sent=x.actions?.sent||0
+ return {name:x.name,...m,sent,score:(m.played||0)+2*(x.counter||0)+sent+2*(x.calls||0)-3*(m.misses||0),near:x.hand.length===1}
+}).sort((a,b)=>b.score-a.score)
+r.phase='done'
  const marker={divider:r.round,sent:t}
  r.chat=[...r.chat,marker].slice(-30)
  if(r.mode==='Squadre'){
@@ -105,7 +127,13 @@ function closeRound(){
 function finish(x){
 closeRound();r.winners=p.filter(y=>y.team===x.team).map(y=>{y.score++;return y.name})
 r.champion=!r.tournament||x.score>=3
-r.end=r.auto||!r.champion?t+6500:0
+if(r.knockout){
+ const {matches,index}=r.cup
+ matches[index].winner=x.name
+ r.champion=index===matches.length-1
+ if(!r.champion)matches[(matches.length+1)/2+Math.floor(index/2)].names[index%2]=x.name
+}
+r.end=r.auto||!r.champion?t+(r.knockout?10000:6500):0
 say('Vittoria · '+r.winners.join(' e '))}
 function next(){do{r.turn=(r.turn+r.dir+p.length)%p.length}while(p[r.turn].out)}
 if(a==='join'){
@@ -118,7 +146,7 @@ return true}
 let expired=false
 if(r.phase==='play')for(const x of p){
  if(x.due&&t>=x.due){
-  draw(x,3);say(x.name+' · ULTIMA! non dichiarato · +3');expired=true
+  if(x.metrics)x.metrics.misses++;draw(x,3);say(x.name+' · ULTIMA! non dichiarato · +3');expired=true
  }
 }
 if(a==='expire')return expired
@@ -146,6 +174,11 @@ if(a==='leave'){
  say(me.name+' ha lasciato il tavolo')
  r.shout=null;r.seq=(r.seq||0)+1
  if(r.phase==='wait')return true
+ if(r.knockout){
+  Object.assign(r,{cup:null,phase:'wait',mode:null,end:0,debt:0,drawn:null,champion:false})
+  p.forEach(y=>Object.assign(y,{idle:false,out:false,hand:[],due:0}))
+  return true
+ }
  if(playing&&me.hand.length)r.deck=shuffle(r.deck.concat(me.hand))
  r.turn=Math.max(0,p.indexOf(target))
  const live=p.filter(x=>!x.out)
@@ -158,7 +191,7 @@ if(a==='leave'){
   Object.assign(r,{phase:'wait',end:0,mode:null,drawn:null,debt:0,standings:[]})
   p.forEach(x=>Object.assign(x,{hand:[],out:false,due:0,score:0}))
   say('Mano interrotta. In attesa di giocatori.')
- }else if(wasTurn){
+ }else if(wasTurn||r.mode==='Vendetta'&&r.debt&&r.penaltyBy===me.name){
   r.drawn=null;r.debt=0;timer()
  }
  return true
@@ -174,13 +207,14 @@ if(a==='renameTeam'){
 }
 if(a==='newGame'){
  check(key===r.host&&r.phase==='done'&&b.seq===r.seq)
- Object.assign(r,{phase:'wait',mode:null,end:0,teamNames:null,champion:false,standings:[],debt:0,drawn:null,seq:r.seq+1})
+ Object.assign(r,{phase:'wait',cup:null,mode:null,end:0,teamNames:null,champion:false,standings:[],debt:0,drawn:null,seq:r.seq+1})
  p.forEach(x=>Object.assign(x,{hand:[],out:false,due:0,score:0}))
  say('Nuova partita · scegliete la modalità')
  return true
 }
 if(a==='setMode'){
- check(r.phase==='wait'&&key===r.host&&[...modes,'HARD a coppie','Random'].includes(b.mode))
+ check(r.phase==='wait'&&key===r.host&&[...modes,...more,'HARD a coppie','Random'].includes(b.mode))
+ check(!r.knockout||!['Squadre','HARD a coppie','Sopravvivenza','Random'].includes(b.mode),'Scegli una modalità individuale')
  r.choice=b.mode;if(teamChoice(b.mode))r.max=Math.max(4,r.max+(r.max%2));return true
 }
 if(a==='bot'){check(!r.ranked,'Niente bot in classificata');check(key===r.host&&r.phase==='wait'&&p.length<r.max)
@@ -191,15 +225,25 @@ if(a==='start'||a==='sync'&&r.phase==='done'){check(['wait','done'].includes(r.p
 check(r.phase==='play')
 if(a==='call'){check(me?.due&&t<me.due&&!me.called);declare(me);return true}
 let x=p[r.turn],moves=[]
+const blocked=r.debt&&((r.cap&&r.debt>=r.cap)||(r.piles[0].at(-1).v==='+2'?!r.two:!r.four)&&r.mode==='Vendetta')
 x.hand.forEach((card,j)=>{
-if(r.drawn!=null&&j!==r.drawn)return
+if(blocked||r.drawn!=null&&j!==r.drawn)return
 if(legal(card,r.piles[0].at(-1),x.hand,cardMode(r),r.debt,r.drawn===j))moves.push({j,k:0})
 })
 let auto=t>=r.end
 if(!auto)check(i===r.turn&&b.seq===r.seq,'Turno cambiato')
 let move=auto?moves[0]:moves.find(m=>m.j===b.j&&m.k===b.k&&a==='play')
 if(!auto&&x.due)throw Error('Premi prima ULTIMA!')
+if(x.metrics){x.metrics.time+=Math.max(0,t-(r.started??t));x.metrics.turns++}
 r.seq++
+if(!auto&&a==='revenge'){
+ check(r.mode==='Vendetta'&&r.debt&&!r.returned&&r.penaltyBy)
+ const sender=p.findIndex(y=>y.name===r.penaltyBy)
+ check(sender>=0&&sender!==r.turn)
+ r.turn=sender;r.penaltyBy=x.name;r.returned=true
+ log(x.name+' restituisce +'+r.debt+' a '+p[sender].name)
+ credit(Math.min(r.debt,r.deck.length+r.piles[0].length-1));draw(p[sender],r.debt);r.debt=0;next();timer();return true
+}
 if(r.drawn!=null&&!auto&&a==='pass'){
 log(x.name+' passa');r.drawn=null;next();timer();return true
 }
@@ -224,6 +268,7 @@ check(!r.debt&&new Set([j,...also]).size===1+also.length)
 check(also.every(i=>Number.isInteger(i)&&i>=0&&i<x.hand.length))
 check(compatible(r,[card,...also.map(i=>x.hand[i])]))
 }
+if(x.metrics)x.metrics.played+=1+also.length
 if(also.length)x.multiCount=(x.multiCount||0)+1;let played=[card,...also.map(i=>x.hand[i])]
 if(!auto){
  const actions=x.actions??={}
@@ -242,7 +287,7 @@ for(let idx of [j,...also].sort((a,b)=>b-a))x.hand.splice(idx,1)
 r.drawn=null
 if(c===5){card.color=auto?Math.floor(Math.random()*5):b.color;check([0,1,2,3,4].includes(card.color))}
 r.last={from:r.turn,k,seq:r.seq};r.piles[k].push(...played)
-const label=y=>(({R:'Inversione',S:'Blocco','★':'Jolly'})[y.v]||y.v)+' '+names[y.color??y.c]
+const label=y=>(({'⇆':'Scambio mano','⟳':'Rotazione mani',R:'Inversione',S:'Blocco','★':'Jolly'})[y.v]||y.v)+' '+names[y.color??y.c]
 log(x.name+' → '+played.map(label).join(' · '))
 if(!x.hand.length){
  if(r.mode!=='Sopravvivenza'){finish(x);return true}
@@ -259,15 +304,23 @@ if(!x.hand.length){
  else {closeRound();r.winners=[r.standings[0].name];r.end=0}
  return true
 }
-if(x.hand.length===1)arm(x)
+if(r.mode==='HARD Extreme'&&['⇆','⟳'].includes(v)){
+ const active=p.filter(y=>!y.out)
+ const targets=v==='⇆'?[x,active[(active.indexOf(x)+r.dir+active.length)%active.length]]:active
+ const hands=targets.map(y=>y.hand)
+ targets.forEach((y,j)=>{y.hand=hands[(j-r.dir+hands.length)%hands.length];y.called=false;y.due=0;if(y.hand.length===1)arm(y)})
+ log(v==='⇆'?x.name+' scambia con '+targets[1].name:'Tutte le mani ruotano nel senso del giro')
+}else if(x.hand.length===1)arm(x)
 if(v==='R'){r.dir*=-1;log('Giro '+(r.dir===1?'orario':'antiorario'))}
 next()
 if(v==='S'||v==='R'&&p.filter(y=>!y.out).length===2){log(x.name+' salta '+p[r.turn].name);next()}
 if(v.startsWith('+')){
  if(r.debt&&!auto)x.counter=(x.counter||0)+1
- r.penaltyBy=x.name;r.debt+=Number(v)
- const y=p[r.turn],enabled=v==='+2'?r.two:v==='+4'?r.four:cardMode(r)==='HARD'
- if(!enabled||!y.hand.some(z=>legal(z,card,y.hand,cardMode(r),r.debt))){
+ r.returned=false;r.penaltyBy=x.name;r.debt+=Number(v)
+ if(r.cap)r.debt=Math.min(r.cap,r.debt)
+ const y=p[r.turn],enabled=v==='+2'?r.two:v==='+4'?r.four:['HARD','HARD Extreme'].includes(cardMode(r))
+ const stack=enabled&&(!r.cap||r.debt<r.cap)&&y.hand.some(z=>legal(z,card,y.hand,cardMode(r),r.debt))
+ if(!stack&&r.mode!=='Vendetta'){
   log(x.name+' → '+y.name+' pesca '+r.debt+' e salta')
   credit(Math.min(r.debt,r.deck.length+r.piles[0].length-1));draw(y,r.debt);r.debt=0;next()
  }else log(y.name+' può rispondere o pescare '+r.debt)

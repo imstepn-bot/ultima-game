@@ -1,0 +1,47 @@
+import {useState} from 'react'
+import {milestones,flair,labels,rotation,prizes,shame} from './career.js'
+const tabs=['Profilo','Ruota','Stili','Storico','Rivalità','Mensile','Hall of Shame']
+export default function Career({h,send}){
+ const [tab,set]=useState(0),[busy,B]=useState(false),[roll,R]=useState(false)
+ const w=h.account,data=h.careerData
+ if(!w||!data)return <p>Caricamento…</p>
+ const day=w.periods[0].id,c=w.career||{},xp=c.xp||0,used=w.spin?.day===day
+ async function run(a,body){if(busy)return;B(true);try{await send(a,body)}finally{B(false)}}
+ const today=rotation(day)
+ return <div className="career">
+ <div className="xpLine"><b>Livello {1+Math.floor(xp/300)}</b><span>{xp%300} / 300 XP</span><strong>🪙 {w.coins}</strong></div>
+ <progress max={300} value={xp%300}/>
+ <div className="clubTabs">{tabs.map((name,i)=><button key={i} className={tab===i?'active':''} onClick={()=>set(i)}>{name}</button>)}</div>
+ {tab===0&&<><p>+20 XP a mano, +30 se vinci, +15 se sei MVP.</p><h3>Obiettivi permanenti</h3>
+ {milestones.map(([k,n,coins,title],i)=><div className="clubRow" key={i}><div><b>{title}</b><small>{Math.min(n,c[k]||0)} / {n} · {({games:'mani',wins:'vittorie',mvp:'MVP',played:'carte giocate',pass:'Pass completato'})[k]}</small></div><b>{w.badges?.includes(i)?'✓ ':''}{coins} 🪙</b></div>)}
+ <small>Premi automatici dalle nuove mani. Al livello 30 del Pass ricevi anche la cornice Eclissi.</small></>}
+ {tab===1&&<div className="wheelRoom"><p>Un giro gratuito al giorno · ora italiana</p>
+ <div className="wheel" style={{transform:'rotate('+(used?(roll?1440:0)-w.spin.i*45:0)+'deg)'}}>{prizes.map((x,i)=><b key={i} style={{transform:'rotate('+i*45+'deg) translateY(-78px)'}}>{i===7?'✦':x}</b>)}</div>
+ <button className="main" disabled={busy||used} onClick={()=>{R(true);run('spin')}}>{used?'Vinto · '+w.spin.label:'Gira gratis'}</button>
+ <p>8 spicchi con uguale probabilità. ✦ sblocca l’ingresso Polvere di stelle oppure 150 monete se lo possiedi già.</p></div>}
+ {tab===2&&<><h3>Vetrina del giorno</h3><small>Cambia a mezzanotte. Gli stili acquistati restano disponibili.</small>
+ {[...new Set([...today,...(w.flair||[]),9,10,11])].map(i=>{
+ const [key,name,price]=flair[i],mine=w.flair?.includes(i),active=w.extras?.[key]===i+1
+ return <div className="clubRow" key={i}><div><b className={'sample '+key+(i+1)}>{name}</b><small>{labels[key]} · {mine?'Posseduto':price?'Esclusiva di oggi':['Top 3 mensile','Pass livello 30','Ruota'][i-9]}</small></div>
+ {(mine||price>0)&&<button disabled={busy||(!mine&&price>w.coins)} onClick={()=>run('flair',{option:i,price,reset:active})}>{mine?active?'Rimuovi':'Attiva':price+' 🪙'}</button>}</div>
+ })}</>}
+ {tab===3&&<><h3>Ultime 20 mani</h3>{!w.recent?.length&&<p>Completa una mano per iniziare.</p>}
+ {w.recent?.map((x,i)=><div key={i} className="clubRow"><div><b>{x.mode} · {x.win?'Vittoria':'Sconfitta'} {x.mvp?'★ MVP':''}</b><small>{new Date(x.time).toLocaleString('it-IT',{timeZone:'Europe/Rome'})} · {x.versus?.join(', ')}</small><small>{x.played||0} giocate · {x.draws||0} pescate</small></div>+{x.xp} XP</div>)}</>}
+ {tab===4&&<><h3>Scontri con gli amici</h3><small>Mani concluse da avversari da questo aggiornamento.</small>{!data.friends.length&&<p>Aggiungi un amico per confrontare i risultati.</p>}
+ {data.friends.map(x=><div key={x.name} className="clubRow"><b>{x.name}</b><span>{x.wins||0} vinte · {(x.games||0)-(x.wins||0)} perse</span></div>)}</>}
+ {tab===5&&<><h3>Classificate · {data.month}</h3><p>Vittorie del mese. A parità prevale chi ha giocato meno. I primi tre sbloccano la cornice Podio aprendo Carriera nel mese successivo.</p>
+ {!data.current.length&&<small>Ancora nessuna classificata.</small>}
+ {data.current.map((x,i)=><div key={i} className="clubRow"><b>{['🥇','🥈','🥉'][i]||i+1} {x.name}</b>{x.wins} / {x.games} vinte</div>)}</>}
+ {tab===6&&Object.entries(shame).map(([k,title],i)=><details key={k} className="rulebox"><summary>{title}</summary><small>{['Carte pescate','Penalità ricevute','Carte fatte pescare','ULTIMA dimenticati','Sconfitte con una carta','Secondi medi per azione'][i]}</small>{data.shame[k].map((x,j)=><div key={j} className="clubRow"><b>{j+1}. {x.name}</b>{x.value}</div>)}{!data.shame[k].length&&<small>Ancora nessun record</small>}</details>)}
+ </div>
+}
+export function Report({r}){
+ if(!r.report?.length)return null
+ return <details className="roundStats"><summary>★ MVP · {r.report[0].name} · Statistiche ▾</summary>
+ <table><thead><tr>{['Nome','Giocate','Pescate','Penalità','Dimenticanze','Punti'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>
+ {r.report.map(x=><tr key={x.name}><td>{x.name}</td>{['played','draws','hits','misses','score'].map(k=><td key={k}>{x[k]||0}</td>)}</tr>)}</tbody></table>
+ <small>1 punto per carta giocata o fatta pescare, 2 per risposta o ULTIMA, −3 per dimenticanza.</small></details>
+}
+export function Cup({cup}){
+ return cup?<details className="cup"><summary>🏆 Tabellone · {cup.index+1}/{cup.matches.length}</summary>{cup.matches.map((x,i)=><p key={i}><b>{({8:'Quarti',4:'Semifinale',2:'Finale'})[x.size]}</b> · {x.names.map(y=>y||'…').join(' / ')} {x.winner?'→ '+x.winner:i===cup.index?'●':''}</p>)}</details>:null
+}

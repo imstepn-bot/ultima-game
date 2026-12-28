@@ -322,3 +322,46 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .titleSources{display:flex;gap:4px;padding:4px;background:#120b24;border-radius:16px;margin:14px 0 6px}
 .club .titleSources button{flex:1;background:transparent;color:#e3daf5;border:0}
 .club .titleSources button[aria-pressed=true]{background:#ffdf85;color:#251339;font-weight:900}
+
+/* Carriera e tornei */
+.clubNav{flex-wrap:wrap}
+.career progress{display:block;width:100%;height:9px;accent-color:#58f6ce;margin:10px 0 16px}
+.career .clubTabs button{flex:auto}
+.xpLine,.customRules{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.xpLine b,.career h3{color:#ffdc81}
+.customRules label{flex:1;font-size:12px}
+.customRules select,.panel label select{display:block;border:1px solid #ba98ec55;background:#251744;color:white;border-radius:10px;padding:8px 5px;width:100%;margin-top:5px}
+.wheelRoom{text-align:center}
+.wheel{margin:28px auto 16px;position:relative;width:214px;aspect-ratio:1;border:6px solid #ffdc72;border-radius:50%;background:repeating-conic-gradient(from -22.5deg,#6f39c8 0 45deg,#282156 45deg 90deg);transition:transform 2.8s cubic-bezier(.15,.55,.18,1);box-shadow:0 0 28px #9971ff44}
+.wheelRoom p:first-child:after{content:'▼';color:#ffdb78;position:relative;display:block;top:24px}
+.wheel b{position:absolute;inset:calc(50% - 12px) 0 auto;line-height:24px;font-size:15px}
+.wheel:after{content:'★';font-size:30px;color:#ffe579;position:absolute;inset:34%;display:grid;place-items:center;background:#291743;border-radius:100%}
+.career .sample{display:inline-block;padding:5px;border-radius:10px}
+.roundStats,.cup{pointer-events:auto;background:#17112ff2;border-radius:12px;padding:9px 13px;max-width:95%;overflow:auto;flex-shrink:0;font-size:14px;position:relative;z-index:3;white-space:normal;margin:4px auto}
+.roundStats summary,.cup summary{cursor:pointer;color:#ffe192;font-weight:850}
+.roundStats table{font-variant-numeric:tabular-nums;font-size:13px;border-spacing:9px 4px;margin:auto}
+.roundStats td:first-child{text-align:left}
+.matchinfo .cup{font-size:12px;margin:0;max-height:27cqh}
+.cup p{font-size:12px;margin:5px 0}
+.board .victory>*{flex-shrink:0}
+.board .victory .celebrate{pointer-events:none}
+.board .victory .roundStats small{display:block;max-width:420px}
+.frame1,.frame2,.frame3,.frame10,.frame11{outline:2px solid var(--tint,#4afad8);animation:edgeGlow 1.8s infinite alternate}
+.frame2{--tint:#ff6233}.frame3{--tint:#ff84eb}.frame10{--tint:#ffe26a}.frame11{--tint:#9783ff}
+@keyframes edgeGlow{to{box-shadow:0 0 14px var(--tint,#4afad8);outline-offset:3px}}
+.entry4,.entry5,.entry6,.entry12{animation:land .85s both}
+.entry5{animation-name:portal}.entry6{animation-name:zap}.entry12{animation-name:starlight}
+@keyframes land{from{transform:translate(-85px,-80px) rotate(-12deg);opacity:0}70%{transform:translateY(5px)}}
+@keyframes portal{from{transform:scale(.05) rotate(-80deg);filter:drop-shadow(0 0 20px violet)}}
+@keyframes zap{from{filter:brightness(3);transform:translateY(-46px)}}
+@keyframes starlight{from{filter:drop-shadow(0 0 18px gold);opacity:0;transform:translateY(25px) scale(.8)}}
+.call7,.call8,.call9{color:white!important;background:linear-gradient(120deg,#1151b7,#17b8dd)!important;box-shadow:0 0 24px #48cfff}
+.call8{background:linear-gradient(120deg,#c40e33,#f7a117)!important;box-shadow:0 0 25px orange}
+.call9{background:linear-gradient(115deg,#ab2075,#6a4ed1,#00879c)!important;box-shadow:0 0 24px #f884ff}
+.power.p7:after{border-radius:18%;rotate:45deg;border-style:dashed}
+.power.p10:after{border-width:8px;border-color:#ffc131;filter:drop-shadow(0 0 12px orange)}
+.power.p10:before{border-style:double;border-width:11px}
+.board .card{transition:translate .16s ease,scale .16s ease,box-shadow .16s ease}
+.board .actor .toon{transition:filter .25s ease}
+@media(prefers-reduced-motion:reduce){.wheel,.board .card{transition:none}.entry4,.entry5,.entry6,.entry12,.frame1,.frame2,.frame3,.frame10,.frame11{animation:none}}
+@media(prefers-reduced-motion:no-preference){.reaction{transform-box:fill-box;transform-origin:center;animation:reactMouth .32s ease-out}@keyframes reactMouth{from{transform:scaleY(.28)}65%{transform:scaleY(1.25)}}}

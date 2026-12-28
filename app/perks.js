@@ -62,3 +62,5 @@ export function record(w,r){
  }
  return z.rating-old
 }
+
+export const division=(points=0)=>grade(points)+(points>=400?'':' '+['III','II','I'][Math.floor(points%100*3/100)])

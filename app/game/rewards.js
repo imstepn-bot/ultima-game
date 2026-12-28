@@ -1,3 +1,4 @@
+import {earn,collect} from '../career.js'
 import {daily,purchase,record} from '../perks.js'
 import {season} from './season.js'
 import {catalog} from '../shop.js'
@@ -24,12 +25,12 @@ export function wallet(data={},t=Date.now(),result){
   return p
  })
  if(result){
-  let base=result.win?50:0,bonus=0,completed=[]
+  let base=result.win?50:0,{bonus,completed,xp}=earn(w,result,t,w.periods[2].id)
   w.periods.forEach((p,i)=>goals[i].forEach(([k,target,price,title])=>{
    if(progress(p,k)>=target&&!p[k+'Paid']){p[k+'Paid']=true;bonus+=price;completed.push(title)}
   }))
   w.coins+=base+bonus
-  w.last={rating:record(w,result),tokens,level:w.eclipse.level>previous?w.eclipse.level:null,base,bonus,completed,match:result.match}
+  w.last={xp,rating:record(w,result),tokens,level:w.eclipse.level>previous?w.eclipse.level:null,base,bonus,completed,match:result.match}
  }
  return w
 }
@@ -60,7 +61,8 @@ export function updateWallet(key,b,insert,result){
   if(result?.forfeit)record(w,result)
   if(!result){
   if(b.a==='daily'&&!daily(w,w.periods[0].id))return view(w)
-  if(b.a==='extra')purchase(w,b)
+  if(['flair','preset','spin','podium'].includes(b.a))collect(w,b,w.periods[0].id)
+  else if(b.a==='extra')purchase(w,b)
   else if(b.a!=='daily')change(w,b)
  }
   await client.query('update accounts set wallet=$1 where id=$2',[w,key])
