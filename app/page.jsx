@@ -113,11 +113,20 @@ useEffect(()=>{
 },[r?.id,r?.phase])
 useEffect(()=>{
  if(r||!['Sfide','Winter Pass','Profilo','Classifiche','Stili','Ruota giornaliera'].includes(modal))return
- const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'})
- const check=()=>{if(fmt.format(Date.now())!==h.account?.periods?.[0]?.id)send(['Profilo','Classifiche','Stili','Ruota giornaliera'].includes(modal)?'career':'home')}
- const timer=setInterval(check,10000)
- return()=>clearInterval(timer)
-},[modal,r?.id,h.account?.periods?.[0]?.id])
+ const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'})
+ const offset=(h.account?.now||Date.now())-Date.now()
+ let pending=false
+ const refresh=async(force=false)=>{
+  if(document.hidden||pending||(!force&&fmt.format(Date.now()+offset)===h.account?.periods?.[0]?.id))return
+  pending=true
+  try{await send(['Profilo','Classifiche','Stili','Ruota giornaliera'].includes(modal)?'career':'home')}finally{pending=false}
+ }
+ const resume=()=>refresh(true)
+ const timer=setInterval(()=>refresh(),5000)
+ document.addEventListener('visibilitychange',resume)
+ window.addEventListener('online',resume)
+ return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume)}
+},[modal,r?.id,h.account?.now])
 useEffect(()=>{S(null);B([])},[r?.seq,r?.phase,r?.hand?.length])
 useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[r?.chat,r?.globalChat,chat,globalTab])
 useEffect(()=>{let ctx=audio.current;if(!ctx||!r?.sound||Date.now()+clock.current-r.sound>2500)return;[550,825,1100].forEach((f,i)=>{let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.09;o.connect(g).connect(ctx.destination);o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.start(t);o.stop(t+.3)})},[r?.sound])

@@ -875,3 +875,42 @@ test('Guardaroba · le tinte acquistate sono disponibili per il personaggio corr
   assert.deepEqual(purchasedDyes([...restored.owned,...winter.map(x=>x.id)],g),all)
  }
 })
+
+import {needsRefresh} from './app/game/rewards.js'
+test('Missioni · reset separati in Italia, anche a cambio anno e ora legale',()=>{
+ for(const [stamp,changed] of [
+ ['2026-12-29T23:00Z',[0]],['2026-12-31T23:00Z',[0,2]],['2027-01-03T23:00Z',[0,1]],
+ ['2026-05-31T22:00Z',[0,1,2]],['2026-03-29T22:00Z',[0,1]],['2026-10-25T23:00Z',[0,1]]
+ ]){
+  const t=Date.parse(stamp)
+  const before=wallet({},t-1,{mode:'Classica',win:true,metrics:{played:1,turns:1}})
+  for(const list of [before.periods,before.winter.periods])for(const x of list)x.gamesPaid=true
+  const after=wallet(before,t)
+  for(const list of [after.periods,after.winter.periods])for(const [i,p] of list.entries()){
+   assert.equal(p.games,changed.includes(i)?0:1)
+   assert.equal(!!p.gamesPaid,!changed.includes(i))
+   assert.equal(p.modes.length,changed.includes(i)?0:1)
+  }
+  assert.equal(after.coins,before.coins)
+  assert.equal(after.winter.tokens,before.winter.tokens)
+  after.login={day:after.periods[0].id}
+  assert.equal(needsRefresh(after,t),false)
+  after.winter.periods[2].id='2025-01'
+  assert.equal(needsRefresh(after,t),true)
+ }
+})
+test('Missioni · tutte e 18 ottenibili una volta per periodo dopo il reset',()=>{
+ const t=Date.parse('2026-12-28T20:00Z')
+ let w=wallet({coins:111,winter:{tokens:75}},t)
+ const snapshot=view(w)
+ for(const list of [snapshot.challenges,snapshot.winterMissions]){
+  assert.equal(list.flat().length,9);assert.ok(list.flat().every(m=>m.value===0))
+ }
+ const play=i=>({win:true,mode:['Classica','Veloce','Squadre','HARD'][i%4],calls:2,multi:3,metrics:{turns:10,played:12}})
+ for(let i=0;i<30;i++)w=wallet(w,t,play(i))
+ for(const list of [w.periods,w.winter.periods])for(const p of list)assert.equal(Object.keys(p).filter(k=>k.endsWith('Paid')).length,3)
+ const next=wallet(w,t,play(0))
+ assert.equal(next.last.winterTokens,0)
+ assert.equal(next.last.bonus,0)
+ assert.equal(next.winter.tokens,75+1080)
+})

@@ -17,11 +17,11 @@ export function missions(p,i,pass=false){
  const idx=(3*n+i*2+j+(pass?3:0))%pool.length
  const [k,desc,targets]=pool[idx],target=targets[i]
  const price=(pass?[20,85,220]:[25,95,260])[i]+j*[5,10,20][i]
- return {k,title:desc+' · '+target,target,price,value:Math.min(target,k==='modes'?p.modes.length:p[k]||0)}
+ return {k,title:desc+' · '+target,target,price,value:Math.min(target,k==='modes'?(p.modes||[]).length:p[k]||0)}
  })
 }
 export function track(old,id,r){
- const p=old?.id===id?{...old,modes:[...old.modes]}:{id,games:0,wins:0,calls:0,multi:0,modes:[]}
+ const p=old?.id===id?{...old,modes:Array.isArray(old.modes)?[...old.modes]:[]}:{id,games:0,wins:0,calls:0,multi:0,turns:0,played:0,modes:[]}
  if(r){
  for(const [k,v] of Object.entries({games:1,wins:+!!r.win,calls:r.calls,multi:r.multi,played:r.metrics?.played,turns:r.metrics?.turns}))p[k]=(p[k]||0)+(v||0)
  if(r.mode&&!p.modes.includes(r.mode))p.modes.push(r.mode)

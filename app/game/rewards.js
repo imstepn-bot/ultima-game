@@ -9,6 +9,11 @@ export function periods(t){
  monday.setUTCDate(monday.getUTCDate()-(monday.getUTCDay()+6)%7)
  return [day,monday.toISOString().slice(0,10),day.slice(0,7)]
 }
+export function needsRefresh(w,t){
+ const ids=periods(t)
+ return w.login?.day!==ids[0]||ids.some((id,i)=>w.periods?.[i]?.id!==id||
+ (!w.winter?.ended&&w.winter?.periods?.[i]?.id!==id))
+}
 const retired=new Map([['mc-pick',300],['mc-sword',400],['mc-goldpick',220],['mc-goldsword',260]])
 function cleanGear(gear){
  return Object.fromEntries(Object.entries(gear||{}).filter(([k,id])=>!retiredSkin(id)&&!retired.has(id)&&!/-([567]|10|15)$/.test(k)))
@@ -83,7 +88,7 @@ export function updateWallet(key,b,insert,result){
   const w=wallet(row.wallet,Date.now(),result?.forfeit?null:result)
   if(result?.forfeit)record(w,result)
   if(!result){
-  if(b.a==='daily'&&!daily(w,w.periods[0].id))return view(w)
+  if(b.a==='daily')daily(w,w.periods[0].id)
   if(['flair','preset','spin','podium'].includes(b.a))collect(w,b,w.periods[0].id)
   else if(b.a==='extra')purchase(w,b)
   else if(b.a!=='daily')change(w,b)

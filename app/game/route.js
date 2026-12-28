@@ -1,6 +1,6 @@
 import {clothColors} from '../hand.js'
 import {myClubs,ladder,clubAction} from './clubs.js'
-import {periods} from './rewards.js'
+import {periods,needsRefresh} from './rewards.js'
 import {felt,bursts} from '../perks.js'
 import {pairs,leaderboard} from './pairs.js'
 import {limits} from '../look.js'
@@ -98,7 +98,7 @@ if(['buy','equip','remove','extra','spin','flair'].includes(b.a)){
  catch(e){return json({error:['Giro già usato','Prezzo cambiato, aggiorna la pagina','Titolo bloccato','Articolo sconosciuto','Monete insufficienti','Articolo da acquistare'].includes(e.message)?e.message:'Acquisto non riuscito'})}
 }
 if(b.a==='home'){
-const account=u.wallet.login?.day===periods(t)[0]?view(wallet(u.wallet)):(await db.batch([updateWallet(key,{a:'daily'})]))[0]
+const account=!needsRefresh(u.wallet,t)?view(wallet(u.wallet,t)):(await db.batch([updateWallet(key,{a:'daily'})]))[0]
 const clubs=(await q(myClubs,key,key,key,key).all()).results
 const rankedList=(await q(ladder).all()).results
 let stats=await q('select coalesce(sum(survival_points),0) points,count(*) games,coalesce(sum(win),0) wins from results where player=?',key).first()
