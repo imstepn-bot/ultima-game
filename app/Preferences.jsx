@@ -8,12 +8,18 @@ export function useDevice(key,initial){
  useEffect(()=>{try{localStorage.setItem('ultima.'+key,JSON.stringify(value))}catch{}},[value,key])
  return [value,set]
 }
-export const colorMarks=['●','▲','☀','■','◆']
+const accessible=['#df5500','#45baff','#ffe338','#005447','#d784bd']
+export function cardPalette(prefs){
+ return accessible.map((fallback,i)=>/^#[0-9a-f]{6}$/i.test(prefs.cardTints?.[i])?prefs.cardTints[i]:fallback)
+}
 export function Settings({prefs,set}){
+ const tones=cardPalette(prefs)
  const toggle=(k,label)=><label className="prefToggle"><span>{label}</span><input type="checkbox" checked={!!prefs[k]} onChange={()=>set({...prefs,[k]:!prefs[k]})}/></label>
  return <div className="prefs">
  <h3>Accessibilità</h3>{toggle('colorAid','Modalità daltonici')}
- {prefs.colorAid&&<div className="colorGuide">{names.map((name,i)=><span key={name}><b>{colorMarks[i]}</b> {name}</span>)}</div>}
+ {prefs.colorAid&&<><small>Tocca un colore per personalizzarlo.</small>
+ <div className="colorGuide">{names.map((name,i)=><label key={name}><input type="color" aria-label={'Colore carte · '+name} value={tones[i]} onChange={e=>set({...prefs,cardTints:tones.map((v,j)=>j===i?e.target.value:v)})}/>{name}</label>)}</div>
+ <button className="link" onClick={()=>set({...prefs,cardTints:null})}>Ripristina colori accessibili</button></>}
  <h3>Notifiche</h3>{typeof navigator.vibrate==='function'?toggle('buzz','Vibra al mio turno'):<small>Vibrazione non supportata da questo browser.</small>}
  <h3>Grafica</h3>{toggle('lite','Modalità leggera')}{!prefs.lite&&toggle('effects','Espressioni ed effetti penalità')}
  </div>

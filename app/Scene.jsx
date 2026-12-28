@@ -6,23 +6,23 @@ import Player from './Player'
 
 import * as T from 'three'
 export const colors=['#fc365e','#267cff','#ffb900','#06c796','#9954ff','#161033']
-export function art(c,v){
+export function art(c,v,palette=colors){
 let a=document.createElement('canvas');a.width=360;a.height=506
 let g=a.getContext('2d')
 function box(d,col){g.fillStyle=col;g.beginPath();g.roundRect(d,d,360-d*2,506-d*2,32);g.fill()}
-box(0,'#fff');box(12,colors[c])
+box(0,'#fff');box(12,palette[c])
 g.translate(180,253)
 const mark=({S:'⊘',R:'⇄','★':'◉'})[v]||v
 if(c!==5){g.fillStyle='#fffc';g.beginPath();g.roundRect(-148,-155,296,310,64);g.fill()}
 if(c===5&&v!=='✦'){
-for(let i=0;i<5;i++){g.beginPath();g.moveTo(0,0);g.arc(0,0,142,i*2*Math.PI/5,(i+1)*2*Math.PI/5);g.fillStyle=colors[i];g.fill()}
+for(let i=0;i<5;i++){g.beginPath();g.moveTo(0,0);g.arc(0,0,142,i*2*Math.PI/5,(i+1)*2*Math.PI/5);g.fillStyle=palette[i];g.fill()}
 if(v.startsWith('+')){g.beginPath();g.arc(0,0,107,0,7);g.fillStyle='#120925';g.fill()}}
 g.textAlign='center';g.textBaseline='middle'
 for(let [x,y,s] of [[0,0,222],[-113,-195,65],[113,195,65]]){
 if(!x&&v==='★')continue
 g.font='italic 1000 '+(mark.length===3?s*.43:mark.length>1?s*.6:s)+'px Arial'
 g.lineWidth=x?3:8;g.strokeStyle='#1f103e';g.strokeText(mark,x,y+5)
-g.fillStyle=x||c===5?'white':colors[c];g.fillText(mark,x,y)
+g.fillStyle=x||c===5?'white':palette[c];g.fillText(mark,x,y)
 if(!x&&['6','9'].includes(v))g.fillRect(-40,102,90,9)}
 if(v==='✦'){g.strokeStyle='#bf86ff';g.lineWidth=7;g.beginPath();g.ellipse(0,0,104,181,.52,0,7);g.stroke()}
 return a}

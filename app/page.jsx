@@ -1,7 +1,7 @@
 'use client'
 import {SnowHome,Snowman,Garland} from "./SnowHome"
 import {memo,useMemo,useEffect,useState,useRef} from 'react'
-import {colorMarks,Opponent,RoomSaves,Settings,TableSetup,useDevice} from './Preferences'
+import {cardPalette,Opponent,RoomSaves,Settings,TableSetup,useDevice} from './Preferences'
 import {sortedHand,clothColors,cardMode,teamChoice,legal,splitHand,special,compatible,names} from './hand'
 import {Studio,WinterPass} from './Studio'
 import {Club,Celebration} from './Club'
@@ -15,7 +15,7 @@ import {chatColors} from './look'
 function Rank({rows=[],short=false}){
 return <section className="rank">{!rows.length&&<p>Il podio aspetta il primo vincitore.</p>}{rows.slice(0,short?3:10).map((x,i)=><div key={i}><strong>{['🥇','🥈','🥉'][i]||i+1}</strong><b>{x.name}{x.first_name&&<small className="duo">{x.first_name} + {x.second_name}</small>}</b><span>{x.rating!=null?grade(x.rating)+' · '+x.rating+' pt':x.points!=null?x.points+' pt':x.wins+' '+(x.wins===1?'vittoria':'vittorie')} · {x.games} giocate</span></div>)}</section>}
 import Avatar from './Avatar'
-import GameScene,{colors,art} from './Scene'
+import GameScene,{colors as originalColors,art} from './Scene'
 const Scene=memo(GameScene)
 const hardMode=mode=>mode==='HARD'||mode==='HARD a coppie'
 function HardPairs({mode,onChange}){
@@ -23,8 +23,10 @@ function HardPairs({mode,onChange}){
 }
 const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD','HARD a coppie','Random','Vendetta','HARD Extreme'],desc=['10 secondi per giocare.','Solo 5 secondi per turno.','Coppie contrapposte, da 4 a 8 in numero pari.','Chi finisce esce dal turno. Primo +3 pt, altri +1 pt. L’ultimo rimasto perde e prende 0 pt.','3 carte +7 e 3 carte +10. Puoi rispondere solo con +7 su +7 e +10 su +10. Scegli il colore e fai pescare il prossimo.', '4, 6 o 8 giocatori a coppie. Tre +7 e tre +10, contrasti solo dello stesso valore.', 'La modalità viene estratta alla partenza.','Puoi rimandare la penalità a chi ha giocato l’ultimo +2 o +4.','HARD con 4 carte ⇆ (scambia con il prossimo) e 4 ⟳ (ruota tutte le mani). Scegli anche il colore.']
 const cache={}
-function Card({card,on,style,disabled,order,fresh,aid}){let {c,v}=card,k=c+v,hue=card.color??c
-return <button disabled={disabled} aria-label={aid&&names[hue]?names[hue]+' · '+({S:'Blocco',R:'Inverti'}[v]||v):undefined} className={fresh?'card freshPick':'card'} style={style} onClick={on}>{!!order&&<b className="ordinal">{order}°</b>}<img alt={({S:'Blocco',R:'Inverti','★':'Cambio colore','✦':'Pesca'})[v]||v} src={cache[k]??=art(c,v).toDataURL()}/>{aid&&names[hue]&&<span className="colorMark" aria-hidden="true">{colorMarks[hue]}</span>}{v==='✦'&&<small>Pesca</small>}</button>}
+function Card({card,on,style,disabled,order,fresh,aid}){let {c,v}=card,k=(aid?'alt:':'base:')+c+v,hue=card.color??c
+const signature=aid?aid.join(''):'original'
+if(cache[k]?.signature!==signature)cache[k]={signature,url:art(c,v,aid||originalColors).toDataURL()}
+return <button disabled={disabled} aria-label={aid&&names[hue]?names[hue]+' · '+({S:'Blocco',R:'Inverti'}[v]||v):undefined} className={fresh?'card freshPick':'card'} style={style} onClick={on}>{!!order&&<b className="ordinal">{order}°</b>}<img alt={({S:'Blocco',R:'Inverti','★':'Cambio colore','✦':'Pesca'})[v]||v} src={cache[k].url}/>{v==='✦'&&<small>Pesca</small>}</button>}
 function Teams({r,send}){
  return <div className="panel lobby teams"><h2>🎲 Coppie sorteggiate</h2><p>Ogni coppia può scegliere il proprio nome.</p>
  {r.teamNames.map((label,j)=>{
@@ -45,6 +47,8 @@ async function launch(a){
  try{await send(a,a==='create'?{practice,knockout:tournament&&options.knockout}:{})}finally{lock(false)}
 }
 const [prefs,savePrefs]=useDevice('prefs',{buzz:false,lite:false,effects:true})
+const aid=useMemo(()=>prefs.colorAid?[...cardPalette(prefs),originalColors[5]]:null,[prefs.colorAid,prefs.cardTints])
+const colors=aid||originalColors
 const [cloth,setCloth]=useState(0),[difficulty,setDifficulty]=useState('normal'),[opponent,inspect]=useState(null)
 const viewRequest=useRef(0)
 const [options,configure]=useState({seconds:0,initial:7,knockout:false})
@@ -188,7 +192,7 @@ const practice=hub==='Allenamento',setup=practice||hub==='Crea'
 const cupInvalid=!practice&&tournament&&options.knockout&&(![2,4,8].includes(max)||['Random','Squadre','HARD a coppie','Sopravvivenza'].includes(choice))
 return <>{!prefs.lite&&<Pattern/>}{!r&&!prefs.lite&&<SnowHome/>}<header className={r?'gameHead':'homeHead'}><b className="logo">✦ Ultima Card Game</b>{r?.practice?<b className="practiceTag">🤖 Allenamento</b>:r&&<button onClick={copy}># {r.id} ⧉</button>}<span className="gap"/><Friends room={r?.id} waiting={!r?.practice&&r?.phase==='wait'&&mine>=0&&n<r.max} join={id=>send('join',{id})} note={note}/>{!r&&<button onClick={()=>{send('home');D('Classifica')}}>🏆 Classifica</button>}<button aria-label="Impostazioni" onClick={()=>D('Impostazioni')}>⚙</button><button onClick={()=>D('Regole')}>? <span>Regole</span></button>{r&&<button onClick={()=>me?(r.ranked&&r.phase==='play'&&!me.out?D('Abbandona classificata'):send('leave')):home()}>Esci</button>}</header>
 {!r&&<div className="homeIdentity"><button onClick={()=>{D('Profilo');send('career')}}><Avatar value={h.avatar}/><span><b>{name}</b><small>Profilo e guardaroba ›</small></span></button><strong aria-label={(h.account?.coins??0)+' monete'}>🪙 {h.account?.coins??'…'}</strong></div>}
-{!r?<main className={setup?"winterHome settingUp":"winterHome"}><section className="hero"><div className="festiveArt"><Garland/><div className="art">{['7','R','3'].map((v,i)=><Card key={v} card={{v,c:[1,0,2][i]}} disabled/>)}</div><Snowman/><Snowman blue/></div><h1>ULTIMA</h1><b className="subbrand">CARD GAME</b><p>Chi finirà le carte per primo?</p><div className="stats">{['Partite','Vittorie','Sconfitte'].map((l,i)=><div key={l}><strong>{[h.stats?.games,h.stats?.wins,(h.stats?.games||0)-(h.stats?.wins||0)][i]||0}</strong>{l}</div>)}</div></section>
+{!r?<main className={setup?"winterHome settingUp":"winterHome"}><section className="hero"><div className="festiveArt"><Garland/><div className="art">{['7','R','3'].map((v,i)=><Card key={v} aid={aid} card={{v,c:[1,0,2][i]}} disabled/>)}</div><Snowman/><Snowman blue/></div><h1>ULTIMA</h1><b className="subbrand">CARD GAME</b><p>Chi finirà le carte per primo?</p><div className="stats">{['Partite','Vittorie','Sconfitte'].map((l,i)=><div key={l}><strong>{[h.stats?.games,h.stats?.wins,(h.stats?.games||0)-(h.stats?.wins||0)][i]||0}</strong>{l}</div>)}</div></section>
 <section className="panel playHub">
 {setup?<><div className="setupTitle"><button aria-label="Torna alla Home" onClick={()=>navigate('Gioca')}>←</button><h2>{practice?"Allenamento":"Nuova stanza"}</h2></div>
 <RoomSaves value={{choice,max,open,theme,cloth,options,multi,two,four,auto,fixed,ranked,tournament,difficulty}} restore={x=>{
@@ -245,28 +249,28 @@ if(i===mine)return null;return <div role="button" tabIndex={0} aria-label={'Prof
  <div className="turnway"><b>{r.dir===1?'↻':'↺'}</b>{r.dir===1?'Orario':'Antiorario'}</div>
  <div className="turnname"><small>{r.choice==='HARD a coppie'?r.choice:r.mode}{r.debt?' · Pesca '+r.debt:''}</small><strong>{turn?'Tocca a te':'Turno di '+r.players[r.turn].name}</strong></div>
  <b className={'seconds'+(left<=3?' urgent':'')} style={{'--remaining':Math.min(100,Math.max(0,(r.end-time)/(r.players[r.turn]?.bot?14.5:r.seconds?r.seconds*10:r.mode==='Veloce'?50:100)))+'%'}}><span>{left}s</span></b>
- {(prefs.colorAid||r.tops[0].c===5)&&<b className="activeHue" style={{'--hue':colors[r.tops[0].color??r.tops[0].c]}}>{prefs.colorAid&&colorMarks[r.tops[0].color??r.tops[0].c]} {names[r.tops[0].color??r.tops[0].c]}</b>}
+ {(prefs.colorAid||r.tops[0].c===5)&&<b className="activeHue" style={{'--hue':colors[r.tops[0].color??r.tops[0].c]}}>{names[r.tops[0].color??r.tops[0].c]}</b>}
 </div>}
 </div><div className="center" style={motion}>
 {r.last?.k===0&&r.last.seq===r.seq&&['+4','+7','+10'].includes(r.tops[0].v)&&<div key={r.seq} className={'power p'+r.tops[0].v.slice(1)}>{r.tops[0].v}{Array.from({length:12},(_,i)=><i key={i} style={{'--angle':i*30+'deg'}}>{({'+4':'✦','+7':'ϟ','+10':'◆'})[r.tops[0].v]}</i>)}</div>}
 <svg key={r.dir} className="orbitArrows" viewBox="0 0 320 180" aria-hidden="true"><g transform={r.dir===1?'':'translate(320 0) scale(-1 1)'}>{[0,180].map(a=><g key={a} transform={'rotate('+a+' 160 90)'}><path d="M259 38Q318 84 272 134" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round"/><path d="M259 148L269 115L292 135Z" fill="currentColor"/></g>)}</g></svg>
 {r.last?.draw&&r.last.seq===r.seq&&<i key={r.seq} className="drawflight" style={{background:backs[0][1],color:backs[0][2]}}>{backs[0][3]}</i>}<Card card={{c:5,v:'✦'}} on={()=>send('draw')} disabled={!turn||!!r.due||r.drawn!=null||!!sel}/><div className="discard">{(r.discard||r.tops).map((c,i,all)=>{
  const d=all.length-1-i
- return <div key={d?r.seq+'-'+d:r.seq} className={!d&&r.last?.k===0&&r.last.seq===r.seq?'fly':''} style={d?{position:'absolute',inset:0,transform:'translate('+(d%2?-1:1)*(9+d*4)+'%,'+d*3+'%) rotate('+(d%2?-1:1)*d*9+'deg)'}:{position:'relative',borderRadius:10,boxShadow:'0 0 0 4px '+colors[c.color??c.c]+(c.c===5?',0 0 24px 8px '+colors[c.color]:'')}}><Card card={c} aid={prefs.colorAid} disabled/></div>
+ return <div key={d?r.seq+'-'+d:r.seq} className={!d&&r.last?.k===0&&r.last.seq===r.seq?'fly':''} style={d?{position:'absolute',inset:0,transform:'translate('+(d%2?-1:1)*(9+d*4)+'%,'+d*3+'%) rotate('+(d%2?-1:1)*d*9+'deg)'}:{position:'relative',borderRadius:10,boxShadow:'0 0 0 4px '+colors[c.color??c.c]+(c.c===5?',0 0 24px 8px '+colors[c.color]:'')}}><Card card={c} aid={aid} disabled/></div>
 })}</div></div>
 {me?.out&&!me.idle&&r.phase==='play'&&<div className="afterdraw">Hai finito · +{r.standings.find(x=>x.name===me.name)?.points} pt · Restano {r.players.filter(x=>!x.out).length}</div>}
 {turn&&me?.count===1&&special(r.hand[0]?.v)&&<div className="afterdraw">Non puoi chiudere con una speciale. Pesca.</div>}
 
  {me&&!me.out&&<><Back avatar={me.avatar}/><small className={(me.extras?.run>=2?'mycount streak frame':'mycount frame')+me.extras?.frame}>Tu {me.extras?.run>=2?'🔥'+me.extras.run:''} {me.extras?.title?'· '+titles[me.extras.title][0]:''} · {me.count} {me.count===1?'carta':'carte'} {r.mode==='Squadre'?'· '+(r.teamNames?.[me.team]||'S'+(me.team+1)):''} {r.tournament?'🏆 '+me.score:''}</small>
 {turn&&batch.length>0&&<div className="afterdraw groupplay"><button onClick={()=>B([])}>×</button> Scegli in ordine <button onClick={()=>send('play',{k:0,j:batch[0],also:batch.slice(1)})}>Gioca ({batch.length})</button></div>}
-<div ref={rack} className={'hand rack '+(turn?'pulse ':'')+(me.count>=10?'stacked':'')} aria-label="Le tue carte">
+<div ref={rack} className={'hand rack '+(aid?'accessibleHand ':'')+(turn?'pulse ':'')+(me.count>=10?'stacked':'')} aria-label="Le tue carte">
 {splitHand(sortedHand(r.hand)).map((row,line)=><div className="tier" key={line} style={{'--n':row.length}}>
 {row.map((c,i)=>{
  const j=c.index
  const chosen=batch.includes(j)
- return <Card key={j} aid={prefs.colorAid} fresh={r.drawn===j} order={batch.indexOf(j)+1} card={c} style={{translate:chosen?'0 -10%':undefined,outline:chosen?'3px solid gold':undefined,transform:'rotate('+((i-(row.length-1)/2)*(me.count>=10?0:2))+'deg)'}} disabled={!turn||!!r.due||!!sel||(batch.length?!chosen&&!compatible(r,[...batch.map(i=>r.hand[i]),c]):!valid(c,j))} on={()=>select(j)}/>
+ return <Card key={j} aid={aid} fresh={r.drawn===j} order={batch.indexOf(j)+1} card={c} style={{translate:chosen?'0 -10%':undefined,outline:chosen?'3px solid gold':undefined,transform:'rotate('+((i-(row.length-1)/2)*(me.count>=10?0:2))+'deg)'}} disabled={!turn||!!r.due||!!sel||(batch.length?!chosen&&!compatible(r,[...batch.map(i=>r.hand[i]),c]):!valid(c,j))} on={()=>select(j)}/>
 })}</div>)}</div><div className="handButtons">{turn&&r.mode==='Vendetta'&&r.debt>0&&!r.due&&<button className="passTurn" onClick={()=>send('revenge')}>↩ Restituisci +{r.debt}</button>}{turn&&r.drawn!=null&&!sel&&!batch.length&&!r.due&&<button className="passTurn" onClick={()=>send('pass')}>Passa →</button>}<button className="call"  disabled={!r.due||me.called} onClick={()=>send('call')}>ULTIMA!{r.due>0&&<small> {Math.max(0,Math.ceil((r.due-time)/1000))}s</small>}</button></div></>}
-{sel&&turn&&<div className="palette" role="dialog" aria-label="Scegli il colore"><div><strong>Scegli il colore</strong>{colors.slice(0,5).map((c,i)=><button key={c} style={{borderColor:c}} onClick={()=>move(sel.j,0,i)}><i style={{background:c}}/>{prefs.colorAid&&colorMarks[i]} {names[i]}</button>)}<button onClick={()=>S(null)}>Annulla</button></div></div>}
+{sel&&turn&&<div className="palette" role="dialog" aria-label="Scegli il colore"><div><strong>Scegli il colore</strong>{colors.slice(0,5).map((c,i)=><button key={c} style={{borderColor:c}} onClick={()=>move(sel.j,0,i)}><i style={{background:c}}/>{names[i]}</button>)}<button onClick={()=>S(null)}>Annulla</button></div></div>}
 {r.phase==='done'&&<div className="victory"><Celebration type={r.players.find(x=>r.winners.includes(x.name)&&x.extras?.fx)?.extras.fx}/><label>{r.practice?'Allenamento · Nessun risultato salvato':r.tournament&&r.champion?'Torneo concluso':'Fine mano'}</label> {r.standings?.length?<div className="places"><h2>Sopravvivenza</h2>{r.standings.map(({name,points},j)=><div key={j}><b>{j+1}° {name}</b><span>{points?'+'+points+' pt':'Ha perso · 0 pt'}</span></div>)}</div>:<>{r.mode==='Squadre'&&<label>{r.teamNames?.[r.players.find(x=>r.winners.includes(x.name))?.team]}</label>}<h2>{r.winners.join(' e ')}</h2><strong data-text={r.winners.length>1?'HANNO VINTO!':'HA VINTO!'}>{r.winners.length>1?'HANNO VINTO!':'HA VINTO!'}</strong></>}<Report r={r}/><Cup cup={r.cup}/>{r.reward&&<div className="earn">{r.reward.winterTokens>0&&<b>❄ +{r.reward.winterTokens} token</b>}{r.ranked&&<b>★ {r.reward.rating>0?'+':''}{r.reward.rating} pt</b>}{r.reward.base>0&&<b>+{r.reward.base} 🪙 Vittoria </b>}{r.reward.bonus>0&&<b>+{r.reward.bonus} 🪙 Sfide · {r.reward.completed.join(' · ')}</b>}</div>}{r.end?<p>Si riparte tra {left}s</p>:r.host&&<button className="main" onClick={()=>send('start')}>Rigioca</button>}{r.host&&<button className="changeMode" onClick={()=>send('newGame')}>{r.tournament&&!r.champion?'Chiudi torneo e cambia modalità':'Nuova partita · Cambia modalità'}</button>}</div>}</>}
 </section><button className="mobile" onClick={()=>F(!chat)}>💬 {missed||""}</button><aside className={chat?'show':''}>{teamChat&&me?<><div className="chatTabs"><button aria-pressed={!globalTab} onClick={()=>switchChat(false)}>🔒 Squadra{unread==='team'?' •':''}</button><button aria-pressed={globalTab} onClick={()=>switchChat(true)}>Globale{unread==='global'?' •':''}</button></div><small>{globalTab?'Tutto il tavolo':r.teamNames?.[me.team]}</small></>:<h3>Chat globale</h3>}<div ref={log} className="log">{rows.map((s,i)=>s.divider?<div className="matchBreak" key={i}>Fine partita {s.divider}</div>:<p key={i} className={me?.name===s.name?'mymsg':''}><time>{s.sent!=null?new Date(s.sent).toLocaleTimeString('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'}):''}</time><strong style={{color:chatColors[s.color]}}>{s.name}</strong><br/>{s.msg}</p>)}</div>{me?<><div className="row">{['👏','😂','🔥','😭','😎'].map(x=><button key={x} onClick={()=>send('chat',{msg:x})}>{x}</button>)}</div><form onSubmit={e=>{e.preventDefault();if(msg.trim())send('chat',{msg});Q('')}}><input value={msg} maxLength={140} onChange={e=>Q(e.target.value)} placeholder={teamChat&&!globalTab?"Alla squadra…":"A tutti…"}/><button>➤</button></form></>:<p>Modalità spettatore</p>}</aside></div>}
 {modal&&<div className="veil" onClick={()=>D('')}><section key={modal} className={'panel dialogBody '+(modal==='Winter Pass'?'widePass':modal==='Guardaroba'?'wideStudio':['Negozio','Skin Minecraft','Formula 1'].includes(modal)?'wideShop':'')} onClick={e=>e.stopPropagation()}><div className="dialogHead"><h2>{modal==='Negozio'?'Negozio classico':modal}</h2><button aria-label="Chiudi" onClick={()=>D('')}>×</button></div>
