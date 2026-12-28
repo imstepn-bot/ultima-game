@@ -15,3 +15,5 @@ export function compatible(r,cards){
   return !!r.multi&&cards.length>1&&cards.every(x=>x&&/^\d$/.test(x.v)&&x.v===cards[0].v)
 }
 export const names=['Rosso','Blu','Giallo','Verde','Viola']
+export const teamChoice=choice=>choice==='Squadre'||choice==='HARD a coppie'
+export const cardMode=r=>r.choice==='HARD a coppie'?'HARD':r.mode

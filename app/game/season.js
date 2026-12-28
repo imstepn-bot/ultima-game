@@ -28,7 +28,7 @@ export function season(w,t,result){
  s.ended=t>=Date.parse('2027-03-01T00:00:00+01:00')
  if(!result||s.ended){unlock(w,s);return 0}
  const {win,mode,calls,multi,counter}=result
- const delta={...result.actions,fast:+(mode==='Veloce'&&win),classic:+(mode==='Classica'&&win),first:+(result.place===3),champion:+!!(result.champ&&win&&(mode!=='Sopravvivenza'||result.place===3)),hardWin:+(mode==='HARD'&&win),games:1,wins:+win,calls,multi,counter,hard:+(mode==='HARD'),survive:+(mode==='Sopravvivenza'&&win),team:+(mode==='Squadre'&&win)}
+ const delta={...result.actions,fast:+(mode==='Veloce'&&win),classic:+(mode==='Classica'&&win),first:+(result.place===3),champion:+!!(result.champ&&win&&(mode!=='Sopravvivenza'||result.place===3)),hardWin:+((mode==='HARD'||!!result.hardPair)&&win),games:1,wins:+win,calls,multi,counter,hard:+((mode==='HARD'||!!result.hardPair)),survive:+(mode==='Sopravvivenza'&&win),team:+(mode==='Squadre'&&win)}
  const before=s.tokens
  for(const [k,n,reward] of missions){
   const value=(s.counts[k]||0)+(delta[k]||0)

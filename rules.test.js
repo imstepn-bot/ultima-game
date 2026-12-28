@@ -394,3 +394,24 @@ test('Gradi e statistiche, niente bot in classificata',()=>{
  assert.equal(grade(w.records.rating),'Argento');assert(allowedTitle(w,2))
  record(w,{win:false,ranked:true});assert.equal(w.records.rating,90);assert.equal(w.records.run,0);assert.equal(w.records.sent,20)
 })
+for(const n of [4,6,8])test('HARD a coppie · '+n+' giocatori, contrasti e rivincita',()=>{
+ const r=room('HARD a coppie',n)
+ assert.equal(r.mode,'Squadre')
+ const all=[...r.deck,...r.p.flatMap(x=>x.hand),...r.piles.flat()]
+ for(const v of ['+7','+10']){
+  assert.equal(all.filter(x=>x.v===v).length,3)
+  const s=structuredClone(r)
+  s.p[0].hand=[c(v,5),c('2')];s.p[1].hand=[c(v,5),c('3')];s.p[2].hand=[c('9'),c(v==='+7'?'+10':'+7',5)]
+  play(s,{color:1});assert.equal(s.debt,Number(v));play(s,{color:2})
+  assert.equal(s.p[2].hand.length,2+2*Number(v))
+ }
+ const mate=r.p[n/2]
+ step(r,{a:'chat',channel:'team',msg:'ok'},r.p[0].key,5)
+ assert.equal(chatFor(r,mate).length,1);assert.equal(chatFor(r,r.p[1]).length,0)
+ r.p[0].hand=[c('1')];r.piles=[[c('1')]];play(r);assert(r.winners.includes(mate.name))
+ step(r,{a:'start'},r.host,100);assert.equal(r.phase,'play')
+ assert.equal(r.p.find(x=>x.key==='a').team,mate.team)
+})
+test('HARD a coppie rifiuta tavoli incompleti',()=>{
+ for(const n of [2,3,5,7])assert.throws(()=>room('HARD a coppie',n))
+})

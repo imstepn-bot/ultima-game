@@ -50,7 +50,7 @@ export function record(w,r){
  const z=w.records??={wins:0,run:0,streak:0,sent:0,hard:0,rating:0,ranked:0}
  z.wins+=+r.win;z.run=r.win?z.run+1:0;z.streak=Math.max(z.streak,z.run)
  z.sent+=r.actions?.sent||0
- if(r.win&&r.mode==='HARD')z.hard++
+ if(r.win&&(r.mode==='HARD'||r.hardPair))z.hard++
  const old=z.rating
  if(r.ranked){
   z.ranked++
