@@ -1,3 +1,5 @@
+import {useId} from 'react'
+import {Extra,Fabric} from './Atelier'
 const cuts=[
 ['M48 91Q36 77 36 58L24 45 42 46Q30 34 31 20Q46 30 63 26Q79 7 110 13Q136 14 153 5L148 18Q163 18 179 13L171 30 193 30Q190 45 178 54L188 52Q180 80 165 91L156 48Q151 60 130 65L137 47Q122 60 99 64L108 47Q91 62 70 64L75 50 58 61Z',
 'M49 91Q34 74 40 47Q51 11 109 10Q177 6 182 56L170 91Q166 68 147 43C131 64 92 70 64 61Q85 58 92 50Q78 58 57 58Z',
@@ -29,7 +31,22 @@ cuts[1].push(
 'M45 97Q17 5 110 12Q204 6 175 97L158 61L134 75L110 48L89 75L63 62Z',
 'M45 99Q16 59 43 29Q68 3 103 16C164 -15 201 43 172 100L150 53Q94 94 61 54Z',
 'M46 100Q24 10 110 14Q191 9 174 102L151 68Q134 70 110 46Q96 69 65 67Z')
+cuts[0].push(
+'M47 89L22 50L48 55L29 32L74 35Q137 -9 192 22L164 36L187 39L148 63L96 62L125 41L54 66Z',
+'M49 91L41 43Q15 26 65 10Q161 -3 185 19L153 31L180 39L150 61L67 48Z',
+'M44 90L19 26L65 40L80 4L106 32L162 1L147 29L192 17L170 89L133 51L115 68L64 53Z',
+'M45 92Q10 19 96 10Q187 5 186 78L149 48L94 76L115 48L58 75Z',
+'M49 89Q20 9 110 14Q191 8 170 92L155 58H64Z',
+'M50 91L12 41L54 46L28 21L119 14L209 32L166 48L180 92L118 53L87 69L64 55Z')
+cuts[1].push(
+'M43 131Q6 10 110 9Q201 4 177 131L150 53L100 70L111 47L66 59Z',
+'M44 110Q20 10 114 12Q187 18 174 104L153 46Q127 80 46 84L79 59L51 75Z',
+'M48 100Q20 9 109 10Q191 5 172 102L156 61Q113 82 110 34Q94 72 62 61Z',
+'M32 90Q15 9 118 9Q201 5 163 145L149 48L124 74L128 53L54 74Z',
+'M40 123Q11 10 110 9Q198 10 180 123L150 69H70Z',
+'M44 103Q19 27 70 21Q107 -8 146 16Q202 23 173 103L154 51Q123 87 85 48L58 68Z')
 export function Trim({g,cut,paint}){
+ if(g&&cut===18)return <g fill={paint}>{[0,1].map(k=><path key={k} transform={k?'translate(220 0) scale(-1 1)':''} d="M56 31Q12 69 36 102Q50 127 14 178Q83 158 51 93Z"/>) }</g>
  if(cut===9&&g)return <path d="M142 32C210 -3 179 98 211 137Q150 141 167 63Z" fill={paint}/>
  if(cut===10)return <g fill={paint}>{[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>{g?<><path d="M59 44Q8 10 18 98L6 164Q59 152 39 63Z"/><circle cx="41" cy="45" r="10" fill="#ffb951"/></>:[22,39].map(x=><path key={x} d={'M'+(x+32)+' 47Q'+x+' 78 '+(x+9)+' 117'} fill="none" stroke={paint} strokeWidth="10"/>)}</g>)}</g>
  if(cut===11)return <g fill={paint}>{[0,1].map(k=><path key={k} transform={k?'translate(220 0) scale(-1 1)':''} d={g?'M58 25C3 23 44 87 22 107S54 146 20 176Q85 175 63 126Q45 111 59 90Z':'M55 49L28 130L44 124L33 149L76 125Z'}/>)}</g>
@@ -41,15 +58,17 @@ export function Trim({g,cut,paint}){
  return null
 }
 export function Hair({g,cut,paint}){
+const clip="fringe"+useId().replace(/:/g,"")
 const shine=['M50 41Q74 38 81 29M104 32Q126 32 139 25M158 36L172 35','M56 39Q77 16 117 20M152 25Q166 33 169 48','M69 37Q106 16 151 37','M45 46Q56 25 72 32M95 27Q113 14 131 28M154 32Q169 32 170 47','M54 49Q57 39 71 36M105 22L112 32M152 38L164 47']
 return <g fill={paint}><path d={cuts[g][cut]}/>
 {g===0&&cut===10&&[64,87,110,133,156].map(x=><path key={x} d={'M'+x+' 55Q'+x+' 22 110 15'} stroke="#191027" strokeWidth="5" fill="none"/>)}
 {g===1&&cut===12&&Array.from({length:11},(_,i)=><ellipse key={i} cx={40+i*14} cy={18+Math.pow(i-5,2)*1.3} rx="10" ry="13" strokeWidth="2"/>)}
-<path d={!g?(shine[cut]||shine[1]):'M52 48Q64 48 81 33M100 34Q115 20 130 27M153 36Q166 38 169 53'} opacity=".22" stroke="#fff3cd" strokeWidth="6" fill="none"/>
+<defs><clipPath id={clip}><path d={cuts[g][cut]}/></clipPath></defs><path clipPath={"url(#"+clip+")"} d={!g?(shine[cut]||shine[1]):'M52 48Q64 48 81 33M100 34Q115 20 130 27M153 36Q166 38 169 53'} opacity=".22" stroke="#fff3cd" strokeWidth="6" fill="none"/>
 {g===1&&cut<4&&[0,1].map(k=><path key={k} transform={k?'translate(220 0) scale(-1 1)':''} d={cut===3?'M50 46Q26 74 42 103T32 164Q68 150 53 109T61 51':'M44 54Q26 114 61 138Q44 100 56 62'} strokeWidth="2"/>)}</g>}
 export function Extras({g,a}){
 if(a===6)return g?<path d="M43 69C24 -8 195 -8 177 69" stroke="#fd8e9b" fill="none" strokeWidth="10"/>:<path d="M40 43Q110 31 180 43V58Q110 46 40 58Z" fill="#f3f5ff"/>
 if(a===7)return g?<g stroke="#ffcd38" strokeWidth="6"><path d="M45 51L69 32M45 62L69 43"/></g>:<g fill="#84ccef44"><circle cx="82" cy="95" r="22"/><circle cx="138" cy="95" r="22"/><path d="M104 94H116"/></g>
+if(a>=8)return <Extra a={a} g={g}/>
 if(!a)return null
 if(a===1||a===2)return <g fill={a===1?'#fff2':'#17112c'} strokeWidth="4">
 {[0,1].map(i=><g key={i} transform={i?'translate(220 0) scale(-1 1)':''}>
@@ -62,7 +81,7 @@ export function Clothing({g,outfit:o,paint,skin,clip}){
 const neck=g?'M15 215Q13 160 60 146L87 131H133L160 146Q207 160 205 215Z':o===0?'M10 214Q11 171 40 158Q22 132 55 124L160 123Q197 135 179 158Q209 169 210 214Z':'M10 214Q10 165 49 150L79 136H141L171 150Q210 165 210 214Z'
 return <g><defs><clipPath id={clip}><path d={neck}/></clipPath></defs>
 <path d={neck} fill={paint}/><g clipPath={'url(#'+clip+')'}>
-{o===5?(g?<g><path d="M69 135L74 163Q110 173 146 163L151 135Z" fill={paint}/><path d="M56 183H164M51 194H169" stroke="#fff9" strokeWidth="6"/></g>:<g fill="white"><path d="M63 139L83 169L110 150L137 169L157 139Z"/><path d="M110 149V182"/><circle cx="119" cy="175" r="3"/></g>):o===6?(g?<g fill={paint}><path d="M10 139H210V215H10Z" fill="#ffebce"/><path d="M54 140L63 215H157L166 140H148L141 175H79L72 140Z"/><circle cx="74" cy="173" r="5" fill="gold"/><circle cx="146" cy="173" r="5" fill="gold"/></g>:<g><path d="M64 142L110 191L156 142Z" fill="white"/><path d="M110 191V214M48 186H78M142 186H172" stroke="gold" strokeWidth="4"/></g>):g?<>
+{o>=7?<Fabric g={g} o={o}/>:o===5?(g?<g><path d="M69 135L74 163Q110 173 146 163L151 135Z" fill={paint}/><path d="M56 183H164M51 194H169" stroke="#fff9" strokeWidth="6"/></g>:<g fill="white"><path d="M63 139L83 169L110 150L137 169L157 139Z"/><path d="M110 149V182"/><circle cx="119" cy="175" r="3"/></g>):o===6?(g?<g fill={paint}><path d="M10 139H210V215H10Z" fill="#ffebce"/><path d="M54 140L63 215H157L166 140H148L141 175H79L72 140Z"/><circle cx="74" cy="173" r="5" fill="gold"/><circle cx="146" cy="173" r="5" fill="gold"/></g>:<g><path d="M64 142L110 191L156 142Z" fill="white"/><path d="M110 191V214M48 186H78M142 186H172" stroke="gold" strokeWidth="4"/></g>):g?<>
 {o===0&&<><path d="M47 151Q110 194 173 151L140 137H80Z" fill={skin}/><path d="M36 160Q110 199 184 160" fill="none" stroke="#fff9" strokeWidth="7"/></>}
 {o===1&&<g fill="#fff3e0"><path d="M72 134Q33 192 110 161Q187 192 148 134Z"/><path d="M110 165V214" stroke="#fff9"/><circle cx="110" cy="181" r="4"/><circle cx="110" cy="198" r="4"/></g>}
 {o===2&&<><path d="M75 137L110 207 145 137" fill="#fffffa"/><path d="M69 135L45 162 71 163 58 174 110 211 162 174 149 163 175 162 151 135 110 189Z" fill={paint}/><circle cx="158" cy="159" r="6" fill="gold"/></>}

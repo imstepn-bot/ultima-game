@@ -1,3 +1,4 @@
+import {season} from './season.js'
 import {catalog} from '../shop.js'
 const format=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'})
 export function periods(t){
@@ -12,6 +13,7 @@ const goals=[
 ]
 export function wallet(data={},t=Date.now(),result){
  const w={coins:150,owned:[],gear:{},...data}
+ const previous=w.eclipse?.level||0,tokens=season(w,t,result)
  w.periods=periods(t).map((id,i)=>{
   const p=w.periods?.[i]?.id===id?w.periods[i]:{id,games:0,wins:0,calls:0,multi:0,modes:[]}
   if(result){
@@ -26,7 +28,7 @@ export function wallet(data={},t=Date.now(),result){
    if(progress(p,k)>=target&&!p[k+'Paid']){p[k+'Paid']=true;bonus+=price;completed.push(title)}
   }))
   w.coins+=base+bonus
-  w.last={base,bonus,completed,match:result.match}
+  w.last={tokens,level:w.eclipse.level>previous?w.eclipse.level:null,base,bonus,completed,match:result.match}
  }
  return w
 }
@@ -38,6 +40,7 @@ export function change(w,b){
  const item=catalog.find(x=>x.id===b.item)
  if(!item)throw Error('Articolo sconosciuto')
  const key=item.g+'-'+item.slot
+ if(item.level&&!w.owned.includes(item.id))throw Error('Esclusiva del pass')
  if(b.a==='buy'&&!w.owned.includes(item.id)){
   if(w.coins<item.price)throw Error('Monete insufficienti')
   w.coins-=item.price;w.owned.push(item.id)

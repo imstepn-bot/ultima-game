@@ -14,7 +14,7 @@ test('HARD: limiti e penalità',()=>{
 for(let v of ['+7','+10']){
 let r=room(),all=[...r.deck,...r.p.flatMap(x=>x.hand),...r.piles.flat()]
 assert.equal(all.filter(x=>x.v===v).length,3)
-r.p[0].hand=[c(v,5),c('4')];play(r,{color:1});assert.equal(r.turn,2);assert.equal(r.p[1].hand.length,7+Number(v))
+r.p[1].hand=Array.from({length:7},()=>c('3'));r.p[0].hand=[c(v,5),c('4')];play(r,{color:1});assert.equal(r.turn,2);assert.equal(r.p[1].hand.length,7+Number(v))
 }})
 test('Più carte e ultimo colore',()=>{
 let r=room();r.piles=[[c('5')]];r.p[0].hand=[c('3'),c('3',2),c('5')]
@@ -292,4 +292,21 @@ test('Rivincite manuali e automatiche cambiano primo e ordine circolare da 2 a 8
    if(n>2)assert(r.p.some((x,j)=>x!==prev[(shift+j)%n]))
   }
  }
+})
+for(const a of ['+7','+10'])for(const b of ['+7','+10'])test('HARD '+a+' → '+b+', somma e pesca automatica',()=>{
+ const r=room();r.p[0].hand=[c(a,5),c('2')];r.p[1].hand=[c(b,5),c('8')];r.p[2].hand=[c('+7',5)]
+ play(r,{color:1});assert.equal(r.debt,Number(a));assert.equal(r.turn,1)
+ play(r,{color:2});assert.equal(r.p[2].hand.length,1+Number(a)+Number(b));assert.equal(r.debt,0);assert.equal(r.p[1].counter,1)
+})
+import {relics} from './app/shop.js'
+test('Pass esclusivo, progressione persistente e scadenza italiana',()=>{
+ const t=Date.parse('2027-01-05'),game={mode:'HARD',win:true,calls:1,multi:2,counter:1}
+ let w=wallet({},t);assert.throws(()=>change(w,{a:'buy',item:relics[0].id}))
+ for(let j=0;j<40;j++)w=wallet(w,t,game)
+ assert.equal(w.eclipse.level,8);assert.equal(w.owned.length,16)
+ change(w,{a:'equip',item:relics[0].id})
+ const total=w.eclipse.tokens
+ w=wallet(w,Date.parse('2027-02-28T23:00Z'),game)
+ assert.equal(w.eclipse.tokens,total);assert.equal(w.owned.length,16)
+ assert.equal(w.gear['0-1'],relics[0].id)
 })

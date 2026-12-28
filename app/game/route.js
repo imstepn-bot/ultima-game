@@ -1,3 +1,5 @@
+import {limits} from '../look.js'
+import {catalog,slots} from '../shop.js'
 import {social} from './social.js'
 import {wallet,view,updateWallet} from './rewards.js'
 import {dress} from '../shop.js'
@@ -37,6 +39,19 @@ let key=u.id
 if(b.a==='social')return json(await social(q,key,b))
 b.chatcolor=u.chatcolor;b.name=u.display;const avatars=JSON.parse(u.avatar)
 b.avatar=dress(avatars,u.wallet.gear)
+if(b.a==='style'){
+ const v=b.look
+ if(!Array.isArray(v)||v.length!==20||v[4]===v[14]||!v.every((x,j)=>Number.isInteger(x)&&x>=0&&x<limits[j%10]))return json({error:'Aspetto non valido'})
+ const gear={}
+ for(const g of [0,1])for(let i=0;i<slots.length;i++){
+  const k=g+'-'+i,id=b.gear?.[k]
+  if(!id)continue
+  if(!u.wallet.owned?.includes(id)||!catalog.some(x=>x.g===g&&x.slot===i&&x.id===id))return json({error:'Articolo da sbloccare'})
+  gear[k]=id
+ }
+ const row=await q("update accounts set avatar=?,wallet=jsonb_set(wallet,'{gear}',?::jsonb,true) where id=? returning wallet",JSON.stringify(v),JSON.stringify(gear),key).first()
+ return json({account:view(wallet(row.wallet)),avatars:v,avatar:dress(v,gear)})
+}
 if(['buy','equip','remove'].includes(b.a)){
  try{const [account]=await db.batch([updateWallet(key,b)])
  return json({account,avatar:dress(avatars,account.gear)})}
@@ -68,7 +83,7 @@ if(change)seat.avatar=b.avatar
 try{dirty=step(r,fresh?{...b,a:'join'}:b,key,Date.now())}catch(e){return json({error:e.message})}
 if(dirty||change){
 let ops=[fresh?q('insert into rooms values(?,?,?,?)',id,1,JSON.stringify(r),t):q('update rooms set data=?,ts=?,v=v+1 where id=? and v=?',JSON.stringify(r),t,id,v)]
-if(was==='play'&&r.phase==='done')for(let x of r.p.filter(x=>!x.bot).sort((a,b)=>a.key.localeCompare(b.key)))ops.push(updateWallet(x.key,null,q("insert into results(id,player,name,win,survival_points) select ?,?,?,?::int,?::int where exists(select 1 from rooms where id=? and v=? and data::jsonb->>'phase'='done' and data=?) on conflict do nothing",id+'-'+r.round+'-'+x.key,x.key,x.name,+(r.mode==='Sopravvivenza'?x.out:r.winners.includes(x.name)),r.standings?.find(y=>y.name===x.name)?.points??null,id,v+1,JSON.stringify(r)),{match:id+'-'+r.round,win:r.mode==='Sopravvivenza'?!!x.out:r.winners.includes(x.name),mode:r.mode,calls:x.calls,multi:x.multiCount}))
+if(was==='play'&&r.phase==='done')for(let x of r.p.filter(x=>!x.bot).sort((a,b)=>a.key.localeCompare(b.key)))ops.push(updateWallet(x.key,null,q("insert into results(id,player,name,win,survival_points) select ?,?,?,?::int,?::int where exists(select 1 from rooms where id=? and v=? and data::jsonb->>'phase'='done' and data=?) on conflict do nothing",id+'-'+r.round+'-'+x.key,x.key,x.name,+(r.mode==='Sopravvivenza'?x.out:r.winners.includes(x.name)),r.standings?.find(y=>y.name===x.name)?.points??null,id,v+1,JSON.stringify(r)),{match:id+'-'+r.round,win:r.mode==='Sopravvivenza'?!!x.out:r.winners.includes(x.name),mode:r.mode,counter:x.counter,calls:x.calls,multi:x.multiCount}))
 let [res]=await db.batch(ops);if(!res.meta.changes)continue;v++;schedule(id,r)
 }
 let mine=r.p.findIndex(x=>x.key===key)

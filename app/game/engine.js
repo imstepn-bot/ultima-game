@@ -49,7 +49,7 @@ for(let j=0;j<10;j++)r.deck.push({c:5,v:j%2?'★':'+4'})
 if(r.mode==='HARD')for(let i=0;i<3;i++)r.deck.push({c:5,v:'+7'},{c:5,v:'+10'})
 shuffle(r.deck)
 for(let pile of r.piles)pile.push(...r.deck.splice(r.deck.findIndex(x=>/^\d$/.test(x.v)),1))
-p.forEach((x,j)=>Object.assign(x,{calls:0,multiCount:0,hand:r.deck.splice(0,7),out:false,due:0,called:false,team:r.mode==='Squadre'?x.team:j}))
+p.forEach((x,j)=>Object.assign(x,{counter:0,calls:0,multiCount:0,hand:r.deck.splice(0,7),out:false,due:0,called:false,team:r.mode==='Squadre'?x.team:j}))
 timer();say('Giro '+r.round+' · '+r.mode)
 if(r.round>1)say('Posti sorteggiati · Inizia '+p[0].name)
 }
@@ -200,8 +200,9 @@ if(v==='R'){r.dir*=-1;log('Giro '+(r.dir===1?'orario':'antiorario'))}
 next()
 if(v==='S'||v==='R'&&p.filter(y=>!y.out).length===2){log(x.name+' salta '+p[r.turn].name);next()}
 if(v.startsWith('+')){
+ if(r.debt&&!auto)x.counter=(x.counter||0)+1
  r.debt+=Number(v)
- const y=p[r.turn],enabled=v==='+2'?r.two:v==='+4'?r.four:false
+ const y=p[r.turn],enabled=v==='+2'?r.two:v==='+4'?r.four:r.mode==='HARD'
  if(!enabled||!y.hand.some(z=>legal(z,card,y.hand,r.mode,r.debt))){
   log(x.name+' → '+y.name+' pesca '+r.debt+' e salta')
   draw(y,r.debt);r.debt=0;next()

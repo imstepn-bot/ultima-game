@@ -1,6 +1,8 @@
+import {Regalia} from './Atelier'
 export default function Accessories({item,back=false}){
  if(!item)return null
  const {g,variant:v}=item
+ if(item.level)return <Regalia item={item} back={back}/>
  const c=item.color
  const mirror=fn=>[0,1].map(i=><g key={i} transform={i?'translate(220 0) scale(-1 1)':''}>{fn(i)}</g>)
  if(v===11)return back?null:g?<g fill={c}>{mirror(()=><path d="M110 90L47 68Q47 125 82 110Q94 128 110 90Z" fillOpacity=".56" stroke="#ffe0a2"/>)}</g>:<g><rect x="39" y="75" width="142" height="38" rx="18" fill={c} stroke="#132142" strokeWidth="7"/><path d="M56 96L69 84M74 96L87 84" stroke="white" strokeWidth="5"/></g>

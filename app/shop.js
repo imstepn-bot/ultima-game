@@ -61,3 +61,14 @@ export function previewHair(base,gear,cut,dye,hide){
  if(hide){v[3]=0;delete items[g+'-0']}
  return dress(v,items)
 }
+export const relics=[
+ [1,'Onda ionica','Velo polare','#083a91','#30ffef'],
+ [2,'Pilota Nova','Pilota Vega','#27375d','#5affd6'],
+ [0,'Visore Pulsar','Maschera Lyra','#24f2fe','#be68ff'],
+ [1,'Eruzione','Alba cosmica','#7c115f','#ffca41'],
+ [2,'Ronin solare','Sacerdotessa solare','#8b1238','#ffce50'],
+ [0,'Corna di ossidiana','Ali di zaffiro','#8366ff','#80efff'],
+ [2,'Mantello del vuoto','Abito della nebulosa','#311556','#e782ff'],
+ [0,'Sovrano dell’eclissi','Regina dell’eclissi','#ffd664','#fff5a8']
+].flatMap(([slot,m,f,color,accent],i)=>[m,f].map((name,g)=>({id:'s1-'+g+'-'+i,g,name,slot,color,accent,level:i+1,variant:20+i})))
+catalog.push(...relics)

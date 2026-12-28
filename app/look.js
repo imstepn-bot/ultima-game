@@ -7,7 +7,7 @@ if(v.length!==4)return v
 const cut=(v[1]+v[2])%2
 return [...v,0,0,cut,0,0,0]
 }
-export const limits=[6,8,8,8,2,3,9,7,6,5]
+export const limits=[6,8,8,14,2,9,15,13,6,5]
 export const styles=[
 {3:['Nessuno','Rettangolari','Aviatore','Corona','Cuffie','Bandana','Fascia sport','Occhiali tondi'],5:['Classico','Morbido','Angolare'],6:['Spettinato','Riga laterale','Rasato','Riccio corto','Cresta','Pompadour','Tendina','Afro','Man bun'],7:['Felpa','College','Biker','Canotta','Smoking','Polo','Gilet']},
 {3:['Nessuno','Tondi','Cat-eye','Tiara','Fiocco','Fiori','Cerchietto','Fermagli'],5:['Ovale','Tondo','Definito'],6:['Caschetto','Lunghi','Frangia','Mossi','Doppio chignon','Trecce','Pixie','Coda alta','Ricci voluminosi'],7:['Maglia a barca','Blusa','Blazer','Marinara','Abito','Dolcevita','Salopette']}
@@ -22,3 +22,8 @@ if(i===4)return v[4]===j?v:v.slice(10).concat(v.slice(0,10))
 return v.map((x,k)=>k===i?j:x)
 }
 export const chatColors=['#ffffff','#ffdb71','#7beeff','#98ffad','#ff9bcf','#cfbaff','#ffae87','#92baff']
+
+for(const [g,extra] of [
+ {3:['Monocolo','Cappellino','Cerotto','Occhiali sport','Fascia ninja blu','Fulmine'],5:['Barba','Sorriso','Pizzetto','Occhiolino','Baffi','Guerriero'],6:['Surf','Ciuffo alto','Fiamma','Skater','Cesare','Vento'],7:['Rugby','Bomber','Fazzoletto','Camicia','Marinaio','Uniforme']},
+ {3:['Luna','Cappello cloche','Stelline','Lenti chic','Nastro','Farfalla'],5:['Lentiggini','Radiosa','Make-up','Occhiolino','Glamour','Amazzone'],6:['Carré','Ciuffo lungo','Principessa','Asimmetrico','Frangetta','Sirena'],7:['Righe','Cardigan','Foulard','Colletto','Fiocco','Uniforme']}
+].entries())for(const k in extra)styles[g][k].push(...extra[k])
