@@ -10,6 +10,21 @@ function shuffleSeats(players){
  }
  players.splice(0,players.length,players[first],...rest)
 }
+function seatPartners(players,rematch){
+ const n=players.length
+ const first=rematch?1+Math.floor(Math.random()*(n-1)):0
+ const order=[players[first],...shuffle(players.filter((_,j)=>j!==first))]
+ const near=[],far=[],seen=new Set()
+ for(const x of order){
+  if(seen.has(x.team))far[near.findIndex(y=>y.team===x.team)]=x
+  else {near.push(x);seen.add(x.team)}
+ }
+ if(near.length!==n/2||near.some((_,j)=>!far[j]))throw Error('Ripeti il sorteggio delle squadre')
+ if(rematch&&near.concat(far).every((x,j)=>x===players[(first+j)%n])){
+  ;[near[1],far[1]]=[far[1],near[1]]
+ }
+ players.splice(0,n,...near,...far)
+}
 export function step(r,b,key,t){
 let {p}=r,i=p.findIndex(x=>x.key===key),me=p[i],a=b.a
 function check(ok,msg='Mossa non valida'){if(!ok)throw Error(msg)}
@@ -40,7 +55,8 @@ if(r.mode==='Squadre'&&fresh){
  say('Coppie sorteggiate. Scegliete il nome della squadra.')
  return
 }
-if(r.round)shuffleSeats(p)
+if(r.mode==='Squadre')seatPartners(p,!!r.round)
+else if(r.round)shuffleSeats(p)
 if(r.mode!=='Squadre')r.teamNames=null
 if(r.champion||!r.tournament)p.forEach(x=>x.score=0)
 Object.assign(r,{phase:'play',history:[],drawn:null,shout:null,standings:[],champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})

@@ -314,3 +314,23 @@ test('Pass esclusivo, progressione persistente e scadenza italiana',()=>{
  assert.equal(w.eclipse.tokens,total);assert.equal(w.owned.length,16)
  assert.equal(w.gear['0-1'],relics[0].id)
 })
+for(const n of [4,6,8])test('Compagni frontali e +4 agli avversari in entrambe le direzioni · '+n,()=>{
+ const r=room('Squadre',n);r.tournament=true
+ const teams=new Map(r.p.map(x=>[x.key,x.team]))
+ for(let j=0;j<20;j++){
+  for(let i=0;i<n;i++){
+   const player=r.p[i]
+   assert.equal(player.team,teams.get(player.key))
+   assert.equal(player.team,r.p[(i+n/2)%n].team)
+   for(const dir of [-1,1]){
+    const s=structuredClone(r),next=(i+dir+n)%n
+    s.turn=i;s.dir=dir;s.piles=[[c('1')]];s.p[i].hand=[c('+4',5),c('2',1)]
+    play(s,{color:3});assert.notEqual(s.p[next].team,player.team);assert.equal(s.p[next].hand.length,11)
+   }
+  }
+  const old=r.p.slice()
+  r.phase='done';r.end=50;step(r,{a:'sync'},'a',50)
+  assert.notEqual(old[0],r.p[0])
+  const shift=old.indexOf(r.p[0]);assert(r.p.some((x,i)=>x!==old[(shift+i)%n]))
+ }
+})
