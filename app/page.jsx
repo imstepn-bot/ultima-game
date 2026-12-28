@@ -35,6 +35,14 @@ function Teams({r,send}){
  {r.host?<button className="main" onClick={()=>send('deal')}>Distribuisci le carte</button>:<p>In attesa della distribuzione…</p>}</div>
 }
 export default function Game(){
+const [hub,go]=useState('Gioca'),[working,lock]=useState(false)
+
+function navigate(next){go(next);window.scrollTo(0,0)}
+async function launch(a){
+ if(working)return
+ lock(true)
+ try{await send(a,a==='create'?{knockout:tournament&&options.knockout}:{})}finally{lock(false)}
+}
 const [options,configure]=useState({seconds:0,cap:0,initial:7,knockout:false})
 const [ranked,rankedSet]=useState(false),[fixed,fixedSet]=useState(false),[theme,themeSet]=useState(0)
 let [points,P]=useState(false),[multi,setMulti]=useState(true),[two,setTwo]=useState(true),[four,setFour]=useState(true),[batch,B]=useState([])
@@ -68,10 +76,10 @@ if(!room){N(z.players[z.mine]?.name||name);history.replaceState(null,'',location
 clock.current=z.now-Date.now();if(!room)U(z.now)
 R(old=>old&&old.v>=z.v?old:z)
 }catch{note('Connessione assente · riprovo al tavolo')}}
-function home(){current.current='';sessionStorage.removeItem('orbitRoom');R(null);send('home')}
+function home(){go('Gioca');current.current='';sessionStorage.removeItem('orbitRoom');R(null);send('home')}
 useEffect(()=>{
  const code=location.hash.slice(1)
- I(code)
+ I(code.toUpperCase())
  let stop=false,timer
  async function resume(){
   const saved=sessionStorage.orbitRoom
@@ -143,21 +151,42 @@ let v=r.hand[j].v
 if(r.hand.some((other,i)=>i!==j&&compatible(r,[r.hand[j],other])))return B([j])
 move(j,0)}
 function copy(){navigator.clipboard.writeText(location.origin+'/#'+r.id).then(()=>note('Invito copiato'),()=>note(r.id))}
+const setup=hub==='Crea'
+const cupInvalid=tournament&&options.knockout&&(![2,4,8].includes(max)||['Random','Squadre','HARD a coppie','Sopravvivenza'].includes(choice))
 return <><Pattern/>{!r&&<SnowHome/>}<header><b className="logo">✦ Ultima Card Game</b>{r&&<button onClick={copy}># {r.id} ⧉</button>}<span className="gap"/><Friends room={r?.id} waiting={r?.phase==='wait'&&mine>=0&&n<r.max} join={id=>send('join',{id})} note={note}/>{!r&&<button onClick={()=>{send('home');D('Classifica')}}>🏆 Classifica</button>}<button onClick={()=>D('Regole')}>? <span>Regole</span></button>{r&&<button onClick={()=>me?(r.ranked&&r.phase==='play'&&!me.out?D('Abbandona classificata'):send('leave')):home()}>Esci</button>}</header>
 {!r&&<div className="homeIdentity"><button onClick={()=>D('Guardaroba')}><Avatar value={h.avatar}/><span><b>{name}</b><small>Guardaroba e profilo ›</small></span></button><strong aria-label={(h.account?.coins??0)+' monete'}>🪙 {h.account?.coins??'…'}</strong></div>}
-{!r?<main className="winterHome"><section className="hero"><div className="festiveArt"><Garland/><div className="art">{['7','R','3'].map((v,i)=><Card key={v} card={{v,c:[1,0,2][i]}} disabled/>)}</div><Snowman/><Snowman blue/></div><h1>ULTIMA</h1><b className="subbrand">CARD GAME</b><p>Chi finirà le carte per primo?</p><div className="stats">{['Partite','Vittorie','Sconfitte'].map((l,i)=><div key={l}><strong>{[h.stats?.games,h.stats?.wins,(h.stats?.games||0)-(h.stats?.wins||0)][i]||0}</strong>{l}</div>)}</div><div className="minirank">{ranks}<Rank rows={points==='ranked'?h.rankedList:points==='pairs'?h.teams:points?h.survival:h.rank} short/></div></section>
-<section className="panel"><div className="clubNav"><button onClick={()=>{D('Carriera');send('career')}}>✦ Carriera · LV {1+Math.floor((h.account?.career?.xp||0)/300)}</button><button onClick={()=>{send('home');D('Club')}}>★ {grade(h.account?.records?.rating)} · Club</button><button onClick={()=>{send('home');D('Le mie squadre')}}>Squadre {h.clubs?.filter(x=>x.incoming&&!x.accepted).length||''}</button></div>
-<div className="winterShortcuts"><button className="wheelShortcut" onClick={()=>{D('Ruota giornaliera');send('career')}}><span aria-hidden="true">✷</span> Ruota giornaliera</button><button className="passOpen frostPass"  onClick={()=>{send('home');D('Winter Pass')}}>❄ Winter Pass <b>LV {h.account?.winter?.level||0} / 30</b></button></div><div className="marketbar"><button onClick={()=>D('Negozio')}>Negozio</button><button className="skinJump" onClick={()=>D('Skin Minecraft')}>Minecraft</button><button style={{background:'#9f1942'}} onClick={()=>D('Formula 1')}>Formula 1</button><button onClick={()=>{send('home');D('Sfide')}}>🎯 Sfide</button></div><h2>Nuova partita</h2><label>Giocatori</label><div className="row">{[2,3,4,5,6,7,8].map(x=><button key={x} disabled={teamChoice(choice)&&(x<4||x%2!==0)} className={max===x?'active':''} onClick={()=>M(x)}>{x}</button>)}</div><label>Modalità</label><div className="grid">{modes.map((x,i)=>x==='HARD a coppie'?null:<button className={choice===x||x==='HARD'&&hardMode(choice)?'active':''} key={x} onClick={()=>{if(x==='HARD'&&hardMode(choice))return;C(x);if(teamChoice(x))M(Math.max(4,max+max%2))}}>{['♠','ϟ','♟','♜','🔥','🔥♟','⤨','↩','⚡'][i]} {x}</button>)}</div><small>{desc[modes.indexOf(choice)]}</small>
-<div className="row">{['Privata','Pubblica'].map((l,i)=><button key={l} className={+open===i?'active':''} onClick={()=>O(!!i)}>{l}</button>)}</div>
-<div className="clubSetup"><label><input type="checkbox" checked={ranked} onChange={()=>rankedSet(!ranked)}/> Classificata</label><select aria-label="Ambientazione" value={theme} onChange={e=>themeSet(+e.target.value)}>{felt.map(([name],i)=><option key={i} value={i}>Tavolo · {name}</option>)}</select></div>
+{!r?<main className={setup?"winterHome settingUp":"winterHome"}><section className="hero"><div className="festiveArt"><Garland/><div className="art">{['7','R','3'].map((v,i)=><Card key={v} card={{v,c:[1,0,2][i]}} disabled/>)}</div><Snowman/><Snowman blue/></div><h1>ULTIMA</h1><b className="subbrand">CARD GAME</b><p>Chi finirà le carte per primo?</p><div className="stats">{['Partite','Vittorie','Sconfitte'].map((l,i)=><div key={l}><strong>{[h.stats?.games,h.stats?.wins,(h.stats?.games||0)-(h.stats?.wins||0)][i]||0}</strong>{l}</div>)}</div></section>
+<section className="panel playHub">
+{setup?<><div className="setupTitle"><button aria-label="Torna alla Home" onClick={()=>navigate('Gioca')}>←</button><h2>Nuova stanza</h2></div>
+<label>Accesso</label><div className="row">{['Privata','Pubblica'].map((l,i)=><button key={l} aria-pressed={+open===i} className={+open===i?'active':''} onClick={()=>O(!!i)}>{l}</button>)}</div>
+<small>{open?'Chiunque può trovarla nelle stanze pubbliche.':'Solo chi ha il codice o il link può entrare.'}</small><label>Modalità</label><div className="grid modeGrid">{modes.map((x,i)=>x==='HARD a coppie'?null:<button aria-pressed={choice===x||x==='HARD'&&hardMode(choice)} className={choice===x||x==='HARD'&&hardMode(choice)?'active':''} key={x} onClick={()=>{if(x==='HARD'&&hardMode(choice))return;C(x);if(teamChoice(x))M(Math.max(4,max+max%2))}}>{['♠','ϟ','♟','♜','🔥','🔥♟','⤨','↩','⚡'][i]} {x}</button>)}</div><small>{desc[modes.indexOf(choice)]}</small>
+{hardMode(choice)&&<HardPairs mode={choice} onChange={mode=>{C(mode);if(teamChoice(mode))M(Math.max(4,max+max%2))}}/>}<label>Giocatori</label><div className="row">{[2,3,4,5,6,7,8].map(x=><button key={x} disabled={teamChoice(choice)&&(x<4||x%2!==0)} aria-pressed={max===x} className={max===x?'active':''} onClick={()=>M(x)}>{x}</button>)}</div>
+<details className="rulebox tune"><summary>Opzioni avanzate</summary><div className="clubSetup"><label><input type="checkbox" checked={ranked} onChange={()=>rankedSet(!ranked)}/> Classificata</label><select aria-label="Ambientazione" value={theme} onChange={e=>themeSet(+e.target.value)}>{felt.map(([name],i)=><option key={i} value={i}>Tavolo · {name}</option>)}</select></div>
 {ranked&&<small>Solo persone · +25 vittoria · −10 sconfitta o abbandono</small>}
-<label><input type="checkbox" checked={fixed} onChange={()=>fixedSet(!fixed)}/> Coppie fisse in Squadre e HARD a coppie</label>
-<details className="rulebox"><summary>Regole opzionali <b>{hardMode(choice)?(choice==='HARD'?'Individuale':'A coppie'):[multi,two,four].filter(Boolean).length+'/3 attive'}</b></summary>{hardMode(choice)&&<HardPairs mode={choice} onChange={mode=>{C(mode);if(teamChoice(mode))M(Math.max(4,max+max%2))}}/>}<label><input type="checkbox" checked={multi} onChange={()=>setMulti(!multi)}/> Più carte dello stesso numero</label><div className="checks"><label><input type="checkbox" checked={two} onChange={()=>setTwo(!two)}/> +2 su +2</label><label><input type="checkbox" checked={four} onChange={()=>setFour(!four)}/> +4 su +4</label></div>
+{(teamChoice(choice)||choice==="Random")&&<label><input type="checkbox" checked={fixed} onChange={()=>fixedSet(!fixed)}/> Coppie fisse in Squadre e HARD a coppie</label>}
+<label><input type="checkbox" checked={multi} onChange={()=>setMulti(!multi)}/> Più carte dello stesso numero</label><div className="checks"><label><input type="checkbox" checked={two} onChange={()=>setTwo(!two)}/> +2 su +2</label><label><input type="checkbox" checked={four} onChange={()=>setFour(!four)}/> +4 su +4</label></div>
  <div className="customRules">{[['seconds','Timer',[0,5,10,15,20,30]],['initial','Carte iniziali',[5,7,9,12]],['cap','Limite penalità',[0,10,20,30]]].map(([key,title,values])=><label key={key}>{title}<select value={options[key]} onChange={e=>configure({...options,[key]:+e.target.value})}>{values.map(v=><option key={v} value={v}>{v?(v+(key==='seconds'?' s':'')):key==='seconds'?'Standard':'Nessuno'}</option>)}</select></label>)}</div>
- </details><div className="checks"><label><input type="checkbox" checked={tournament} onChange={()=>T(!tournament)}/> Torneo</label><label><input type="checkbox" checked={auto} onChange={()=>A(!auto)}/> Rivincita automatica</label></div>
+ <div className="checks"><label><input type="checkbox" checked={tournament} onChange={()=>T(!tournament)}/> Torneo</label><label><input type="checkbox" checked={auto} onChange={()=>A(!auto)}/> Rivincita automatica</label></div>
  {tournament&&<label>Formato torneo<select value={options.knockout?'cup':'three'} onChange={e=>configure({...options,knockout:e.target.value==='cup'})}><option value="three">Primo a 3 vittorie</option><option value="cup">Eliminazione diretta · 2, 4 o 8 singoli</option></select>{options.knockout&&<small>Duelli in sequenza. Scegli Classica, Veloce, HARD, Vendetta o HARD Extreme.</small>}</label>}
-<button className="main" disabled={tournament&&options.knockout&&['Random','Squadre','HARD a coppie','Sopravvivenza'].includes(choice)} onClick={()=>send('create',{knockout:tournament&&options.knockout})}>Crea stanza →</button>
-<div className="row join"><input value={id} onChange={e=>I(e.target.value)} placeholder="Codice stanza"/><button onClick={()=>send('join')}>Entra</button><button title="Osserva" onClick={()=>send('watch')}>Osserva</button></div><button className="link" onClick={()=>{send('home');D('Stanze pubbliche')}}>Sfoglia stanze pubbliche ({h.rooms?.length||0})</button></section></main>:
+</details>
+<div className="summaryLine">{choice} · {max} giocatori · {open?'Pubblica':'Privata'}{ranked?' · Classificata':''}{tournament?' · Torneo':''}</div>
+{cupInvalid&&<small role="alert">Per l’eliminazione diretta scegli 2, 4 o 8 giocatori e una modalità individuale diversa da Random e Sopravvivenza.</small>}
+<button className="main" disabled={working||cupInvalid} onClick={()=>launch('create')}>{working?'Creazione…':'Crea stanza →'}</button>
+</>:<>
+<nav aria-label="Home">{['Gioca','Progressi','Negozi'].map(k=><button key={k} aria-pressed={hub===k} onClick={()=>go(k)}>{k}</button>)}</nav>
+{hub==='Gioca'?<>
+<h2>Giochiamo?</h2>
+<button className="main newRoom" onClick={()=>navigate('Crea')}><span>＋</span>Crea una stanza<b>→</b></button>
+<button className="browseRooms" onClick={()=>{send('home');D('Stanze pubbliche')}}>Stanze pubbliche <b>{h.rooms?.length||0}</b><span>›</span></button>
+<div className="divider">Codice di invito · 8 caratteri</div>
+<form className="inviteCode" onSubmit={e=>{e.preventDefault();launch('join')}}>
+<input aria-label="Codice stanza" value={id} autoComplete="off" placeholder="Codice stanza" title="8 caratteri" onChange={e=>I(e.target.value.split('#').pop().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8))}/>
+<button disabled={working||id.length!==8}>Entra</button></form>
+<button className="watchRoom" disabled={working||id.length!==8} onClick={()=>launch('watch')}>Entra come spettatore</button>
+</>:hub==='Progressi'?<><h2>I tuoi progressi</h2><div className="stats">{['Partite','Vittorie','Sconfitte'].map((l,i)=><div key={l}><strong>{[h.stats?.games,h.stats?.wins,(h.stats?.games||0)-(h.stats?.wins||0)][i]||0}</strong>{l}</div>)}</div><div className="hubList"><div className="clubNav"><button onClick={()=>{D('Carriera');send('career')}}>✦ Carriera · LV {1+Math.floor((h.account?.career?.xp||0)/300)}</button><button onClick={()=>{send('home');D('Club')}}>★ {grade(h.account?.records?.rating)} · Club</button><button onClick={()=>{send('home');D('Le mie squadre')}}>Squadre {h.clubs?.filter(x=>x.incoming&&!x.accepted).length||''}</button></div>
+<button onClick={()=>{send('home');D('Sfide')}}>🎯 Sfide</button></div></>:<><h2>Negozi</h2><div className="marketbar"><button onClick={()=>D('Negozio')}>Cosmetici classici</button><button className="skinJump" onClick={()=>D('Skin Minecraft')}>Minecraft</button><button style={{background:'#9f1942'}} onClick={()=>D('Formula 1')}>Formula 1</button></div></>}
+<div className="rewardDock"><div className="winterShortcuts"><button className="wheelShortcut" onClick={()=>{D('Ruota giornaliera');send('career')}}><span aria-hidden="true">✷</span> Ruota giornaliera</button><button className="passOpen frostPass"  onClick={()=>{send('home');D('Winter Pass')}}>❄ Winter Pass <b>LV {h.account?.winter?.level||0} / 30</b></button></div></div></>}
+</section></main>:
 <div className="layout"><section className={'board felt'+(r.theme||0)}>
 {r.phase==='teams'?<Teams r={r} send={send}/>:r.phase==='wait'?<div className="panel lobby"><label>{r.ranked?'★ Classificata · ':''}{r.open?'Pubblica':'Privata'} · {r.choice} {r.knockout?'· Eliminazione diretta (2, 4 o 8)':r.tournament?'· Torneo':''}</label><h2>{r.id} <button onClick={copy}>Copia invito</button></h2><small>{[r.multi&&'Numeri multipli',r.two&&'+2 su +2',r.four&&'+4 su +4'].filter(Boolean).join(' · ')}</small><small>{r.initial||7} carte · {r.seconds||(r.choice==='Veloce'?5:10)} s {r.cap?'· Limite +'+r.cap:''}</small><p>Giocatori {n} / {r.max}</p>{r.players.map((x,i)=><div className="line" key={i}>{x.bot?'🤖':<Avatar value={x.avatar}/>} {x.name} {mine===i?' · Tu':''}</div>)}{r.host?<><div className="grid">{modes.map(m=>m==='HARD a coppie'||r.knockout&&['Random','Squadre','Sopravvivenza'].includes(m)?null:<button key={m} className={r.choice===m||m==='HARD'&&hardMode(r.choice)?'active':''} onClick={()=>{if(m!=='HARD'||!hardMode(r.choice))send('setMode',{mode:m})}}>{m}</button>)}</div> {!r.knockout&&hardMode(r.choice)&&<details className="rulebox"><summary>Regole opzionali <b>{r.choice==='HARD'?'Individuale':'A coppie'}</b></summary><HardPairs mode={r.choice} onChange={mode=>send('setMode',{mode})}/></details>}<div className="row"><button disabled={r.ranked||n===r.max} onClick={()=>send('bot')}>+ Aggiungi bot</button></div><button disabled={n<2||r.knockout&&![2,4,8].includes(n)} className="main" onClick={()=>send('start')}>{teamChoice(r.choice)?'Sorteggia squadre':'Inizia partita'}</button></>:<p>In attesa dell'host…</p>}</div>:
 <><div className={n>5?'arena packed':'arena'}><Scene theme={r.theme||0} seated={!!me} players={actors}/><Pattern table/>{r.players.map((x,i)=>{let j=(i-Math.max(0,mine)+n)%n,a=j*2*Math.PI/n,show=r.shout===i&&time-r.sound<3000&&r.phase==='play'
