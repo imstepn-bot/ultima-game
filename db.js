@@ -17,6 +17,7 @@ CREATE INDEX IF NOT EXISTS friends_recipient ON friendships(recipient);
 CREATE TABLE IF NOT EXISTS private_messages(id bigserial PRIMARY KEY,thread bigint NOT NULL REFERENCES friendships(id) ON DELETE CASCADE,author text NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,body text NOT NULL,room text,sent timestamptz NOT NULL DEFAULT now(),seen boolean NOT NULL DEFAULT false);
 CREATE INDEX IF NOT EXISTS private_thread ON private_messages(thread,id);
 CREATE INDEX IF NOT EXISTS private_unread ON private_messages(thread,author) WHERE NOT seen;
+CREATE TABLE IF NOT EXISTS team_results(match_id text NOT NULL,first_id text REFERENCES accounts(id) ON DELETE CASCADE,second_id text REFERENCES accounts(id) ON DELETE CASCADE,label text NOT NULL,win int NOT NULL,played timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(match_id,first_id,second_id));
 CREATE INDEX IF NOT EXISTS score_player ON results(player);
 CREATE INDEX IF NOT EXISTS roomtime ON rooms(ts);`)
 }

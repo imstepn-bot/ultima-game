@@ -218,3 +218,8 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .eclipseCrown{filter:drop-shadow(0 0 4px #ffcc50);animation:starlit 2.4s ease-in-out infinite alternate}
 @keyframes starlit{to{filter:drop-shadow(0 0 7px #ffd471) brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){.eclipseCrown{animation:none}}
+.rank .duo{display:block;color:#dbcbff;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+.ranktabs button{padding:9px 3px;font-size:clamp(10px,1vw,13px)}
+.rank>div:has(.duo){gap:6px;padding:7px}
+.rank>div:has(.duo) span{flex:none;font-size:11px}
+.rank>div:has(.duo) b{white-space:normal;overflow-wrap:anywhere}

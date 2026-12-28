@@ -306,12 +306,12 @@ import {relics} from './app/shop.js'
 test('Pass esclusivo, progressione persistente e scadenza italiana',()=>{
  const t=Date.parse('2027-01-05'),game={mode:'HARD',win:true,calls:1,multi:2,counter:1}
  let w=wallet({},t);assert.throws(()=>change(w,{a:'buy',item:relics[0].id}))
- for(let j=0;j<40;j++)w=wallet(w,t,game)
- assert.equal(w.eclipse.level,8);assert.equal(w.owned.length,16)
+ for(let j=0;j<100;j++)w=wallet(w,t,game)
+ assert.equal(w.eclipse.level,30);assert.equal(w.owned.length,60)
  change(w,{a:'equip',item:relics[0].id})
  const total=w.eclipse.tokens
  w=wallet(w,Date.parse('2027-02-28T23:00Z'),game)
- assert.equal(w.eclipse.tokens,total);assert.equal(w.owned.length,16)
+ assert.equal(w.eclipse.tokens,total);assert.equal(w.owned.length,60)
  assert.equal(w.gear['0-1'],relics[0].id)
 })
 for(const n of [4,6,8])test('Compagni frontali e +4 agli avversari in entrambe le direzioni · '+n,()=>{
@@ -333,4 +333,27 @@ for(const n of [4,6,8])test('Compagni frontali e +4 agli avversari in entrambe l
   assert.notEqual(old[0],r.p[0])
   const shift=old.indexOf(r.p[0]);assert(r.p.some((x,i)=>x!==old[(shift+i)%n]))
  }
+})
+import {pairs} from './app/game/pairs.js'
+test('Rivincite manuali e automatiche conservano nomi e coppie',()=>{
+ for(const auto of [true,false])for(const n of [4,6,8]){
+ const r=room('Squadre',n);r.auto=auto;r.tournament=false
+ r.teamNames[0]='Leoni'
+ const initial=r.p.map(x=>[x.key,x.team]).sort()
+ for(let j=0;j<4;j++){
+ r.p[0].hand=[c('2')];r.piles=[[c('2')]];play(r)
+ assert.equal(pairs(r).length,n/2);assert.equal(pairs(r).filter(x=>x.win).length,1)
+ step(r,{a:auto?'sync':'start'},r.host,auto?r.end:50)
+ assert.equal(r.phase,'play');assert.equal(r.teamNames[0],'Leoni')
+ assert.deepEqual(r.p.map(x=>[x.key,x.team]).sort(),initial)
+ }
+ r.p[0].bot=true;assert.equal(pairs(r).length,n/2-1)
+ }
+})
+test('Il pass esteso riconosce i token già accumulati e accredita le nuove missioni',()=>{
+ const t=Date.parse('2027-01-03'),w=wallet({eclipse:{counts:{games:1},tokens:1210,level:8}},t)
+ assert.equal(w.eclipse.level,12);assert.equal(w.owned.length,24)
+ const next=wallet(w,t,{mode:'Veloce',win:false,actions:{reverse:8,skip:8,heavy:5}})
+ assert.equal(next.last.tokens,75);assert.equal(next.eclipse.counts.games,2)
+ assert.equal(new Set(relics.map(x=>x.id)).size,60)
 })

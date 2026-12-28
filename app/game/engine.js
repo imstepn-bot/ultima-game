@@ -45,7 +45,8 @@ function timer(){
 function start(){
 check(p.length>=2,'Servono almeno due giocatori')
 let pool=modes.filter(m=>m!=='Squadre'||p.length>=4&&p.length%2===0)
-const fresh=r.phase!=='teams'&&(!r.mode||!r.round||!r.tournament||r.champion)
+const replay=r.phase==='done'&&r.mode==='Squadre'&&r.teamNames?.length===p.length/2
+const fresh=!replay&&r.phase!=='teams'&&(!r.mode||!r.round||!r.tournament||r.champion)
 if(fresh)r.mode=r.choice==='Random'?shuffle(pool)[0]:r.choice
 check(pool.includes(r.mode),'Squadre richiede 4, 6 o 8 giocatori')
 if(r.mode==='Squadre'&&fresh){
@@ -65,7 +66,7 @@ for(let j=0;j<10;j++)r.deck.push({c:5,v:j%2?'★':'+4'})
 if(r.mode==='HARD')for(let i=0;i<3;i++)r.deck.push({c:5,v:'+7'},{c:5,v:'+10'})
 shuffle(r.deck)
 for(let pile of r.piles)pile.push(...r.deck.splice(r.deck.findIndex(x=>/^\d$/.test(x.v)),1))
-p.forEach((x,j)=>Object.assign(x,{counter:0,calls:0,multiCount:0,hand:r.deck.splice(0,7),out:false,due:0,called:false,team:r.mode==='Squadre'?x.team:j}))
+p.forEach((x,j)=>Object.assign(x,{actions:{},counter:0,calls:0,multiCount:0,hand:r.deck.splice(0,7),out:false,due:0,called:false,team:r.mode==='Squadre'?x.team:j}))
 timer();say('Giro '+r.round+' · '+r.mode)
 if(r.round>1)say('Posti sorteggiati · Inizia '+p[0].name)
 }
@@ -190,6 +191,19 @@ check(also.every(i=>Number.isInteger(i)&&i>=0&&i<x.hand.length))
 check(compatible(r,[card,...also.map(i=>x.hand[i])]))
 }
 if(also.length)x.multiCount=(x.multiCount||0)+1;let played=[card,...also.map(i=>x.hand[i])]
+if(!auto){
+ const actions=x.actions??={}
+ const add=(k,n=1)=>actions[k]=(actions[k]||0)+n
+ add('cards',played.length)
+ if(r.drawn!=null)add('fresh')
+ if(played.length>=3)add('triple')
+ if(v==='R')add('reverse')
+ if(v==='S')add('skip')
+ if(c===5)add('wild')
+ if(v==='+2')add('two')
+ if(v==='+4')add('four')
+ if(v==='+7'||v==='+10')add('heavy')
+}
 for(let idx of [j,...also].sort((a,b)=>b-a))x.hand.splice(idx,1)
 r.drawn=null
 if(c===5){card.color=auto?Math.floor(Math.random()*5):b.color;check([0,1,2,3,4].includes(card.color))}

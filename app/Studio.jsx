@@ -5,19 +5,20 @@ import {missions} from './game/season'
 import Player from './Player'
 import Back from './Back'
 const fields=[[6,'Tagli',3],[1,'Tinte',1,hairs],[5,'Visi'],[7,'Abiti',2],[2,'Tessuti',2,shirts],[3,'Accessori',0],[0,'Pelle',null,tones],[9,'Occhi',null,eyes],[8,'Sfondi',null,backgrounds]]
-const rarity=l=>l===8?'Mitico':l>=6?'Leggendario':l>=3?'Epico':'Raro'
+const rarity=l=>l===30?'Celestiale':[8,15,20,25,28,29].includes(l)?'Mitico':l>=6?'Leggendario':l>=3?'Epico':'Raro'
 export function Pass({w,open}){
- const s=w.eclipse,[g,G]=useState(0),[tab,T]=useState(0)
+ const s=w.eclipse,[g,G]=useState(0),[tab,T]=useState(0),[band,B]=useState(Math.min(2,Math.floor(w.eclipse.level/10)))
  return <div className="track"><div className="sky">
  <small>STAGIONE 01 · FINO AL 28 FEBBRAIO 2027</small>
- <h2>Eclissi astrale</h2><b>{s.ended?'Terminata':'Livello '+s.level+' / 8'} · ✦ {s.tokens} token</b>
- <progress max={800} value={s.tokens}/><div>{s.level===8?'Collezione completa':s.ended?'Ricompense ottenute nel guardaroba':(s.level+1)*100-s.tokens+' token al prossimo livello'}</div></div>
+ <h2>Eclissi astrale</h2><b>{s.ended?'Terminata':'Livello '+s.level+' / 30'} · ✦ {s.tokens} token</b>
+ <progress max={3000} value={s.tokens}/><div>{s.level===30?'Collezione completa':s.ended?'Ricompense ottenute nel guardaroba':(s.level+1)*100-s.tokens+' token al prossimo livello'}</div></div>
  <div className="filters">{['Premi','Missioni'].map((l,i)=><button key={l} className={tab===i?'active':''} onClick={()=>T(i)}>{l}</button>)}<button onClick={()=>open('Guardaroba')}>Guardaroba</button></div>
  {tab===1?<><p>Missioni stagionali ripetibili. I token vengono accreditati a fine mano, separatamente dalle monete.</p>
  {missions.map(([key,n,price,title])=><div className="quest" key={key}><b>{title}</b><span>+{price} ✦</span><progress value={s.counts[key]||0} max={n}/><small>{s.counts[key]||0} / {n}</small></div>)}</>:<>
  <p>Ogni 100 token sblocchi entrambe le versioni per sempre. Le esclusive non si acquistano con monete.</p>
  <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={l} onClick={()=>G(i)} className={g===i?'active':''}>{l}</button>)}</div>
- <div className="collection">{relics.filter(x=>x.g===g).map(x=><div className="prize" key={x.id} style={{'--ink':x.accent}}><small>{rarity(x.level)} · LV {x.level}</small><Player portrait avatar={dress([1,0,4,0,g,0,g?2:0,1,1,1],{[g+'-'+x.slot]:x.id})}/><b>{x.name}</b><span>{w.owned.includes(x.id)?'✓ Sbloccato':'🔒 '+100*x.level+' ✦'}</span></div>)}</div></>}
+ <div className="filters">{[0,1,2].map(i=><button key={i} className={band===i?'active':''} onClick={()=>B(i)}>LV {i*10+1}–{i*10+10}</button>)}</div>
+ <div className="collection">{relics.filter(x=>x.g===g&&Math.floor((x.level-1)/10)===band).map(x=><div className="prize" key={x.id} style={{'--ink':x.accent}}><small>{rarity(x.level)} · LV {x.level}</small><Player portrait avatar={dress([1,0,4,0,g,0,g?2:0,1,1,1],{[g+'-'+x.slot]:x.id})}/><b>{x.name}</b><span>{w.owned.includes(x.id)?'✓ Sbloccato':'🔒 '+100*x.level+' ✦'}</span></div>)}</div></>}
  </div>
 }
 export function Studio({h,send,open}){

@@ -33,6 +33,40 @@ export function Fabric({o,g}){
 }
 export function Regalia({item,back=false}){
  const {level:l,accent:c,color:v,g}=item
+ if(l>8&&item.slot===0){
+ const design={
+  10:'M108 87L29 69L58 109L95 112Z',
+  12:'M110 8L57 16L25 84L64 53L110 70Z',
+  15:'M41 70L14 3L87 29Z',
+  18:'M111 83L18 60L61 115L96 109Z',
+  20:'M71 50L14 8L27 48L8 38L42 75Z',
+  23:'M110 22L57 12L19 32L67 45L61 28Z',
+  25:'M110 27L55 7L72 33L14 10L47 63L82 43Z',
+  28:'M110 4L82 30L23 14L43 52L57 38L68 62L110 42Z',
+  30:'M110 3L84 23L51 3L59 32L9 8L33 66L61 48L84 60L110 44Z'
+ }[l]
+ const mask=l===10||l===18
+ if(back&&mask)return null
+ return <g className={l>=25?'eclipseCrown':''} fill={v} stroke={c}>
+ {(l===23||l>=28)&&<ellipse cx="110" cy="33" rx="100" ry="20" transform={'rotate('+(g?-9:9)+' 110 33)'} strokeWidth="3" fill="none"/>}
+ <Pair><path d={design}/>{mask?<path d={g?'M55 92L93 96L78 102Z':'M57 94H94'} strokeWidth="6" fill={c}/>:<><path d={g?'M50 32Q49 59 34 85':'M32 23L55 45L47 63'} fill="none"/><Star x={g?35:53} y={g?79:42} c={c}/></>}</Pair>
+ {l!==15&&l!==20&&<path d={mask?'M110 77L122 89L110 104L98 89Z':'M110 10L133 34L110 61L87 34Z'} fill={g?'#eb4db3':'#336ad5'}/>}
+ {l>=25&&<Star x={110} y={34} c="white"/>}
+ </g>
+ }
+ if(l>8&&item.slot===2){
+ const shape={
+  11:'M4 203L24 118L48 152L68 129L89 181Z',
+  14:'M13 212L23 149L89 135L63 178L78 211Z',
+  17:'M11 202L37 134L87 150L65 166L92 202Z',
+  19:'M76 185L15 130L32 168L6 156L28 198Z',
+  22:'M11 196L33 123L65 148L82 137L73 181Z',
+  24:'M9 199L29 138L95 158L62 187L47 173Z',
+  27:'M8 209L32 139L76 174L93 155L81 213Z',
+  29:'M5 210L26 104L49 146L70 124L92 174L66 209Z'
+ }[l]
+ return <g stroke={c} fill={v} className={l===29?'eclipseCrown':''}><Pair><path d={shape}/><path d={g?'M29 166Q55 196 89 167Q90 204 110 201':'M28 178L51 156L84 180L110 167'} fill="none" strokeWidth="5"/><Star x={49} y={173} c={c}/>{l>20&&<Star x={29} y={195} c="white"/>}</Pair><path d="M110 157L128 184L110 207L92 184Z" fill={v}/><Star x={110} y={184} c={c}/></g>
+ }
  if(l===3)return back?null:<g stroke={c} fill="#201335"><Pair><path d={g?'M110 87L31 62L59 107L94 111Z':'M110 79L39 74L49 109H97Z'}/><path d="M59 95H96" stroke={v} strokeWidth="6"/></Pair><Star x={110} y={87}/></g>
  if(l===6)return <g fill="#292049" stroke={c}><Pair><path d={g?'M70 56L14 3L18 37L43 50L17 43L46 78Z':'M69 41Q17 52 21 3L6 32L19 65L52 76Z'}/><path d="M29 36L55 58" stroke={v} strokeWidth="7"/><Star x={44} y={55}/></Pair></g>
  if(l===8)return <g className="eclipseCrown" fill="#22143f" stroke={v}><ellipse cx="110" cy="27" rx="96" ry="18" fill="none" strokeWidth="3"/><Pair><path d="M110 5L86 35L58 7L59 35L20 17L45 62L110 49Z"/><path d="M55 48L85 42" strokeWidth="6"/><Star x={28} y={25}/><path d={g?'M46 51L34 74L51 62L59 83L65 50Z':'M67 52L34 82L42 61L20 58L36 42Z'} fill={g?'#f273fd':'#3965dd'}/><circle cx="54" cy="54" r="5" fill="#fff"/></Pair><path d="M110 5L133 34L110 65L87 34Z" fill={g?'#e353ff':'#267dff'}/><Star x={110} y={34}/></g>
