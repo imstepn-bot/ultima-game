@@ -12,7 +12,7 @@ export function Club({h,send,start}){
  async function run(a,b){if(busy)return;B(true);try{await send(a,b)}finally{B(false);C(0)}}
  return <div className="club">
  <div className="clubHead"><b>{grade(z.rating)} · {z.rating||0} pt</b><span>🪙 {w.coins}</span></div>
- <div className="clubTabs">{['Statistiche','Squadre','Titoli','Dorsi','Vittoria'].map((l,i)=><button key={i} className={tab===i?'active':''} onClick={()=>{T(i);V(0)}}>{l}</button>)}</div>
+ <div className="clubTabs">{['Statistiche','Squadre','Titoli','Dorsi','Animazioni'].map((l,i)=><button key={i} className={tab===i?'active':''} onClick={()=>{T(i);V(0)}}>{l}</button>)}</div>
  {tab===0?<><div className="daily"><b>Bonus di accesso · +{w.login?.bonus||0} 🪙</b><small>{w.login?.streak||1} giorni consecutivi · Accredito automatico</small><div>{[15,20,25,30,40,50,100].map((n,i)=><b key={i} className={i===((w.login?.streak||1)-1)%7?'today':''}>{n}</b>)}</div></div>
  <div className="numbers">{[[stats.games,'Partite'],[stats.wins,'Vittorie'],[stats.games?Math.round(stats.wins/stats.games*100)+'%':'—','Vittorie %'],[z.run,'Serie attuale'],[z.streak,'Miglior serie'],[z.sent,'Carte fatte pescare'],[z.hard,'Vittorie HARD'],[z.ranked,'Classificate']].map(([n,label])=><div key={label}><b>{n||0}</b>{label}</div>)}</div>
  <small>Serie, penalità e titoli partono da questo aggiornamento. Le penalità accumulate contano per chi ha giocato l’ultima carta.</small>
@@ -25,9 +25,9 @@ export function Club({h,send,start}){
  {!x.accepted&&x.incoming&&<button disabled={busy} onClick={()=>run('club',{op:'accept',id:x.id})}>Accetta</button>}
  <button disabled={busy} onClick={()=>confirm===x.id?run('club',{op:'leave',id:x.id}):C(x.id)}>{confirm===x.id?'Conferma':x.accepted?'Sciogli':x.incoming?'Rifiuta':'Annulla'}</button></div>)}</>:tab===2?<>{titles.map(([name,k,n],i)=><div className="clubRow" key={name}><div><b>{name}</b><small>{i?n+' '+metrics[k]:''}</small></div><button disabled={busy||!allowedTitle(w,i)} onClick={()=>run('extra',{slot:'title',index:i})}>{!allowedTitle(w,i)?'🔒':(active.title||0)===i?'✓ Attivo':'Usa'}</button></div>)}</>:<>
  <button onClick={()=>run('extra',{slot:tab===3?'deck':'fx',index:0})}>Ripristina stile base</button>
- {preview!==0&&<div className="showFx"><Celebration type={preview}/><b>{bursts[preview]}</b></div>}
+ {preview!==0&&<div className="showFx"><Celebration key={preview} type={preview}/><b>{bursts[preview]}</b></div>}
  {goods.filter(x=>x.slot===(tab===3?'deck':'fx')).map(x=>{
  const price=x.price,owned=w.owned.includes(x.id),back=x.slot==='deck'?backs[x.index]:null
- return <div className="clubRow" key={x.id}>{back?<i className="deckMini" style={{background:back[1],color:back[2]}}>{back[3]}</i>:<button onClick={()=>V(x.index)}>▶ Prova</button>}<div><b>{x.name}</b><small>{back?'Dorso':'Vittoria'}</small></div><button disabled={busy||(!owned&&w.coins<price)||active[x.slot]===x.index} onClick={()=>run('extra',{item:x.id,price})}>{active[x.slot]===x.index?'✓ Attivo':owned?'Indossa':'Compra '+price+' 🪙'}</button></div>})}</>}
+ return <div className="clubRow" key={x.id}>{back?<i className="deckMini" style={{background:back[1],color:back[2]}}>{back[3]}</i>:<button onClick={()=>V(preview===x.index?0:x.index)}>{preview===x.index?'Ferma':'▶ Prova'}</button>}<div><b>{x.name}</b><small>{back?'Dorso':'Vittoria'}</small></div><button disabled={busy||(!owned&&w.coins<price)||active[x.slot]===x.index} onClick={()=>run('extra',{item:x.id,price})}>{active[x.slot]===x.index?'✓ Attivo':owned?'Attiva':'Compra '+price+' 🪙'}</button></div>})}</>}
  </div>
 }

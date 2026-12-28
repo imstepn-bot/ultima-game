@@ -285,3 +285,18 @@ aside{width:238px;padding:12px;background:linear-gradient(160deg,#201634,#101322
 .inventory .rack{display:contents}
 .rack h4{grid-column:1/-1;color:#e5d7ff;font-size:13px;margin:5px 0;padding:4px 0 7px;border-bottom:1px solid #ffffff25}
 .inventory .collection{align-content:start}
+
+.styleLinks,.closetSources{display:flex;gap:6px;margin:9px 0 12px}
+.styleLinks button{flex:auto;font-size:13px;padding:9px 4px;color:#ffe8a6}
+.closetSources{border-radius:16px;background:#120b24;padding:4px}
+.closetSources button{flex:1;background:transparent;border:0;color:#ddd1f5}
+.closetSources button[aria-pressed=true]{background:#ffde83;color:#25123a;font-weight:900}
+.closetSources button small{display:inline;color:inherit;margin:0;font-size:11px}
+.inventory .closetTabs{margin-bottom:10px}
+.emptyLooks{grid-column:1/-1;color:#e3daf5;padding:16px;line-height:1.55}
+.inventory .collection small:empty{display:none}
+.clubTabs{flex-wrap:wrap}
+.board .handButtons{position:absolute;z-index:10;bottom:7%;right:1%;display:flex;flex-direction:column;align-items:stretch;gap:9px}
+.board .handButtons .call,.board .handButtons .passTurn{position:static;translate:none;padding:10px 8px;line-height:1.15;font-size:clamp(12px,1.8cqw,22px)}
+.board .handButtons .passTurn{background:#5341bd;color:white;border:2px solid #d6cbff;box-shadow:0 3px #241759}
+@media(max-width:720px){.board .handButtons{bottom:2%;right:2%;gap:6px}.board .handButtons button:is(.call,.passTurn){padding:7px 6px;font-size:12px}.board:has(.passTurn) .hand.rack{width:calc(100% - 88px);left:calc(50% - 36px)}.board:has(.passTurn) .hand.rack .card+.card{margin-left:clamp(calc(-.52 * var(--cw)),calc((100cqw - 102px - var(--cw)) / max(1,var(--n) - 1) - var(--cw)),0px)}}
