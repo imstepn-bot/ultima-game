@@ -651,3 +651,30 @@ main.winterHome{gap:32px;justify-content:center}
 .colorGuide input::-moz-color-swatch{border-radius:10px;border:2px solid #fff9}
 .board .rack.accessibleHand .card:disabled{filter:none;opacity:1}
 .board .rack.accessibleHand.pulse .card:enabled{outline:3px solid white;box-shadow:0 0 15px #fff;translate:0 -8%}
+.tableSpeech{position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50%;width:max-content;max-width:min(220px,36cqw);padding:7px 11px;background:#fffafe;color:#221433;font:800 clamp(11px,1.8cqw,15px)/1.22 Nunito,sans-serif;box-shadow:0 3px 14px #15093088;border-radius:15px;overflow-wrap:anywhere;pointer-events:none;z-index:7;animation:chatPop .19s ease-out;text-align:center}
+.tableSpeech b{color:#6929ab}
+.tableSpeech:after{content:'';position:absolute;left:50%;bottom:-5px;background:inherit;width:11px;height:11px;transform:translateX(-50%) rotate(45deg)}
+.tableSpeech.leftEdge{left:10%;translate:0}
+.tableSpeech.leftEdge:after{left:18%}
+.tableSpeech.rightEdge{left:auto;right:10%;translate:0}
+.tableSpeech.rightEdge:after{left:82%}
+.seat:has(.tableSpeech){z-index:6}
+.seat.highSeat .tableSpeech{bottom:50%;translate:-50% 50%}
+.seat.highSeat:has(.tableSpeech) .plate{visibility:hidden}
+.tableSpeech.ownSpeech{bottom:23%;left:50%;max-width:min(230px,48cqw)}
+@keyframes chatPop{from{opacity:0;scale:.84}}
+@media(prefers-reduced-motion:no-preference){
+.board:not(.liteBoard,.noEffects) :is(.pilotMotion,.mobNod,.rearHelmet){transform-origin:110px 145px;animation:driverLean 4.3s ease-in-out infinite}
+.board:not(.liteBoard,.noEffects) .mobNod{animation-name:blockLook;animation-duration:3.6s}
+.board:not(.liteBoard,.noEffects) .visorEye{transform-origin:85px 33px;animation:visorBlink 5.1s infinite}
+.actor:nth-child(odd) :is(.pilotMotion,.mobNod,.visorEye){animation-delay:-1.6s!important}
+.board:not(.liteBoard,.noEffects) .actor:is(:hover,:active,.happy,.focus) :is(.pilotMotion,.mobNod){animation:pilotNod 1.45s ease-in-out infinite}
+.board:not(.liteBoard,.noEffects) .actor.shock :is(.pilotMotion,.mobNod){animation:pilotShake .5s ease-in-out 2;animation-delay:0s!important}
+}
+@keyframes visorBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.06)}}
+@keyframes driverLean{0%,100%{transform:rotate(-1.6deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes blockLook{0%,100%{transform:rotate(-3deg)}40%,60%{transform:translate(3px,-5px) rotate(4deg)}}
+@keyframes pilotNod{0%,100%{transform:translateY(-3px)}45%{transform:translateY(4px) rotate(-4deg)}}
+@keyframes pilotShake{25%{transform:rotate(6deg)}75%{transform:rotate(-6deg)}}
+.tableSpeech>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.seat.highSeat .tableSpeech>span{-webkit-line-clamp:2}

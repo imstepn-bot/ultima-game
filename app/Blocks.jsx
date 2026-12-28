@@ -119,7 +119,7 @@ function Body({body,arms,legs,back}){
 const Model=memo(function Model({ornament,item,back=false,playing=false}){
  return <g className="mobFigure" aria-label={item.name} transform={back?'translate(6 -7) scale(.92)':playing?'translate(4 -4) scale(.97)':item.index===2?'translate(28 43) scale(.74)':undefined} stroke="none" style={{filter:'drop-shadow(0 3px 2px #10071f55)'}}>
  <Body body={item} arms={item} legs={item} back={back}/>
- <Head item={item} back={back}/><Ornament item={ornament} back={back}/>
+ <g className="mobNod"><Head item={item} back={back}/><Ornament item={ornament} back={back}/></g>
  {playing&&twin(box(52,171,24,20,palette(item)[0],4))}
  </g>
 })
