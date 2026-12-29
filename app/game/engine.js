@@ -1,6 +1,6 @@
 import {arrange} from './clubs.js'
 export function chatFor(r,seat){
- if(r.mode==='Squadre'&&r.phase!=='wait')return seat?r.privateChat?.[seat.team]||[]:[]
+ if(r.mode==='Squadre'&&r.phase!=='wait'&&!r.picking)return seat?r.privateChat?.[seat.team]||[]:[]
  return globalChat(r)
 }
 export function globalChat(r){
@@ -18,6 +18,19 @@ function shuffleSeats(players){
   ;[rest[0],rest[1]]=[rest[1],rest[0]]
  }
  players.splice(0,players.length,players[first],...rest)
+}
+function seatTrios(p,rematch){
+ const teams=[0,1].map(j=>shuffle(p.filter(x=>x.team===j)))
+ if(teams.some(group=>group.length!==3))throw Error('Servono due squadre da tre')
+ if(teams[0][0].team!==p[0].team)teams.reverse()
+ if(rematch){
+  teams.reverse()
+  if(teams[0][0]===p[1]&&teams[1][0]===p[2])teams[0].reverse()
+ }else{
+  const k=teams[0].indexOf(p[0])
+  ;[teams[0][0],teams[0][k]]=[teams[0][k],teams[0][0]]
+ }
+ p.splice(0,6,...teams[0].flatMap((x,i)=>[x,teams[1][i]]))
 }
 function seatPartners(players,rematch){
  const n=players.length
@@ -55,7 +68,8 @@ function timer(){
 function start(){
 check(p.length>=2,'Servono almeno due giocatori')
 let pool=modes.filter(m=>m!=='Squadre'||p.length>=4&&p.length%2===0)
-const replay=r.phase==='done'&&r.mode==='Squadre'&&r.teamNames?.length===p.length/2
+const size=r.trios?3:2
+const replay=r.phase==='done'&&r.mode==='Squadre'&&r.teamNames?.length===p.length/size
 const fresh=!replay&&r.phase!=='teams'&&(!r.mode||!r.round||!r.tournament||r.champion)
 if(fresh)r.mode=r.choice==='Random'?shuffle(pool)[0]:teamChoice(r.choice)?'Squadre':r.choice
 if(r.knockout){
@@ -67,20 +81,24 @@ if(r.knockout){
  }else r.cup.index++
 }
 check(more.includes(r.mode)||pool.includes(r.mode),'Squadre richiede 4, 6 o 8 giocatori')
+if(r.mode==='Squadre'&&r.trios)check(p.length===6,'Il 3 vs 3 richiede sei giocatori')
 if(r.mode==='Squadre'&&fresh){
- const fixed=arrange(p,r.fixed?b.clubs||[]:[])
+ r.picking=!!r.manual
+ const fixed=r.manual||r.trios?[]:arrange(p,r.fixed?b.clubs||[]:[])
+ if(r.manual)p.forEach(x=>x.team=null)
+ else if(r.trios)shuffle([...p]).forEach((x,j)=>x.team=j%2)
  r.fixedTeams=fixed;r.privateChat={}
  const ids=p.map(x=>x.team)
  p.forEach((x,j)=>Object.assign(x,{team:ids[j],hand:[],out:false,due:0,score:0}))
- Object.assign(r,{phase:'teams',teamNames:['Comete','Fulmini','Draghi','Fenici'].slice(0,p.length/2).map((n,j)=>fixed[j]||n),end:0,seq:(r.seq||0)+1})
- say('Coppie sorteggiate. Scegliete il nome della squadra.')
+ Object.assign(r,{phase:'teams',teamNames:['Comete','Fulmini','Draghi','Fenici'].slice(0,p.length/size).map((n,j)=>fixed[j]||n),end:0,seq:(r.seq||0)+1})
+ say(r.picking?'Scegliete le squadre.':'Squadre sorteggiate. Scegliete i nomi.')
  return
 }
 if(r.knockout){
  const pair=r.cup.matches[r.cup.index].names
  p.sort((a,b)=>Number(pair.includes(b.name))-Number(pair.includes(a.name)))
  if(Math.random()<.5)[p[0],p[1]]=[p[1],p[0]]
-}else if(r.mode==='Squadre')seatPartners(p,!!r.round)
+}else if(r.mode==='Squadre')(r.trios?seatTrios:seatPartners)(p,!!r.round)
 else if(r.round)shuffleSeats(p)
 if(r.mode!=='Squadre')r.teamNames=null
 if(r.champion||!r.tournament)p.forEach(x=>x.score=0)
@@ -170,7 +188,7 @@ if(expired&&me&&a==='call'&&!me.due)return true
 if(a==='sync'&&(!r.end||r.end>t))return expired
 if(a==='chat'){
  check(me&&typeof b.msg==='string'&&b.msg.trim())
- const privateRoom=r.mode==='Squadre'&&r.phase!=='wait'
+ const privateRoom=r.mode==='Squadre'&&r.phase!=='wait'&&!r.picking
  check(privateRoom?['team','global'].includes(b.channel):b.channel==='table','Chat cambiata, riprova')
  const message={sent:t,name:me.name,msg:b.msg.slice(0,140),color:b.chatcolor}
  if(privateRoom&&b.channel==='team'){
@@ -213,7 +231,7 @@ if(a==='leave'||a==='kick'){
   if(first)finish(first)
   else {closeRound();r.winners=[r.standings[0].name];r.end=0}
  }else if(live.length<2||r.phase==='done'||r.phase==='teams'||r.mode==='Squadre'){
-  Object.assign(r,{phase:'wait',end:0,mode:null,drawn:null,debt:0,standings:[]})
+  Object.assign(r,{phase:'wait',picking:false,end:0,mode:null,drawn:null,debt:0,standings:[]})
   p.forEach(x=>Object.assign(x,{hand:[],out:false,due:0,score:0}))
   say('Mano interrotta. In attesa di giocatori.')
  }else if(wasTurn||r.mode==='Vendetta'&&r.debt&&r.penaltyBy===me.name){
@@ -221,7 +239,39 @@ if(a==='leave'||a==='kick'){
  }
  return true
 }
+if(a==='teamSetup'){
+ check(key===r.host&&r.phase==='wait'&&teamChoice(r.choice)&&!r.knockout)
+ check(!b.trios||p.length<=6,'Ci sono più di sei giocatori')
+ r.trios=b.trios===true;r.manual=b.manual===true
+ if(r.trios)r.max=6
+ if(r.manual||r.trios)r.fixed=false
+ return true
+}
+if(a==='pickTeam'||a==='confirmTeams'||a==='fillTeams'){
+ check(r.phase==='teams'&&r.picking&&me&&b.seq===r.seq,'Formazione aggiornata, riprova')
+ const size=r.trios?3:2
+ const free=j=>size-p.filter(x=>x.team===j).length
+ if(a==='pickTeam'){
+  const target=p.find(x=>x.name===b.target)
+  check(target&&(target===me||key===r.host))
+  check(b.team===null||Number.isInteger(b.team)&&b.team>=0&&b.team<r.teamNames.length&&free(b.team)>0,'Squadra completa')
+  target.team=b.team
+ }else{
+  check(key===r.host)
+  if(a==='fillTeams'){
+   const slots=shuffle(r.teamNames.flatMap((_,j)=>Array(free(j)).fill(j)))
+   for(const x of p)if(x.team==null)x.team=slots.pop()
+  }else{
+   check(r.teamNames.every((_,j)=>free(j)===0),'Completa prima le squadre')
+   r.picking=false;r.privateChat={}
+   say('Formazioni confermate. Scegliete i nomi.')
+  }
+ }
+ r.seq++
+ return true
+}
 if(a==='renameTeam'){
+ check(!r.picking)
  check(!r.fixedTeams?.[b.team]&&r.phase==='teams'&&me&&Number.isInteger(b.team)&&r.teamNames[b.team]&&b.seq===r.seq)
  check(me.team===b.team||key===r.host&&p.filter(x=>x.team===b.team).every(x=>x.bot))
  const label=typeof b.label==='string'?b.label.trim().replace(/\s+/g,' '):''
@@ -240,12 +290,13 @@ if(a==='newGame'){
 if(a==='setMode'){
  check(r.phase==='wait'&&key===r.host&&[...modes,...more,'HARD a coppie','Random'].includes(b.mode))
  check(!r.knockout||!['Squadre','HARD a coppie','Sopravvivenza','Random'].includes(b.mode),'Scegli una modalità individuale')
+ if(!teamChoice(b.mode)){r.trios=false;r.manual=false}
  r.choice=b.mode;if(teamChoice(b.mode))r.max=Math.max(4,r.max+(r.max%2));return true
 }
 if(a==='bot'){check(!r.ranked,'Niente bot in classificata');check(key===r.host&&r.phase==='wait'&&p.length<r.max)
 let name=['Niko','Luna','Milo','Aria','Leo','Zoe','Max','Iris','Teo'].find(n=>!p.some(x=>x.name===n))
 p.push({name,bot:true,hand:[],score:0});return true}
-if(a==='deal'){check(r.phase==='teams'&&key===r.host&&b.seq===r.seq);start();return true}
+if(a==='deal'){check(!r.picking&&r.phase==='teams'&&key===r.host&&b.seq===r.seq);start();return true}
 if(a==='start'||a==='sync'&&r.phase==='done'){check(['wait','done'].includes(r.phase)&&(a==='sync'||key===r.host));start();return true}
 check(r.phase==='play')
 if(a==='call'){check(me?.due&&t<me.due&&!me.called);declare(me);return true}

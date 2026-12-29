@@ -1177,3 +1177,61 @@ test('He-Man · 3 completi modulari, acquisti condivisi fra avatar',()=>{
  }
  assert.equal(w.coins,0)
 })
+
+test('3 vs 3 · ordine alternato, vittoria, chat e rivincita anche in HARD',()=>{
+ for(const choice of ['Squadre','HARD a coppie'])for(const manual of [true,false]){
+  const r={host:'a',max:6,choice,p:[],phase:'wait',chat:[]}
+  const act=(a,b={},key='a')=>step(r,{a,seq:r.seq,...b},key,50)
+  act('join',{name:'Anna'})
+  act('teamSetup',{trios:true,manual})
+  for(const key of 'bcde')act('join',{name:key},key)
+  assert.throws(()=>act('start'))
+  act('join',{name:'f'},'f')
+  act('start')
+  assert.equal(r.teamNames.length,2)
+  if(manual){
+   assert.throws(()=>act('deal'))
+   assert.throws(()=>act('renameTeam',{team:0,label:'No'}))
+   assert.throws(()=>act('confirmTeams'))
+   assert.throws(()=>act('pickTeam',{target:'c',team:1},'b'))
+   act('pickTeam',{target:'b',team:0},'b')
+   act('pickTeam',{target:'Anna',team:0})
+   act('pickTeam',{target:'c',team:0})
+   assert.throws(()=>act('pickTeam',{target:'f',team:0}))
+   act('fillTeams')
+   assert.throws(()=>act('confirmTeams',{},'b'))
+   act('confirmTeams')
+   assert.throws(()=>act('pickTeam',{target:'b',team:null}))
+  }
+  const team=r.p[0].team
+  act('renameTeam',{team,label:'Stelle'})
+  act('deal')
+  assert(r.p.every(x=>x.hand.length===7))
+  const cards=[...r.deck,...r.p.flatMap(x=>x.hand),...r.piles.flat()]
+  assert.equal(cards.filter(x=>x.v==='+10').length,choice==='Squadre'?0:3)
+  act('chat',{channel:'team',msg:'ok'})
+  assert.equal(r.p.filter(x=>chatFor(r,x).some(m=>m.msg==='ok')).length,3)
+  const initial=r.p.map(x=>[x.key,x.team]).sort()
+  for(let j=0;j<4;j++){
+   assert(r.p.every((x,k)=>x.team!==r.p[(k+1)%6].team))
+   assert.equal(r.teamNames[team],'Stelle')
+   assert.deepEqual(initial,r.p.map(x=>[x.key,x.team]).sort())
+   r.p[0].hand=[c('2')];r.piles=[[c('2')]];play(r)
+   assert.equal(r.winners.length,3);assert.deepEqual(pairs(r),[])
+   act('start');assert.equal(r.phase,'play')
+  }
+ }
+})
+test('Coppie manuali · formazioni a scelta prima dei nomi',()=>{
+ for(const n of [4,6,8]){
+  const r=room('Classica',n)
+  r.phase='done'
+  const act=(a,b={})=>step(r,{a,seq:r.seq,...b},'a',30)
+  act('newGame');act('setMode',{mode:'Squadre'})
+  act('teamSetup',{manual:true});act('start')
+  act('pickTeam',{target:r.p[0].name,team:0})
+  act('pickTeam',{target:r.p[1].name,team:0})
+  act('fillTeams');act('confirmTeams');act('deal')
+  assert(r.p.every((x,j)=>x.team===r.p[(j+n/2)%n].team))
+ }
+})

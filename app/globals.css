@@ -837,3 +837,9 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
 @keyframes skinNod{0%,100%{transform:rotate(1deg)}35%{transform:translateY(5px) rotate(-3deg)}65%{transform:translateY(1px) rotate(2deg)}}
 @keyframes skinStartle{25%{transform:translateX(-2px) rotate(-4deg)}75%{transform:translateX(2px) rotate(4deg)}}
 @keyframes adjustCards{0%{transform:translateY(4px) rotate(-2deg)}50%{transform:translateY(-3px) rotate(1deg)}100%{transform:none}}
+.teamSetup,.teamPick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px;margin:12px 0}
+.teamSetup label{display:grid;gap:5px;font-size:13px;font-weight:800;text-align:left;min-width:0}
+.teamSetup select,.teamPick select{width:100%;min-width:0;margin:0;padding:10px 6px;border:1px solid #9777cf85;background:#1a1036;color:white;font:inherit;font-size:14px;border-radius:12px;min-height:44px}
+.teamPick b{text-align:left;overflow-wrap:anywhere}
+.teamPick select:disabled{opacity:1;color:#e3d4ff}
+.teams .main{margin-top:12px}

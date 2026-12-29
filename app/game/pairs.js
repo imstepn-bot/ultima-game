@@ -1,4 +1,5 @@
 export function pairs(r){
+ if(r.trios)return []
  return (r.teamNames||[]).flatMap((name,team)=>{
   const members=r.p.filter(x=>x.team===team&&!x.bot)
   if(members.length!==2)return []

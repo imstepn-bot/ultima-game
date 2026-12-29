@@ -23,9 +23,9 @@ import GameScene,{colors as originalColors,art} from './Scene'
 const Scene=memo(GameScene)
 const hardMode=mode=>mode==='HARD'||mode==='HARD a coppie'
 function HardPairs({mode,onChange}){
- return <label><input type="checkbox" checked={mode==='HARD a coppie'} onChange={e=>onChange(e.target.checked?'HARD a coppie':'HARD')}/> Gioca a coppie · 4, 6 o 8 giocatori</label>
+ return <label><input type="checkbox" checked={mode==='HARD a coppie'} onChange={e=>onChange(e.target.checked?'HARD a coppie':'HARD')}/> Gioca a squadre</label>
 }
-const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD','HARD a coppie','Random','Vendetta','HARD Extreme','Pandemonio'],desc=['10 secondi per giocare.','Solo 5 secondi per turno.','Coppie contrapposte, da 4 a 8 in numero pari.','Chi finisce esce dal turno. Primo +3 pt, altri +1 pt. L’ultimo rimasto perde e prende 0 pt.','3 carte +7 e 3 carte +10. Puoi rispondere solo con +7 su +7 e +10 su +10. Scegli il colore e fai pescare il prossimo.', '4, 6 o 8 giocatori a coppie. Tre +7 e tre +10, contrasti solo dello stesso valore.', 'La modalità viene estratta alla partenza.','Puoi rimandare la penalità a chi ha giocato l’ultimo +2 o +4.','HARD con 4 carte ⇆ (scambia con il prossimo) e 4 ⟳ (ruota tutte le mani). Scegli anche il colore.','Mazzo HARD con sei nuovi poteri, tre copie ciascuno. Scegli il colore, tranne con il Jolly difensivo.']
+const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD','HARD a coppie','Random','Vendetta','HARD Extreme','Pandemonio'],desc=['10 secondi per giocare.','Solo 5 secondi per turno.','Coppie contrapposte oppure due squadre da tre.','Chi finisce esce dal turno. Primo +3 pt, altri +1 pt. L’ultimo rimasto perde e prende 0 pt.','3 carte +7 e 3 carte +10. Puoi rispondere solo con +7 su +7 e +10 su +10. Scegli il colore e fai pescare il prossimo.', 'HARD a squadre. Tre +7 e tre +10, contrasti solo dello stesso valore.', 'La modalità viene estratta alla partenza.','Puoi rimandare la penalità a chi ha giocato l’ultimo +2 o +4.','HARD con 4 carte ⇆ (scambia con il prossimo) e 4 ⟳ (ruota tutte le mani). Scegli anche il colore.','Mazzo HARD con sei nuovi poteri, tre copie ciascuno. Scegli il colore, tranne con il Jolly difensivo.']
 const cache={}
 function Guide(){
  return <details className="rulebox"><summary>🌀 Le sei carte di Pandemonio</summary>{Object.entries(powers).map(([v,[icon,info]])=><p key={v}><b>{icon} {v}</b> · {info}</p>)}</details>
@@ -34,8 +34,31 @@ function Card({card,on,style,disabled,order,fresh,aid}){let {c,v}=card,k=(aid?'a
 const signature=aid?aid.join(''):'original'
 if(cache[k]?.signature!==signature)cache[k]={signature,url:art(c,v,aid||originalColors).toDataURL()}
 return <button title={powers[v]?.[1]} disabled={disabled} aria-label={aid&&names[hue]?names[hue]+' · '+({S:'Blocco',R:'Inverti'}[v]||v):undefined} className={fresh?'card freshPick':'card'} style={style} onClick={on}>{!!order&&<b className="ordinal">{order}°</b>}<img alt={({S:'Blocco',R:'Inverti','★':'Cambio colore','✦':'Pesca'})[v]||v} src={cache[k].url}/>{v==='✦'&&<small>Pesca</small>}</button>}
+function TeamSetup({trios=false,manual=false,change,locked=false}){
+ return <div className="teamSetup">
+ <label>Formato<select value={trios?'3':'2'} onChange={e=>change(e.target.value==='3',manual)}>
+ <option value="2">Coppie</option><option disabled={locked} value="3">3 vs 3 · 6 giocatori</option></select></label>
+ <label>Formazione<select value={manual?'pick':'draw'} onChange={e=>change(trios,e.target.value==='pick')}>
+ <option value="draw">Sorteggio</option><option value="pick">Scelta manuale</option></select></label></div>
+}
+function teamTitle(r){
+ return r.trios?(r.choice==='Squadre'?'Squadre':'HARD')+' · 3 vs 3':r.choice
+}
 function Teams({r,send}){
- return <div className="panel lobby teams"><h2>🎲 Coppie sorteggiate</h2><p>Ogni coppia può scegliere il proprio nome.</p>
+ if(r.picking){
+  const size=r.trios?3:2,free=r.players.filter(x=>x.team==null).length
+  const labels=r.teamNames.map((_,j)=>'Squadra '+String.fromCharCode(65+j))
+  const counts=labels.map((_,j)=>r.players.filter(x=>x.team===j).length)
+  return <div className="panel lobby teams"><small>1 / 2 · {teamTitle(r)}</small><h2>Forma le squadre</h2>
+   {r.players.map((x,i)=><div className="teamPick" key={x.name}><b>{x.bot?'🤖 ':''}{x.name}{i===r.mine?' · Tu':''}</b>
+    <select aria-label={'Squadra di '+x.name} disabled={!r.host&&r.mine!==i} value={x.team??''} onChange={e=>send('pickTeam',{target:x.name,team:e.target.value===''?null:Number(e.target.value)})}>
+     <option value="">Da scegliere</option>{labels.map((l,j)=><option key={l} value={j} disabled={counts[j]>=size&&x.team!==j}>{l} · {counts[j]}/{size}</option>)}
+    </select></div>)}
+   {r.host?<>{free>0&&<button onClick={()=>send('fillTeams')}>Sorteggia i mancanti ({free})</button>}
+    <button className="main" disabled={free>0} onClick={()=>send('confirmTeams')}>Conferma e scegli i nomi →</button></>:<p>In attesa della conferma dell’host</p>}
+  </div>
+ }
+ return <div className="panel lobby teams"><small>{r.manual?'2 / 2 · ':''}{teamTitle(r)}</small><h2>{r.manual?'Nomi delle squadre':'🎲 Squadre sorteggiate'}</h2>
  {r.teamNames.map((label,j)=>{
  const users=r.players.filter(x=>x.team===j),edit=!r.fixedTeams?.[j]&&(r.players[r.mine]?.team===j||r.host&&users.every(x=>x.bot))
  return <section key={j} style={{'--pair':['#ffe075','#66f3d9','#ff9fb9','#bcafff'][j]}}>
@@ -171,7 +194,7 @@ const actors=useMemo(()=>r?r.players.map((_,j)=>{const i=(j+Math.max(0,mine))%n,
 const angle=((r?.last?.from??0)-Math.max(0,mine??0))*2*Math.PI/(n||1)
 const motion={'--dx':(-35*Math.sin(angle))+'cqw','--dy':(34*Math.cos(angle))+'cqh'}
 const waitingTeam=r?.phase==='wait'&&teamChoice(r.choice)
-const teamChat=r?.mode==='Squadre'&&r.phase!=='wait'
+const teamChat=r?.mode==='Squadre'&&r.phase!=='wait'&&!r.picking
 const elapsed=r?.startedAt?Math.max(0,Math.floor(((r.endedAt||time)-r.startedAt)/1000)):0
 function speech(name,position){
  const a=r.chat?.findLast(m=>m.name===name&&m.msg)
@@ -222,6 +245,7 @@ if(r.hand.some((other,i)=>i!==j&&compatible(r,[r.hand[j],other])))return B([j])
 move(j,0)}
 function copy(){navigator.clipboard.writeText(location.origin+'/#'+r.id).then(()=>note('Invito copiato'),()=>note(r.id))}
 const practice=hub==='Allenamento',setup=practice||hub==='Crea'
+const trioMode=teamChoice(choice)&&!!options.trios
 const cupInvalid=!practice&&tournament&&options.knockout&&(![2,4,8].includes(max)||['Random','Squadre','HARD a coppie','Sopravvivenza'].includes(choice))
 return <>{!prefs.lite&&<Pattern/>}{!r&&!prefs.lite&&<SnowHome/>}<header className={r?'gameHead':'homeHead'}><b className="logo">✦ Ultima Card Game</b>{r?.practice?<b className="practiceTag">🤖 Allenamento</b>:r&&<button onClick={copy}># {r.id} ⧉</button>}<span className="gap"/>{!r&&<div className="homeIdentity"><button onClick={()=>{D('Profilo');send('career')}}><Avatar value={h.avatar}/><span><b>{name}</b><small>Profilo e guardaroba ›</small></span></button><strong aria-label={(h.account?.coins??0)+' monete'}>🪙 {h.account?.coins??'…'}</strong></div>}<Friends room={r?.id} waiting={!r?.practice&&r?.phase==='wait'&&mine>=0&&n<r.max} join={id=>send('join',{id})} note={note}/>{!r&&<button onClick={()=>{send('home');D('Classifica')}}>🏆 Classifica</button>}{!r&&<button onClick={()=>{send('home');D('Sfide')}}>🎯 Sfide</button>}<button onClick={()=>D('Regole')}>Regole</button><button aria-label="Impostazioni" onClick={()=>D('Impostazioni')}>⚙</button>{r&&<button onClick={()=>me?(r.ranked&&r.phase==='play'&&!me.out?D('Abbandona classificata'):send('leave')):home()}>Esci</button>}</header>
 
@@ -232,13 +256,13 @@ return <>{!prefs.lite&&<Pattern/>}{!r&&!prefs.lite&&<SnowHome/>}<header classNam
  C(x.choice);M(x.max);O(x.open);themeSet(x.theme);setCloth(x.cloth);configure(x.options);setMulti(x.multi);setTwo(x.two);setFour(x.four);A(x.auto);fixedSet(x.fixed);rankedSet(x.ranked);T(x.tournament);setDifficulty(x.difficulty);note('Configurazione caricata')
 }}/>
 {practice?<small className="practiceNote">Solo bot · Nessuna statistica, missione o premio.</small>:<><label>Accesso</label><div className="row">{['Privata','Pubblica'].map((l,i)=><button key={l} aria-pressed={+open===i} className={+open===i?'active':''} onClick={()=>O(!!i)}>{l}</button>)}</div>
-<small>{open?'Chiunque può trovarla nelle stanze pubbliche.':'Solo chi ha il codice o il link può entrare.'}</small></>}<label>Modalità</label><div className="grid modeGrid">{modes.map((x,i)=>x==='HARD a coppie'?null:<button aria-pressed={choice===x||x==='HARD'&&hardMode(choice)} className={choice===x||x==='HARD'&&hardMode(choice)?'active':''} key={x} onClick={()=>{if(x==='HARD'&&hardMode(choice))return;C(x);if(teamChoice(x))M(Math.max(4,max+max%2))}}>{['♠','ϟ','♟','♜','🔥','🔥♟','⤨','↩','⚡','🌀'][i]} {x}</button>)}</div><small>{desc[modes.indexOf(choice)]}</small>{choice==='Pandemonio'&&<Guide/>}
-{hardMode(choice)&&<HardPairs mode={choice} onChange={mode=>{C(mode);if(teamChoice(mode))M(Math.max(4,max+max%2))}}/>}<label>{practice?'Giocatori · Tu + '+(max-1)+' bot':'Giocatori'}</label><div className="row">{[2,3,4,5,6,7,8].map(x=><button key={x} disabled={teamChoice(choice)&&(x<4||x%2!==0)} aria-pressed={max===x} className={max===x?'active':''} onClick={()=>M(x)}>{x}</button>)}</div>
+<small>{open?'Chiunque può trovarla nelle stanze pubbliche.':'Solo chi ha il codice o il link può entrare.'}</small></>}<label>Modalità</label><div className="grid modeGrid">{modes.map((x,i)=>x==='HARD a coppie'?null:<button aria-pressed={choice===x||x==='HARD'&&hardMode(choice)} className={choice===x||x==='HARD'&&hardMode(choice)?'active':''} key={x} onClick={()=>{if(x==='HARD'&&hardMode(choice))return;C(x);if(teamChoice(x))M(options.trios?6:Math.max(4,max+max%2))}}>{['♠','ϟ','♟','♜','🔥','🔥♟','⤨','↩','⚡','🌀'][i]} {x}</button>)}</div><small>{desc[modes.indexOf(choice)]}</small>{choice==='Pandemonio'&&<Guide/>}
+{hardMode(choice)&&<HardPairs mode={choice} onChange={mode=>{C(mode);if(teamChoice(mode))M(options.trios?6:Math.max(4,max+max%2))}}/>}{teamChoice(choice)&&<TeamSetup {...options} change={(trios,manual)=>{configure({...options,trios,manual});if(trios)M(6);if(trios||manual)fixedSet(false)}}/>}<label>{practice?'Giocatori · Tu + '+(max-1)+' bot':'Giocatori'}</label><div className="row">{[2,3,4,5,6,7,8].map(x=><button key={x} disabled={trioMode?x!==6:teamChoice(choice)&&(x<4||x%2!==0)} aria-pressed={max===x} className={max===x?'active':''} onClick={()=>M(x)}>{x}</button>)}</div>
 <details className="rulebox tune"><summary>Aspetto del tavolo</summary><label>Ambientazione<select aria-label="Ambientazione" value={theme} onChange={e=>themeSet(+e.target.value)}>{felt.map(([name],i)=><option key={i} value={i}>Tavolo · {name}</option>)}</select></label><TableSetup {...{cloth,setCloth}}/></details>
 {(practice||!ranked)&&<details className="rulebox tune" open={practice||undefined}><summary>Difficoltà bot</summary><TableSetup {...{difficulty,setDifficulty}}/></details>}
 <details className="rulebox tune"><summary>Opzioni avanzate</summary><div className="clubSetup">{!practice&&<label><input type="checkbox" checked={ranked} onChange={()=>rankedSet(!ranked)}/> Classificata</label>}</div>
 {!practice&&ranked&&<small>Solo persone · +25 vittoria · −10 sconfitta o abbandono</small>}
-{!practice&&(teamChoice(choice)||choice==="Random")&&<label><input type="checkbox" checked={fixed} onChange={()=>fixedSet(!fixed)}/> Coppie fisse in Squadre e HARD a coppie</label>}
+{!practice&&(teamChoice(choice)&&!trioMode&&!options.manual||choice==="Random")&&<label><input type="checkbox" checked={fixed} onChange={()=>fixedSet(!fixed)}/> Coppie fisse in Squadre e HARD a coppie</label>}
 <label><input type="checkbox" checked={multi} onChange={()=>setMulti(!multi)}/> Più carte dello stesso numero</label><div className="checks"><label><input type="checkbox" checked={two} onChange={()=>setTwo(!two)}/> +2 su +2</label><label><input type="checkbox" checked={four} onChange={()=>setFour(!four)}/> +4 su +4</label></div>
  <div className="customRules">{[['seconds','Timer',[0,5,10,15,20,30]],['initial','Carte iniziali',[5,7,9,12]]].map(([key,title,values])=><label key={key}>{title}<select value={options[key]} onChange={e=>configure({...options,[key]:+e.target.value})}>{values.map(v=><option key={v} value={v}>{v?(v+(key==='seconds'?' s':'')):key==='seconds'?'Standard':'Nessuno'}</option>)}</select></label>)}</div>
  <div className="checks">{!practice&&<label><input type="checkbox" checked={tournament} onChange={()=>T(!tournament)}/> Torneo</label>}<label><input type="checkbox" checked={auto} onChange={()=>A(!auto)}/> Rivincita automatica</label></div>
@@ -268,7 +292,7 @@ return <>{!prefs.lite&&<Pattern/>}{!r&&!prefs.lite&&<SnowHome/>}<header classNam
 <div className="rewardDock"><div className="winterShortcuts"><button className="wheelShortcut" onClick={()=>{D('Ruota giornaliera');send('career')}}><span aria-hidden="true">✷</span> Ruota giornaliera</button><button className="passOpen frostPass"  onClick={()=>{send('home');D('Winter Pass')}}>❄ Winter Pass <b>LV {h.account?.winter?.level||0} / 30</b></button></div></div></>}
 </section></main>:
 <div className="layout"><section className={'board felt'+(r.theme||0)+(prefs.lite?' liteBoard':prefs.effects?'':' noEffects')} style={{'--cloth':clothColors[r.cloth]||'#'+felt[r.theme||0][1].toString(16).padStart(6,'0')}}>
-{r.phase==='teams'?<Teams r={r} send={send}/>:r.phase==='wait'?<div className="panel lobby"><label>{r.ranked?'★ Classificata · ':''}{r.open?'Pubblica':'Privata'} · {r.choice} {r.knockout?'· Eliminazione diretta (2, 4 o 8)':r.tournament?'· Torneo':''}</label>{r.practice?<h2>Allenamento</h2>:<h2>{r.id} <button onClick={copy}>Copia invito</button></h2>}<small>{[r.multi&&'Numeri multipli',r.two&&'+2 su +2',r.four&&'+4 su +4'].filter(Boolean).join(' · ')}</small><small>{r.initial||7} carte · {r.seconds||(r.choice==='Veloce'?5:10)} s</small><p>Giocatori {n} / {r.max}</p>{r.players.map((x,i)=><div className="line" key={i}>{x.bot?'🤖':<Avatar value={x.avatar}/>} {x.name} {mine===i?' · Tu':''}{kickButton(x,i)}</div>)}{r.host?<><div className="grid">{modes.map(m=>m==='HARD a coppie'||r.knockout&&['Random','Squadre','Sopravvivenza'].includes(m)?null:<button key={m} className={r.choice===m||m==='HARD'&&hardMode(r.choice)?'active':''} onClick={()=>{if(m!=='HARD'||!hardMode(r.choice))send('setMode',{mode:m})}}>{m}</button>)}</div> {!r.knockout&&hardMode(r.choice)&&<details className="rulebox"><summary>Regole opzionali <b>{r.choice==='HARD'?'Individuale':'A coppie'}</b></summary><HardPairs mode={r.choice} onChange={mode=>send('setMode',{mode})}/></details>}{!r.practice&&<div className="row"><button disabled={r.ranked||n===r.max} onClick={()=>send('bot')}>+ Aggiungi bot</button></div>}<button disabled={n<2||r.knockout&&![2,4,8].includes(n)} className="main" onClick={()=>send('start')}>{teamChoice(r.choice)?'Sorteggia squadre':'Inizia partita'}</button></>:<p>In attesa dell'host…</p>}</div>:
+{r.phase==='teams'?<Teams r={r} send={send}/>:r.phase==='wait'?<div className="panel lobby"><label>{r.ranked?'★ Classificata · ':''}{r.open?'Pubblica':'Privata'} · {teamTitle(r)} {r.manual?'· Scelta manuale':''} {r.knockout?'· Eliminazione diretta (2, 4 o 8)':r.tournament?'· Torneo':''}</label>{r.practice?<h2>Allenamento</h2>:<h2>{r.id} <button onClick={copy}>Copia invito</button></h2>}<small>{[r.multi&&'Numeri multipli',r.two&&'+2 su +2',r.four&&'+4 su +4'].filter(Boolean).join(' · ')}</small><small>{r.initial||7} carte · {r.seconds||(r.choice==='Veloce'?5:10)} s</small><p>Giocatori {n} / {r.max}</p>{r.players.map((x,i)=><div className="line" key={i}>{x.bot?'🤖':<Avatar value={x.avatar}/>} {x.name} {mine===i?' · Tu':''}{kickButton(x,i)}</div>)}{r.host?<><div className="grid">{modes.map(m=>m==='HARD a coppie'||r.knockout&&['Random','Squadre','Sopravvivenza'].includes(m)?null:<button key={m} className={r.choice===m||m==='HARD'&&hardMode(r.choice)?'active':''} onClick={()=>{if(m!=='HARD'||!hardMode(r.choice))send('setMode',{mode:m})}}>{m}</button>)}</div> {!r.knockout&&hardMode(r.choice)&&<details className="rulebox"><summary>Regole opzionali <b>{r.choice==='HARD'?'Individuale':'A squadre'}</b></summary><HardPairs mode={r.choice} onChange={mode=>send('setMode',{mode})}/></details>}{teamChoice(r.choice)&&<TeamSetup trios={r.trios} manual={r.manual} locked={n>6} change={(trios,manual)=>send('teamSetup',{trios,manual})}/>}{!r.practice&&<div className="row"><button disabled={r.ranked||n===r.max} onClick={()=>send('bot')}>+ Aggiungi bot</button></div>}<button disabled={n<2||teamChoice(r.choice)&&(r.trios?n!==6:n<4||n%2!==0)||r.knockout&&![2,4,8].includes(n)} className="main" onClick={()=>send('start')}>{teamChoice(r.choice)?r.manual?'Forma le squadre':'Sorteggia squadre':'Inizia partita'}</button></>:<p>In attesa dell'host…</p>}</div>:
 <><div className={n>5?'arena packed':'arena'}><Scene key={prefs.lite?1:0} theme={r.theme||0} cloth={clothColors[r.cloth]} lite={prefs.lite} seated={!!me} players={actors} inspect={showPlayer}/>{!prefs.lite&&<Pattern table/>}{!prefs.lite&&prefs.effects&&r.phase==='play'&&<TableFX r={r} mine={mine} colors={colors} seconds={left}/>}
 {hit&&<div className="heavyHit" key={hit.at}><b>+{hit.count}</b> {hit.name===me?.name?'Tu':hit.name}</div>}{r.players.map((x,i)=>{let j=(i-Math.max(0,mine)+n)%n,a=j*2*Math.PI/n,show=r.shout===i&&time-r.sound<3000&&r.phase==='play'
 if(i===mine)return null;return <div role="button" tabIndex={0} aria-label={'Profilo '+x.name} onClick={()=>showPlayer(x)} onKeyDown={e=>{if(e.key==='Enter')showPlayer(x)}} className={'seat '+(!j?'self':'')+(j&&Math.cos(a)<-.58?' highSeat ':'')+(show&&mine!==i?' shouting':'')} key={i} style={{left:j?50-(n>5?42:39)*Math.sin(a)+'%':'10%',top:j?(n>5?38+27*Math.cos(a):52-12+29*Math.cos(a))+'%':'72%'}}>
@@ -281,7 +305,7 @@ if(i===mine)return null;return <div role="button" tabIndex={0} aria-label={'Prof
 
 {r.phase==='play'&&<div className={'turnbar'+(turn?' mine':'')}>
  <div className="turnway"><b>{r.dir===1?'↻':'↺'}</b>{r.dir===1?'Orario':'Antiorario'}</div>
- <div className="turnname"><small>{r.choice==='HARD a coppie'?r.choice:r.mode}{r.debt?' · Pesca '+r.debt:''}</small><strong>{turn?'Tocca a te':'Turno di '+r.players[r.turn].name}</strong></div>
+ <div className="turnname"><small>{r.trios?teamTitle(r):r.choice==='HARD a coppie'?r.choice:r.mode}{r.debt?' · Pesca '+r.debt:''}</small><strong>{turn?'Tocca a te':'Turno di '+r.players[r.turn].name}</strong></div>
  <b className={'seconds'+(left<=3?' urgent':'')} style={{'--remaining':Math.min(100,Math.max(0,(r.end-time)/(r.players[r.turn]?.bot?14.5:r.seconds?r.seconds*10:r.mode==='Veloce'?50:100)))+'%'}}><span>{left}s</span></b>
  {(prefs.colorAid||r.tops[0].c===5)&&<b className="activeHue" style={{'--hue':colors[r.tops[0].color??r.tops[0].c]}}>{names[r.tops[0].color??r.tops[0].c]}</b>}
 </div>}
