@@ -1009,3 +1009,91 @@ test('Il cronometro parte alla distribuzione e resta invariato al cambio turno',
  step(r,{a:'sync'},'a',r.end+1)
  assert.equal(r.startedAt,1)
 })
+
+import {powers,allowed} from './app/hand.js'
+function pandemonio(v,n=3){
+ const r=room('Pandemonio',n)
+ r.p.forEach(x=>{x.hand=[c('1'),c('2'),c('3'),c('4')];x.due=0})
+ r.p[0].hand[0]=c(v,5)
+ return r
+}
+test('Pandemonio · tre copie per potere e nessuna chiusura speciale',()=>{
+ const r=room('Pandemonio')
+ for(const v of [...Object.keys(powers),'+7','+10']){
+  assert.equal([...r.deck,...r.p.flatMap(x=>x.hand)].filter(x=>x.v===v).length,3)
+  assert(!allowed(r,c(v,5),c('1'),[c(v,5)]))
+ }
+})
+test('Furto trasferisce due carte e riattiva Ultima alla vittima',()=>{
+ const r=pandemonio('Furto',2)
+ r.p[1].hand.pop()
+ play(r,{color:0})
+ assert.deepEqual(r.p.map(x=>x.hand.length),[5,1])
+ assert.equal(r.p[1].due,2010)
+})
+test('Terremoto segue entrambi i sensi del giro',()=>{
+ for(const dir of [-1,1]){
+  const r=pandemonio('Terremoto'),hands=r.p.map(x=>x.hand)
+  r.dir=dir;play(r,{color:0})
+  r.p.forEach((y,i)=>assert.equal(y.hand,hands[(i-dir+3)%3]))
+ }
+})
+test('Mani Scoperte · solo avversari e scadenza dopo un giro',()=>{
+ const r=pandemonio('Mani Scoperte')
+ assert.throws(()=>play(structuredClone(r),{color:0,target:r.p[0].name}))
+ play(r,{color:0,target:r.p[2].name})
+ assert.deepEqual(r.p.map(x=>x.exposed),[0,0,3])
+ play(r);play(r);play(r)
+ assert.equal(r.p[2].exposed,0)
+})
+test('Gelo blocca anche le carte pescate e dura un giro',()=>{
+ const r=pandemonio('Gelo')
+ play(r,{color:0})
+ r.p[1].hand[0]=c('S')
+ assert.throws(()=>play(structuredClone(r)))
+ r.deck.push(c('Bomba',5))
+ step(r,{a:'draw',seq:r.seq},r.p[1].key,20)
+ assert.equal(r.drawn,null)
+ play(r);play(r)
+ assert.equal(r.frozen,0)
+ play(r)
+})
+test('Bomba pesca cinque carte su un solo giocatore, anche su chi lancia',()=>{
+ const random=Math.random
+ try{
+  for(const sample of [0,.99]){
+   const r=pandemonio('Bomba',2)
+   Math.random=()=>sample
+   play(r,{color:0})
+   Math.random=random
+   assert.deepEqual(r.p.map(x=>x.hand.length),sample?[3,9]:[8,4])
+  }
+ }finally{Math.random=random}
+})
+test('Il Jolly annulla anche due +10 consecutivi',()=>{
+ const r=pandemonio('+10')
+ r.p[1].hand[0]=c('+10',5)
+ r.p[2].hand[0]=c('Jolly',5)
+ play(r,{color:2});play(r,{color:3})
+ assert.equal(r.debt,20)
+ play(r)
+ assert.equal(r.debt,0)
+ assert.equal(r.p[2].hand.length,3)
+ assert.equal(r.piles[0].at(-1).color,3)
+})
+test('Jolly annulla tutti i valori anche senza accumulo e conserva il colore',()=>{
+ for(const v of ['+2','+4','+7','+10']){
+  const r=pandemonio(v)
+  r.two=r.four=false
+  r.p[0].hand=[c(v,v==='+2'?0:5),c('8',3),c('5',3)]
+  r.piles=[[c('1')]]
+  r.p[1].hand[0]=c('Jolly',5)
+  play(r,{color:0})
+  assert.equal(r.debt,Number(v))
+  play(r)
+  assert.equal(r.debt,0)
+  assert.equal(r.p[1].hand.length,3)
+  assert.equal(r.piles[0].at(-1).color,0)
+  assert.equal(r.turn,2)
+ }
+})

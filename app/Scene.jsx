@@ -1,3 +1,4 @@
+import {powers} from './hand'
 import {felt} from './perks'
 'use client'
 import {useEffect,useRef} from 'react'
@@ -12,6 +13,22 @@ let g=a.getContext('2d')
 function box(d,col){g.fillStyle=col;g.beginPath();g.roundRect(d,d,360-d*2,506-d*2,32);g.fill()}
 box(0,'#fff');box(12,palette[c])
 g.translate(180,253)
+if(Object.hasOwn(powers,v)){
+ const [icon,,tone]=powers[v]
+ g.textAlign='center';g.textBaseline='middle'
+ g.strokeStyle=tone;g.lineWidth=7;g.beginPath();g.roundRect(-155,-228,310,456,24);g.stroke()
+ const glow=g.createRadialGradient(0,-35,8,0,-35,163)
+ glow.addColorStop(0,tone);glow.addColorStop(1,'#16103300')
+ g.fillStyle=glow;g.fillRect(-150,-200,300,330)
+ g.font='156px sans-serif';g.fillStyle='white';g.fillText(icon,0,-37)
+ g.font='900 43px Arial';g.fillText(v.toUpperCase(),0,101,290)
+ g.fillStyle=tone;g.font='900 33px Arial'
+ for(const sign of [1,-1]){
+  g.fillText(v==='Mani Scoperte'?'MS':v.slice(0,2).toUpperCase(),-110,-187)
+  g.fillText('✦',112,-187);g.rotate(Math.PI)
+ }
+ return a
+}
 const mark=({S:'⊘',R:'⇄','★':'◉'})[v]||v
 if(c!==5){g.fillStyle='#fffc';g.beginPath();g.roundRect(-148,-155,296,310,64);g.fill()}
 if(c===5&&v!=='✦'){
