@@ -925,7 +925,7 @@ test('Bis · le 18 missioni già pagate ripartono una sola volta e le originali 
  w=wallet(w,t)
  assert.equal(w.coins,original.coins)
  assert.equal(w.winter.tokens,original.winter.tokens)
- for(const list of [view(w).challenges,view(w).winterMissions])assert.ok(list.flat().every(m=>m.title.includes('Bis')&&m.value===0))
+ for(const list of [view(w).challenges,view(w).winterMissions])assert.ok(list.flat().every(m=>!m.title.includes('Bis')&&m.value===0))
  for(let i=0;i<30;i++)w=wallet(w,t,play(i))
  assert.equal(w.winter.tokens,original.winter.tokens+1080)
  for(const p of [...w.periods,...w.winter.periods]){
@@ -1095,5 +1095,28 @@ test('Jolly annulla tutti i valori anche senza accumulo e conserva il colore',()
   assert.equal(r.p[1].hand.length,3)
   assert.equal(r.piles[0].at(-1).color,0)
   assert.equal(r.turn,2)
+ }
+})
+
+import {nextMidnight,remainingWinter,remainingSpin,winterDeadline} from './app/countdown.js'
+test('Countdown ruota e Winter Pass con scadenza italiana',()=>{
+ assert.equal(remainingSpin(86400),'24:00:00')
+ assert.equal(remainingSpin(3661),'01:01:01')
+ assert.equal(winterDeadline,Date.parse('2027-01-31T23:00Z'))
+ assert.equal(remainingWinter(winterDeadline-86460000),'1g 00h 01m')
+ assert.equal(remainingWinter(winterDeadline+1000),'0g 00h 00m')
+})
+test('Ogni rinnovo cambia tutte le sfide della categoria, anche in ora legale',()=>{
+ for(let t=Date.parse('2026-01-01T12:00Z');t<Date.parse('2027-01-31T12:00Z');t+=86400000){
+  const at=nextMidnight(periods(t)[0])
+  const before=wallet({},at-1),after=wallet(before,at)
+  for(const key of ['challenges','winterMissions']){
+   const a=view(before)[key],b=view(after)[key]
+   for(let i=0;i<3;i++){
+    if(before.periods[i].id===after.periods[i].id)assert.deepEqual(a[i],b[i])
+    else assert(b[i].every(m=>m.value===0&&!a[i].some(old=>old.k===m.k)))
+   }
+  }
+  assert.notEqual(periods(at-1)[0],periods(at)[0])
  }
 })

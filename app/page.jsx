@@ -1,4 +1,5 @@
 'use client'
+import {nextMidnight} from './countdown'
 import TableFX from './TableFX'
 import {SnowHome,Snowman,Garland} from "./SnowHome"
 import {memo,useMemo,useEffect,useState,useRef} from 'react'
@@ -70,6 +71,7 @@ let room=current.current
 try{
 let z=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:a==='watch'?'sync':a,id:room||id.trim().toUpperCase(),name,channel:teamChat?(globalTab||!me?'global':'team'):'table',...options,ranked,fixed,theme,cloth,difficulty,multi,two,four,max,open,choice,auto,tournament,seq:r?.seq,...extras})}).then(x=>x.json())
 if(room!==current.current)return
+if(z.account?.now)z.account.clockOffset=z.account.now-Date.now()
 if(z.login){location.replace('/profilo'+location.hash);return}
 if(a==='playerCard'){
  if(extras.request!==viewRequest.current)return
@@ -121,19 +123,24 @@ useEffect(()=>{
 },[r?.id,r?.phase])
 useEffect(()=>{
  if(r||!['Sfide','Winter Pass','Profilo','Classifiche','Stili','Ruota giornaliera'].includes(modal))return
- const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'})
- const offset=(h.account?.now||Date.now())-Date.now()
- let pending=false
+ const day=h.account?.periods?.[0]?.id
+ if(!day)return
+ const deadline=nextMidnight(day)
+ const remaining=()=>deadline-Date.now()-(h.account.clockOffset||0)
+ let pending=false,stopped=false,timer
+ const schedule=delay=>{clearTimeout(timer);timer=setTimeout(refresh,Math.max(0,delay))}
  const refresh=async(force=false)=>{
-  if(document.hidden||pending||(!force&&fmt.format(Date.now()+offset)===h.account?.periods?.[0]?.id))return
+  if(document.hidden||pending||stopped)return
+  if(!force&&remaining()>0)return schedule(remaining())
   pending=true
-  try{await send(['Profilo','Classifiche','Stili','Ruota giornaliera'].includes(modal)?'career':'home')}finally{pending=false}
+  try{await send(['Profilo','Classifiche','Stili','Ruota giornaliera'].includes(modal)?'career':'home')}
+  finally{pending=false;if(!stopped)schedule(Math.max(5000,remaining()))}
  }
  const resume=()=>refresh(true)
- const timer=setInterval(()=>refresh(),5000)
+ schedule(remaining())
  document.addEventListener('visibilitychange',resume)
  window.addEventListener('online',resume)
- return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume)}
+ return()=>{stopped=true;clearTimeout(timer);document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume)}
 },[modal,r?.id,h.account?.now])
 useEffect(()=>{S(null);B([])},[r?.seq,r?.phase,r?.hand?.length])
 useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[r?.chat,r?.globalChat,chat,globalTab])

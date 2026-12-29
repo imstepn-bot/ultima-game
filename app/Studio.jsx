@@ -1,3 +1,5 @@
+import {remainingWinter} from './countdown'
+import {useClock} from './useClock'
 import {Club} from './Club'
 import {wear} from './creatures.js'
 import {winter} from './winter.js'
@@ -107,10 +109,11 @@ export function Studio({h,send,open}){
 
 export function WinterPass({h,open}){
  const w=h.account,s=w.winter
+ const clock=useClock(w.clockOffset)
  const [g,G]=useState(h.avatar?.[4]||0),[band,B]=useState(Math.min(2,Math.floor((s?.level||0)/10))),[quests,Q]=useState(false)
  if(!s)return <p>Caricamento…</p>
  return <div className="track">
- <div className="sky frostPass"><small>❄ FINO AL 31 GENNAIO 2027 · 23:59 ORA ITALIANA</small>
+ <div className="sky frostPass"><time className="winterTimer" role="timer">{remainingWinter(clock)}</time>
  <h2>{s.ended?'Stagione conclusa':'Livello '+s.level+' / 30'}</h2>
  <progress max={3000} value={s.tokens}/><b>{s.tokens} / 3000 token</b>
  <p>100 token per livello · Entrambi i look inclusi</p></div>

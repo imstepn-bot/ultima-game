@@ -18,7 +18,7 @@ export function missions(p,i,pass=false){
  const [k,desc,targets]=pool[idx],target=targets[i]
  const price=(pass?[20,85,220]:[25,95,260])[i]+j*[5,10,20][i]
  const retry=p.replay?.keys.includes(k),source=retry?p.replay:p
- return {k,title:desc+' · '+target+(retry?' · Bis':''),target,price,value:Math.min(target,k==='modes'?(source.modes||[]).length:source[k]||0)}
+ return {k,title:desc+' · '+target,target,price,value:Math.min(target,k==='modes'?(source.modes||[]).length:source[k]||0)}
  })
 }
 export function track(old,id,r){

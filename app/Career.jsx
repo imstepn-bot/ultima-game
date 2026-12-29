@@ -1,3 +1,5 @@
+import {remainingSpin} from './countdown'
+import {useClock} from './useClock'
 import Avatar from './Avatar'
 import {Club} from './Club'
 import Player from './Player'
@@ -8,8 +10,12 @@ const tabs=['Statistiche','Ruota','Stili','Storico','Rivalità','Mensile','Hall 
 export default function Career({h,send,section,open}){
  const [tab,set]=useState(section==='Ruota giornaliera'?1:section==='Stili'?2:section==='Classifiche'?5:0),[busy,B]=useState(false),[roll,R]=useState(false)
  const w=h.account,data=h.careerData
- const [now,tick]=useState(Date.now)
- useEffect(()=>{const start=Date.now(),refresh=()=>tick((w?.now||start)+Date.now()-start);refresh();const id=setInterval(refresh,1000);return()=>clearInterval(id)},[w?.now])
+ const now=useClock(w?.clockOffset)
+ useEffect(()=>{
+  if(!roll||busy)return
+  const stop=setTimeout(()=>R(false),w?.spin?.at?4700:0)
+  return()=>clearTimeout(stop)
+ },[roll,busy,w?.spin?.at])
  if(!w||!data)return <p>Caricamento…</p>
  const day=w.periods[0].id,c=w.career||{},left=Math.ceil((spinReady(w.spin,day,now)-now)/1000),used=left>0
  async function run(a,body){if(busy)return;B(true);try{await send(a,body)}finally{B(false)}}
@@ -22,7 +28,8 @@ export default function Career({h,send,section,open}){
  {!!w.gifts?.length&&<details className="rulebox"><summary>🎁 Regali ricevuti</summary>{w.gifts.map(x=><p key={x.time}>{x.name} · da {x.from}</p>)}</details>}<details className="rulebox"><summary>Obiettivi permanenti</summary>
  {milestones.map(([k,n,coins,title],i)=><div className="clubRow" key={i}><div><b>{title}</b><small>{Math.min(n,c[k]||0)} / {n} · {({games:'mani',wins:'vittorie',mvp:'MVP',played:'carte giocate'})[k]}</small></div><b>{w.badges?.includes(i)?'✓ ':''}{coins} 🪙</b></div>)}
  </details></>}
- {tab===1&&<div className="wheelRoom"><p>Un giro ogni 24 ore {used&&w.spin.at&&<b>· {[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':')}</b>}</p>
+ {tab===1&&used&&!roll&&<time role="timer" className="wheelTimer">{remainingSpin(left)}</time>}
+ {tab===1&&(!used||roll)&&<div className="wheelRoom">
  <div className="wheel" style={{transform:'rotate('+(used?(roll?1440:0)-w.spin.i*45:0)+'deg)'}}>{prizes.map((x,i)=><b key={i} style={{transform:'rotate('+i*45+'deg) translateY(-78px)'}}>{i===7?'✦':x}</b>)}</div>
  <button className="main" disabled={busy||used} onClick={()=>{R(true);run('spin')}}>{used?'Vinto · '+w.spin.label:'Gira gratis'}</button>
  <div className="winterJackpot"><Player portrait avatar={dress([1,1,1,0,h.avatar?.[4]||0,0,1,1,0,0],{[(h.avatar?.[4]||0)+'-2']:'lime-knit-'+(h.avatar?.[4]||0),[(h.avatar?.[4]||0)+'-0']:'grinch-mask-'+(h.avatar?.[4]||0)})}/><div><b>Grinch + Natale alpino · {grinchChance*100}%</b></div></div>
