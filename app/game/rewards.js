@@ -61,7 +61,7 @@ export function change(w,b){
  const item=catalog.find(x=>x.id===b.item)
  if(!item)throw Error('Articolo sconosciuto')
  if((item.winter||item.wheel)&&!w.owned.includes(item.id))throw Error('Articolo da sbloccare')
- const g=item.kitty||item.hunter||item.creature||item.mc||item.classic?(b.gender===1?1:0):item.g,mob=b.mob===true,key=g+'-'+(mob?12:item.slot)
+ const g=item.eternia||item.kitty||item.hunter||item.creature||item.mc||item.classic?(b.gender===1?1:0):item.g,mob=b.mob===true,key=g+'-'+(mob?12:item.slot)
  if(item.classic&&!mob)throw Error("Scegli una skin")
  if(mob&&(w.gear[g+'-4']?.startsWith('gp26-')||!w.gear[g+'-4']||!fits(item,g,12)||g!==(b.gender===1?1:0)))throw Error('Accessorio non compatibile')
 

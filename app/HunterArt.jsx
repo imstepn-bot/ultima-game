@@ -1,3 +1,4 @@
+import Eternia from './Eternia'
 import Kitty from './KittyArt'
 import gon from './hunt0'
 import killua from './hunt1'
@@ -6,6 +7,7 @@ import hisoka from './hunt3'
 const artwork=[gon,killua,kurapika,hisoka]
 export const sprite=x=>artwork[x.hero][x.piece]
 export function Piece({item,back=false}){
+ if(item.eternia)return <Eternia item={item} back={back}/>
  if(item.kitty)return <Kitty item={item} back={back}/>
  const {hero:i,piece:p}=item
  if(p===3)return <HunterAura hero={i} back={back}/>

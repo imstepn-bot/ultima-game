@@ -1165,3 +1165,15 @@ test('Hello Kitty · 3 completi modulari, acquisti condivisi fra avatar',()=>{
  }
  assert.equal(w.coins,0)
 })
+import {heroes} from './app/shop.js'
+test('He-Man · 3 completi modulari, acquisti condivisi fra avatar',()=>{
+ assert.equal(new Set(heroes.map(x=>x.id)).size,12)
+ const w=wallet({coins:1650})
+ for(const x of heroes){
+  assert.throws(()=>change(w,{a:'equip',item:x.id,gender:0}))
+  change(w,{a:'buy',item:x.id,gender:0})
+  change(w,{a:'equip',item:x.id,gender:1})
+  for(const g of [0,1])assert.equal(equipped(dress([1,0,1,0,g,0,0,0,0,0],w.gear),x.slot),x)
+ }
+ assert.equal(w.coins,0)
+})
