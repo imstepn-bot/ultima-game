@@ -1,4 +1,4 @@
-import {clothColors,teamGame,formatTitle} from '../hand.js'
+import {clothColors,teamCapacity,teamGame,formatTitle} from '../hand.js'
 import {myClubs,ladder,clubAction} from './clubs.js'
 import {periods,needsRefresh} from './rewards.js'
 import {felt,bursts} from '../perks.js'
@@ -124,7 +124,7 @@ let r=fresh?{cloth:Number.isInteger(b.cloth)&&clothColors[b.cloth]?b.cloth:0,dif
 if(fresh&&![ 'Squadre','HARD a coppie'].includes(r.choice)){
  r.format=[2,3].includes(b.format)?b.format:0
  if(r.format&&r.knockout)return json({error:'Eliminazione diretta solo individuale'})
- if(r.format)r.max=r.format*2
+ if(r.format)r.max=teamCapacity(r.format,r.max)
  r.trios=r.format===3;r.manual=!!r.format&&b.manual===true
  if(r.manual||r.format!==2)r.fixed=false
 }

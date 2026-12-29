@@ -6,7 +6,7 @@ export function chatFor(r,seat){
 export function globalChat(r){
  return r.chat.filter(x=>typeof x!=='string')
 }
-import {powers,allowed,special,cardMode,teamGame,teamChoice,legal,compatible,names} from '../hand.js'
+import {powers,allowed,special,cardMode,teamCapacity,teamGame,teamChoice,legal,compatible,names} from '../hand.js'
 const more=['Pandemonio','Vendetta','HARD Extreme']
 const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD']
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -67,7 +67,7 @@ function timer(){
  r.end=t+(p[r.turn].bot||p[r.turn].away?1450:r.seconds?r.seconds*1000:r.mode==='Veloce'?5000:10000)}
 function start(){
 check(p.length>=2,'Servono almeno due giocatori')
-if(r.format)check(!r.knockout&&p.length===2*r.format,'Servono '+2*r.format+' giocatori')
+if(r.format)check(!r.knockout&&p.length===teamCapacity(r.format,r.max),'Servono '+teamCapacity(r.format,r.max)+' giocatori')
 let pool=modes.filter(m=>m!=='Squadre'||p.length>=4&&p.length%2===0)
 const size=r.trios?3:2
 const replay=r.phase==='done'&&teamGame(r)&&r.teamNames?.length===p.length/size
@@ -243,10 +243,11 @@ if(a==='leave'||a==='kick'){
 if(a==='teamSetup'){
  check(key===r.host&&r.phase==='wait'&&!r.knockout)
  if(b.format!=null){
-  check([0,2,3].includes(b.format)&&(!b.format||p.length<=b.format*2),'Troppi giocatori per questo formato')
+  const capacity=teamCapacity(b.format,b.seats)
+  check([0,2,3].includes(b.format)&&(!b.format||p.length<=capacity),'Troppi giocatori per questo formato')
   if(teamChoice(r.choice))r.choice=r.choice==='Squadre'?'Classica':'HARD'
   r.format=b.format;r.trios=b.format===3;r.manual=!!b.format&&b.manual===true
-  if(b.format)r.max=b.format*2
+  if(b.format)r.max=capacity
   if(r.manual||r.format!==2)r.fixed=false
   return true
  }
@@ -393,7 +394,9 @@ if(!x.hand.length){
  if(active.length>1){next();timer();return true}
  r.standings.push({name:active[0].name,points:0})
  say(active[0].name+' perde la mano')
- const first=teamGame(r)?p.find(y=>y.team!==active[0].team):p.find(y=>y.name===r.standings[0].name)
+ // The earliest completed team wins, even if a different team placed first individually.
+ const placed=r.standings.slice(0,-1).map(entry=>p.find(y=>y.name===entry.name))
+ const first=teamGame(r)?placed.find((y,j)=>y&&p.every(z=>z.team!==y.team||placed.indexOf(z)>=0&&placed.indexOf(z)<=j)):placed[0]
  if(first)finish(first)
  else {closeRound();r.winners=[r.standings[0].name];r.end=0}
  return true

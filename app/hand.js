@@ -41,8 +41,13 @@ export function sortedHand(hand){
 }
 export const clothColors=['','#116758','#194694','#80284f','#503199','#25344a','#9a421b']
 
+export function teamCapacity(format,max){
+ if(format===3)return 6
+ if(format===2)return [4,6,8].includes(max)?max:4
+ return max
+}
 export const teamGame=r=>!!r&&(r.format===2||r.format===3||r.mode==='Squadre'||teamChoice(r.choice))
 export function formatTitle(r){
  const name=r.choice==='HARD a coppie'?'HARD':r.choice==='Squadre'?'Classica':r.choice==='Random'&&r.mode&&r.mode!=='Squadre'?r.mode:r.choice
- return name+(teamGame(r)?r.trios?' · 3 vs 3':r.format===2?' · 2 vs 2':' · Coppie':'')
+ return name+(teamGame(r)?r.trios?' · 3 vs 3':r.format===2?' · '+Array(teamCapacity(2,r.max)/2).fill(2).join(' vs '):' · Coppie':'')
 }

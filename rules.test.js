@@ -1278,3 +1278,32 @@ for(const choice of ['Classica','Veloce','Sopravvivenza','HARD','Random','Vendet
   }
  })
 }
+
+test('Tre e quattro coppie · tutte le modalità, posti, chat e rivincita',()=>{
+ for(const choice of ['Classica','Veloce','Sopravvivenza','HARD','Random','Vendetta','HARD Extreme','Pandemonio'])
+ for(const seats of [6,8])for(const manual of [true,false]){
+  const r={host:'a',choice,max:4,p:[],phase:'wait',chat:[]}
+  const act=(a,b={},key='a')=>step(r,{a,seq:r.seq,...b},key,5)
+  act('join',{name:'a'})
+  act('teamSetup',{format:2,manual,seats})
+  assert.equal(r.max,seats)
+  for(const key of 'bcdefgh'.slice(0,seats-1))act('join',{name:key},key)
+  assert.throws(()=>act('teamSetup',{format:2,seats:4}))
+  act('start')
+  if(manual){act('pickTeam',{target:'a',team:1});act('fillTeams');act('confirmTeams')}
+  assert.equal(r.teamNames.length,seats/2)
+  const team=r.p[0].team
+  act('renameTeam',{team,label:'Stelle'})
+  act('deal')
+  act('chat',{channel:'team',msg:'ok'})
+  assert.equal(r.p.filter(x=>chatFor(r,x).length).length,2)
+  assert(r.p.every((x,j)=>r.p[(j+seats/2)%seats].team===x.team))
+  const winner=r.mode==='Sopravvivenza'?r.p[1].team:team
+  if(r.mode==='Sopravvivenza')r.turn=1
+  do{r.p[r.turn].hand=[c('2')];r.piles=[[c('2')]];play(r)}while(r.phase==='play')
+  assert.deepEqual(r.winners.sort(),r.p.filter(x=>x.team===winner).map(x=>x.name).sort())
+  assert.equal(pairs(r).length,seats/2)
+  act('start');assert.equal(r.phase,'play');assert.equal(r.teamNames[team],'Stelle')
+  assert(r.p.every((x,j)=>r.p[(j+seats/2)%seats].team===x.team))
+ }
+})
