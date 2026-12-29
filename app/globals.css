@@ -845,9 +845,12 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
 .teams .main{margin-top:12px}
 
 @media(max-width:900px){
- .layout>aside.show{z-index:17;max-height:calc(100dvh - 60px);overflow-y:auto}
+ .layout>aside.show{z-index:17;bottom:calc(54px + var(--chat-inset,0px));max-height:calc(var(--chat-height,100dvh) - 60px);overflow-y:auto;overscroll-behavior:contain}
+ .layout>aside.show .log{min-height:0;overscroll-behavior:contain}
+ .layout>aside.show form{flex-shrink:0}
+ .layout>aside.show button,.layout>button.mobile{touch-action:manipulation}
  .layout>aside.show form input{font-size:16px;min-width:0}
- .layout>button.mobile{z-index:18;width:44px;height:44px;padding:0;display:grid;place-items:center}
+ .layout>button.mobile{bottom:calc(5px + var(--chat-inset,0px));z-index:18;width:44px;height:44px;padding:0;display:grid;place-items:center}
  .layout>button.mobile span{position:absolute;right:0;top:-9px;min-width:19px;padding:2px 4px;border-radius:12px;background:#ffe082;color:#281337;font-size:12px;font-weight:900;line-height:15px}
  .layout>.board .handButtons{right:60px}
 }

@@ -1323,3 +1323,27 @@ test('Fine mano · chat globale e privata fino alla rivincita',()=>{
   assert.equal(r.phase,'done')
  }
 })
+
+import {followChat} from './app/chatViewport.js'
+test('Chat mobile · tastiera, rotazione, zoom e chiusura',()=>{
+ const win=new EventTarget(),view=new EventTarget(),vars=new Map()
+ const panel={parentElement:{style:{setProperty:(k,v)=>vars.set(k,v),removeProperty:k=>vars.delete(k)}}}
+ Object.assign(win,{matchMedia:()=>({matches:true}),visualViewport:view,document:{documentElement:{clientHeight:800}}})
+ Object.assign(view,{height:800,scale:1,offsetTop:0})
+ const cleanup=followChat(panel,win)
+ assert.equal(vars.get('--chat-inset'),'0px')
+ view.height=460;view.dispatchEvent(new Event('resize'))
+ assert.equal(vars.get('--chat-inset'),'340px')
+ view.offsetTop=40;view.dispatchEvent(new Event('scroll'))
+ assert.equal(vars.get('--chat-inset'),'300px')
+ view.scale=1.5;view.dispatchEvent(new Event('resize'))
+ assert.equal(vars.size,0)
+ Object.assign(view,{offsetTop:0,height:350,scale:1})
+ win.document.documentElement.clientHeight=350
+ win.dispatchEvent(new Event('resize'))
+ assert.equal(vars.get('--chat-height'),'350px')
+ assert.equal(vars.get('--chat-inset'),'0px')
+ cleanup()
+ view.dispatchEvent(new Event('resize'))
+ assert.equal(vars.size,0)
+})
