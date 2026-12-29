@@ -706,3 +706,23 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
 .exposed>div{display:flex;gap:3px;overflow-x:auto;padding-block:4px}
 .exposed .card:disabled{opacity:1;filter:none;flex:none;width:clamp(35px,5cqw,55px);height:auto;padding:0;transform:none;margin:0}
 .board .palette>div{max-width:min(94%,440px)}
+.tableFX,.tableFX>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tableFX{overflow:hidden;color:var(--play);isolation:isolate}
+.tableFX.icy{box-shadow:inset 0 0 6cqw #73edff55;border-radius:12%}
+.fxOrbit{opacity:.42;animation:fxLoop 12s linear infinite}
+.fxFocus{stroke:var(--accent);filter:drop-shadow(0 0 7px var(--accent));transform-box:fill-box;transform-origin:center;animation:fxSettle .45s ease-out both,fxLoop 9s linear infinite}
+.hurry .fxFocus{stroke:#ffb560;animation-duration:.4s,2.4s}
+.fxTrace{stroke-dasharray:29 101;animation:fxStreak .72s ease-out both;filter:drop-shadow(0 0 5px currentColor)}
+.fxTarget{transform-box:fill-box;transform-origin:center;animation:fxContact .65s .44s ease-out both}
+.fxFlare{position:absolute;left:53%;top:50%;font:900 clamp(14px,2.8cqw,28px)/1 sans-serif}
+.fxFlare i{position:absolute;translate:-50% -50%;font-style:normal;text-shadow:0 0 6px currentColor,0 1px 3px #20112e;animation:fxRay .8s .18s ease-out both}
+.fxTag{position:absolute;top:32%;left:50%;translate:-50% -50%;border:1px solid var(--play);color:white;box-shadow:0 3px 14px #15072888,inset 0 -2px 6px color-mix(in srgb,var(--play) 50%,transparent);background:#190d36ed;padding:.28em .9em;border-radius:2em;white-space:nowrap;font-size:clamp(12px,2.1cqw,22px);animation:fxLabel 1.32s ease-out both}
+.fxSnow{position:absolute;top:26%;color:#e1ffff;font-size:2.5cqw;text-shadow:0 0 7px #34dcff;animation:fxDrift 4.2s linear infinite}
+@keyframes fxLoop{to{stroke-dashoffset:-520}}
+@keyframes fxSettle{from{scale:1.45;opacity:0}to{scale:1;opacity:.94}}
+@keyframes fxStreak{0%{stroke-dashoffset:29;opacity:0}26%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes fxContact{0%{scale:.5;opacity:0}30%{opacity:1}100%{scale:1.46;opacity:0}}
+@keyframes fxRay{0%{opacity:0;transform:rotate(var(--ray)) translateY(3cqw) scale(.3)}33%{opacity:1}100%{opacity:0;transform:rotate(var(--ray)) translateY(var(--reach)) scale(.55)}}
+@keyframes fxLabel{0%{opacity:0;transform:translateY(12px) scale(.65)}18%{opacity:1;transform:scale(1.05)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-13px)}}
+@keyframes fxDrift{0%{opacity:0}35%{opacity:.85}100%{opacity:0;transform:translate(3cqw,45cqh) rotate(110deg)}}
+@media(prefers-reduced-motion:reduce){.tableFX{display:none}}

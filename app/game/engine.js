@@ -265,6 +265,7 @@ if(!auto&&a==='revenge'){
  check(r.mode==='Vendetta'&&r.debt&&!r.returned&&r.penaltyBy)
  const sender=p.findIndex(y=>y.name===r.penaltyBy)
  check(sender>=0&&sender!==r.turn)
+ r.last={from:r.turn,target:sender,revenge:true,seq:r.seq,at:t}
  r.turn=sender;r.penaltyBy=x.name;r.returned=true
  log(x.name+' restituisce +'+r.debt+' a '+p[sender].name)
  credit(Math.min(r.debt,r.deck.length+r.piles[0].length-1),p[sender]);draw(p[sender],r.debt);r.debt=0;next();timer();return true
@@ -317,14 +318,14 @@ if(v==='Jolly'){
  log(x.name+' annulla +'+r.debt)
  r.debt=0;r.penaltyBy=null
 }else if(c===5){card.color=auto?(x.bot&&r.difficulty==='hard'?[0,1,2,3,4].sort((a,b)=>x.hand.filter(z=>z.c===b).length-x.hand.filter(z=>z.c===a).length)[0]:Math.floor(Math.random()*5)):b.color;check([0,1,2,3,4].includes(card.color))}
-r.last={from:r.turn,k,seq:r.seq};r.piles[k].push(...played)
+r.last={from:r.turn,k,seq:r.seq,at:t,combo:played.length};r.piles[k].push(...played)
 const label=y=>(({'⇆':'Scambio mano','⟳':'Rotazione mani',R:'Inversione',S:'Blocco','★':'Jolly'})[y.v]||y.v)+' '+names[y.color??y.c]
 log(x.name+' → '+played.map(label).join(' · '))
 if(!x.hand.length){
  if(r.mode!=='Sopravvivenza'){finish(x);return true}
  const points=r.standings.length?1:3
  x.out=true
- r.standings.push({name:x.name,points})
+ r.standings.push({name:x.name,points});r.last.place=r.standings.length
  say(x.name+' · '+r.standings.length+'° posto · +'+points+' pt')
  const active=p.filter(y=>!y.out)
  if(active.length>1){next();timer();return true}
@@ -342,6 +343,7 @@ if(r.mode==='Pandemonio'){
   const eligible=others.filter(y=>y.hand.length>=2)
   const victim=pick(eligible.length?eligible:others)
   const amount=Math.min(2,victim.hand.length)
+  r.last.target=p.indexOf(victim);r.last.stolen=amount
   for(let n=0;n<amount;n++)x.hand.push(...victim.hand.splice(Math.floor(Math.random()*victim.hand.length),1))
   x.called=false;x.due=0
   log(x.name+' ruba '+amount+(amount===1?' carta':' carte')+' a '+victim.name)
@@ -350,12 +352,12 @@ if(r.mode==='Pandemonio'){
  }
  if(v==='Bomba'){
   const target=pick(active)
-  draw(target,5);log('Bomba · '+target.name+' pesca 5 carte')
+  r.last.target=p.indexOf(target);draw(target,5);log('Bomba · '+target.name+' pesca 5 carte')
  }
  if(v==='Mani Scoperte'){
   const target=auto?pick(others):others.find(y=>y.name===b.target)
   check(target,'Scegli un avversario al tavolo')
-  target.exposed=active.length+1
+  r.last.target=p.indexOf(target);target.exposed=active.length+1
   log('Mani Scoperte · '+target.name+' per un giro')
  }
  if(v==='Gelo')r.frozen=active.length+1
@@ -363,14 +365,16 @@ if(r.mode==='Pandemonio'){
 if(v==='Terremoto'||r.mode==='HARD Extreme'&&['⇆','⟳'].includes(v)){
  const active=p.filter(y=>!y.out)
  const targets=v==='⇆'?[x,active[(active.indexOf(x)+r.dir+active.length)%active.length]]:active
+ if(v==='⇆')r.last.target=p.indexOf(targets[1])
  const hands=targets.map(y=>y.hand)
  targets.forEach((y,j)=>{y.hand=hands[(j-r.dir+hands.length)%hands.length];y.called=false;y.due=0;if(y.hand.length===1)arm(y)})
  log(v==='⇆'?x.name+' scambia con '+targets[1].name:'Tutte le mani ruotano nel senso del giro')
 }else if(x.hand.length===1)arm(x)
 if(v==='R'){r.dir*=-1;log('Giro '+(r.dir===1?'orario':'antiorario'))}
 next()
-if(v==='S'||v==='R'&&p.filter(y=>!y.out).length===2){log(x.name+' salta '+p[r.turn].name);next()}
+if(v==='S'||v==='R'&&p.filter(y=>!y.out).length===2){r.last.target=r.turn;log(x.name+' salta '+p[r.turn].name);next()}
 if(v.startsWith('+')){
+ r.last.target=r.turn
  if(r.debt&&!auto)x.counter=(x.counter||0)+1
  r.returned=false;r.penaltyBy=x.name;r.debt+=Number(v)
  const y=p[r.turn],enabled=v==='+2'?r.two:v==='+4'?r.four:['HARD','HARD Extreme','Pandemonio'].includes(cardMode(r))

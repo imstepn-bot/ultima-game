@@ -21,7 +21,7 @@ export function Settings({prefs,set}){
  <div className="colorGuide">{names.map((name,i)=><label key={name}><input type="color" aria-label={'Colore carte · '+name} value={tones[i]} onChange={e=>set({...prefs,cardTints:tones.map((v,j)=>j===i?e.target.value:v)})}/>{name}</label>)}</div>
  <button className="link" onClick={()=>set({...prefs,cardTints:null})}>Ripristina colori accessibili</button></>}
  <h3>Notifiche</h3>{typeof navigator.vibrate==='function'?toggle('buzz','Vibra al mio turno'):<small>Vibrazione non supportata da questo browser.</small>}
- <h3>Grafica</h3>{toggle('lite','Modalità leggera')}{!prefs.lite&&toggle('effects','Espressioni ed effetti penalità')}
+ <h3>Grafica</h3>{toggle('lite','Modalità leggera')}{!prefs.lite&&toggle('effects','Animazioni del tavolo ed espressioni')}
  </div>
 }
 export function RoomSaves({value,restore}){
