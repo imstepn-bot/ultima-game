@@ -1,5 +1,13 @@
+import Player from './Player'
 import {useState} from 'react'
 import {bursts,titles,allowedTitle,metrics,logos,grades,grade,division,goods} from './perks'
+const gestures=[
+ ['⭐',-5,-3],['🎊',10,-12],['☄️',-16,-9],['💎',0,-7],['🎆',7,-16],['🌸',-9,-4],['⚡',14,-5],['🌙',-12,-11],['👑',0,-13],null,['🌘',-6,-8]
+]
+export function VictoryPose({avatar,index,type,still}){
+ const [icon,tilt,lift]=gestures[type]||gestures[0]
+ return <div className={'victoryPose'+(still?' still':'')} style={{'--tilt':tilt+'deg','--lift':lift+'%'}}><Player portrait mood="happy" avatar={avatar} index={index}/><span>{icon}</span></div>
+}
 export function Celebration({type=0}){
  if(!type||!bursts[type])return null
  return <div aria-hidden className={'celebrate fx'+type}>{Array.from({length:42},(_,i)=><i key={i} style={{'--x':(i*37%100)+'%','--angle':i*137+'deg','--hue':(i*61)%360,'--delay':(i%13)*.11+'s'}}>{['','▰','☄','◆','✦','❀','ϟ','☽','♛',null,'✧'][type]}</i>)}</div>
@@ -33,7 +41,7 @@ export function Club({h,send,start,ownedOnly=false}){
  const buy=k==='shop'&&!allowedTitle(w,i)
  return <div className="clubRow awardCard" style={{"--h":i*47%360}} key={name}><i>{["🌟","⚡","🔥","🌪️","🃏","💎","🌙","♠️","❄️","🪄","💀","🎭","👻","⚗️","🌌","☄️","⏳","👑","🏆"][i]}</i><div><b>{name}</b><small>{k==='shop'?(buy?'Titolo esclusivo':'Acquistato'):Math.min(progress,n)+' / '+n+' '+metrics[k]}</small></div><button disabled={busy||(buy?w.coins<n:!allowedTitle(w,i))} onClick={()=>run('extra',buy?{item:'title'+i,price:n}:{slot:'title',index:i})}>{buy?'Compra '+n+' 🪙':!allowedTitle(w,i)?'🔒':(active.title||0)===i?'✓ Attivo':'Usa'}</button></div>})}</>:<>
  <button onClick={()=>run('extra',{slot:'fx',index:0})}>Ripristina stile base</button>
- {preview!==0&&<div className="showFx"><Celebration key={preview} type={preview}/><b>{bursts[preview]}</b></div>}
+ {preview!==0&&<div className="showFx"><Celebration key={preview} type={preview}/><VictoryPose avatar={h.avatar} type={preview}/><b>{bursts[preview]}</b></div>}
  {goods.filter(x=>x.slot==='fx'&&(!ownedOnly||w.owned.includes(x.id))).map(x=>{
  const price=x.price,owned=w.owned.includes(x.id)
  return <div className="clubRow awardCard" style={{"--h":x.index*59%360}} key={x.id}><i>{["","🎊","☄️","💎","🌟","🌸","⚡","🌙","👑","","✨"][x.index]}</i><button onClick={()=>V(preview===x.index?0:x.index)}>{preview===x.index?'Ferma':'▶ Prova'}</button><div><b>{x.name}</b><small>Vittoria</small></div><button disabled={busy||(!owned&&w.coins<price)||active[x.slot]===x.index} onClick={()=>run('extra',{item:x.id,price})}>{active[x.slot]===x.index?'✓ Attivo':owned?'Attiva':'Compra '+price+' 🪙'}</button></div>})}</>}

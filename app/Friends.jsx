@@ -1,12 +1,22 @@
 import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
+import {Opponent} from './Preferences'
 import Avatar from './Avatar'
 export default function Friends({room,waiting,join,note}){
  const [open,O]=useState(false),[peer,P]=useState(''),[people,L]=useState([]),[messages,M]=useState([]),[text,T]=useState(''),[name,N]=useState(''),[busy,B]=useState(false),[offline,E]=useState(false)
+ const [profile,inspect]=useState(null)
+ const profileTicket=useRef(0)
+ async function visit(id){
+  const ticket=++profileTicket.current
+  try{
+   const z=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'social',op:'profile',peer:id})}).then(x=>x.json())
+   if(ticket===profileTicket.current){if(z.profile)inspect({...z.profile,id});else note(z.error||'Profilo non disponibile')}
+  }catch{note('Impossibile aprire il profilo')}
+ }
  const seq=useRef(0),last=useRef(0),box=useRef(),lock=useRef(false),before=useRef(null)
  const pending=people.filter(p=>!p.accepted&&!p.outgoing),sent=people.filter(p=>!p.accepted&&p.outgoing),friends=people.filter(p=>p.accepted),person=friends.find(p=>p.id===peer)
  const total=pending.length+friends.reduce((n,x)=>n+x.unread,0)
- function select(id){seq.current++;last.current=0;P(id);M([]);T('')}
+ function select(id){profileTicket.current++;inspect(null);seq.current++;last.current=0;P(id);M([]);T('')}
  function close(){O(false);select('')}
  async function refresh(op='sync',extra={}){
   if(lock.current)return
@@ -41,15 +51,15 @@ export default function Friends({room,waiting,join,note}){
  },[peer,open,room])
  useEffect(()=>{if(box.current)box.current.scrollTop=box.current.scrollHeight},[messages.at(-1)?.id])
  function entry(x){
-  return <div key={x.id} className="friendEntry"><Avatar value={x.avatar}/><b>{x.display}</b>
+  return <div key={x.id} className="friendEntry"> {x.accepted?<button className="friendProfile" onClick={()=>visit(x.id)}><Avatar value={x.avatar}/><b>{x.display}<small>Profilo ›</small></b></button>:<><Avatar value={x.avatar}/><b>{x.display}</b></>}
   {x.accepted?<button onClick={()=>select(x.id)}>Chat {x.unread>0&&<em>{x.unread}</em>}</button>:x.outgoing?<button disabled={busy} onClick={()=>refresh('cancel',{peer:x.id})}>Annulla</button>:<><button disabled={busy} onClick={()=>refresh('accept',{peer:x.id})}>Accetta</button><button disabled={busy} aria-label="Rifiuta" onClick={()=>refresh('decline',{peer:x.id})}>×</button></>}
   </div>
  }
  return <><button className="socialKey" aria-label={'Amici, '+total+' notifiche'} onClick={()=>O(true)}>👥 <span>Amici</span>{total>0&&<em>{total}</em>}</button>
  {open&&createPortal(<div className="socialShade" onClick={close} onKeyDown={e=>{if(e.key==='Escape')close()}}><section role="dialog" aria-label="Amici" className="friends panel" onClick={e=>e.stopPropagation()}>
- <div className="friendTitle">{peer&&<button onClick={()=>select('')}>←</button>}<h2>{person?.display||'Amici'}</h2><button aria-label="Chiudi" onClick={close}>×</button></div>
+ <div className="friendTitle">{(peer||profile)&&<button onClick={()=>select('')}>←</button>}<h2>{profile?'Profilo':person?.display||'Amici'}</h2><button aria-label="Chiudi" onClick={close}>×</button></div>
  {offline&&<p>Connessione interrotta. Riprovo…</p>}
- {peer?<>{waiting&&<button className="invite" disabled={busy} onClick={()=>refresh('invite')}>Invita alla partita · {room}</button>}
+  {profile?<><Opponent player={profile}/><button className="invite" onClick={()=>select(profile.id)}>Apri chat</button></>:peer?<>{waiting&&<button className="invite" disabled={busy} onClick={()=>refresh('invite')}>Invita alla partita · {room}</button>}
  <div className="direct" ref={box}>{!messages.length&&<p>Scrivi il primo messaggio privato.</p>}{messages.map(m=><div key={m.id} className={m.mine?'outgoing':''}>{m.body}
  {m.room&&<div>{m.room} {!m.mine&&(room?<small>{room===m.room?'Sei già qui':'Esci dal tavolo per entrare'}</small>:<button onClick={()=>{close();join(m.room)}}>Entra →</button>)}</div>}
  <small>{new Date(m.sent).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})}</small></div>)}</div>

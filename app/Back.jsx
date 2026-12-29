@@ -4,7 +4,7 @@ import {Details,Lines,Earrings,Necklace} from './Details'
 import {Coat,Arm,Aura} from './Winter.jsx'
 import {Helmet,Plate,Glasses} from './Diamond'
 import {Rear} from './Racing'
-import Creature from './Blocks'
+import Creature,{BlockHands} from './Blocks'
 import {Extra,Prism,Regalia} from './Atelier'
 import {Finish,Trim,HatFit} from './Wardrobe'
 import {useId} from 'react'
@@ -20,7 +20,7 @@ const helmet=equipped(avatar,8),armor=equipped(avatar,9),glasses=equipped(avatar
  const fitted=!!helmet||(!glasses&&coversHair(hat,a)),fit=fitted?'url(#'+id+'fit)':undefined
 const mob=equipped(avatar,4)
 if(mob?.racing)return <Rear item={mob} preview={preview}/>
-if(mob)return <svg className={preview?"toon":"backview"} viewBox="0 0 220 166"><Creature ornament={equipped(avatar,12)} item={mob} back/></svg>
+if(mob)return <svg className={preview?"toon":"backview"} viewBox="0 0 220 166"><Creature ornament={equipped(avatar,12)} item={mob} back/>{!preview&&<BlockHands item={mob} back/>}</svg>
 return <svg className={preview?"toon":"backview"}  viewBox="0 0 220 166" aria-label="Tu, di spalle"><defs>{!equipped(avatar,17)&&!dye?.winter&&dye?.level>=15?<Prism id={id} item={dye}/>:<linearGradient id={id} x2="0" y2="1"><stop offset={equipped(avatar,17)?'10%':'55%'} stopColor={hair}/><stop offset="100%" stopColor={accent||hair}/></linearGradient>}</defs><g stroke="#1b0e2b" strokeWidth="3" strokeLinejoin="round">
 <defs><clipPath id={id+'body'}><path d="M25 168Q3 164 18 143Q29 122 59 116Q74 113 86 104H134Q146 113 161 116Q191 122 202 143Q217 164 195 168Z"/></clipPath></defs>
 <g className={skinMotion(hxFace,hxHair,kittyHead,hxBody,hxEffect)}><g className="skinChest">{hxBody?<Piece item={hxBody} back/>:suit?.winter&&!armor?<Coat item={suit} back/>:<><path d="M25 168Q3 164 18 143Q29 122 59 116Q74 113 86 104H134Q146 113 161 116Q191 122 202 143Q217 164 195 168Z" fill={coat}/>

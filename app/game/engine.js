@@ -6,7 +6,7 @@ export function chatFor(r,seat){
 export function globalChat(r){
  return r.chat.filter(x=>typeof x!=='string')
 }
-import {powers,allowed,special,cardMode,teamCapacity,teamGame,teamChoice,legal,compatible,names} from '../hand.js'
+import {reactions,powers,allowed,special,cardMode,teamCapacity,teamGame,teamChoice,legal,compatible,names} from '../hand.js'
 const more=['Pandemonio','Vendetta','HARD Extreme']
 const modes=['Classica','Veloce','Squadre','Sopravvivenza','HARD']
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -103,7 +103,7 @@ if(r.knockout){
 else if(r.round)shuffleSeats(p)
 if(!teamGame(r))r.teamNames=null
 if(r.champion||!r.tournament)p.forEach(x=>x.score=0)
-Object.assign(r,{phase:'play',frozen:0,startedAt:t,endedAt:null,impact:null,history:[],drawn:null,shout:null,standings:[],champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})
+Object.assign(r,{phase:'play',frozen:0,startedAt:t,endedAt:null,impact:null,pickup:null,history:[],drawn:null,shout:null,standings:[],champion:false,winners:[],round:(r.round||0)+1,turn:0,dir:1,debt:0,seq:(r.seq||0)+1,deck:[],piles:[[]],last:null})
 for(let c=0;c<5;c++)for(let v of '01234567890123456789SSRR22'.split('').map((x,j)=>j>=24?'+2':x))r.deck.push({c,v})
 for(let j=0;j<10;j++)r.deck.push({c:5,v:j%2?'★':'+4'})
 if(cardMode(r)==='HARD Extreme')for(let j=0;j<4;j++)r.deck.push({c:5,v:'⇆'},{c:5,v:'⟳'})
@@ -111,14 +111,15 @@ if(['HARD','HARD Extreme','Pandemonio'].includes(cardMode(r)))for(let i=0;i<3;i+
 if(r.mode==='Pandemonio')for(const v of Object.keys(powers))for(let j=0;j<3;j++)r.deck.push({c:5,v})
 shuffle(r.deck)
 for(let pile of r.piles)pile.push(...r.deck.splice(r.deck.findIndex(x=>/^\d$/.test(x.v)),1))
-p.forEach((x,j)=>Object.assign(x,{exposed:0,attackers:[],metrics:{peak:r.initial||7,played:0,draws:0,hits:0,misses:0,time:0,turns:0},idle:!!r.knockout&&j>1,actions:{},counter:0,calls:0,multiCount:0,hand:r.knockout&&j>1?[]:r.deck.splice(0,r.initial||7),out:!!r.knockout&&j>1,due:0,called:false,team:teamGame(r)?x.team:j}))
+p.forEach((x,j)=>Object.assign(x,{exposed:0,attackers:[],reaction:null,metrics:{peak:r.initial||7,played:0,draws:0,hits:0,misses:0,time:0,turns:0},idle:!!r.knockout&&j>1,actions:{},counter:0,calls:0,multiCount:0,hand:r.knockout&&j>1?[]:r.deck.splice(0,r.initial||7),out:!!r.knockout&&j>1,due:0,called:false,team:teamGame(r)?x.team:j}))
 r.report=null;r.returned=false;r.penaltyBy=null
 timer();say('Giro '+r.round+' · '+(r.choice==='HARD a coppie'?r.choice:r.mode))
 if(r.round>1)say('Posti sorteggiati · Inizia '+p[0].name)
 }
 function draw(x,n){
 x.due=0;
-if(n>=4)r.impact={name:x.name,count:n,at:t}
+r.pickup={at:t,count:n}
+if(n>=2)r.impact={name:x.name,count:n,at:t}
 if(x.metrics&&n>1)x.metrics.hits++
 while(n--){
 if(!r.deck.length){
@@ -187,6 +188,12 @@ if(r.phase==='play')for(const x of p){
 if(a==='expire')return expired
 if(expired&&me&&a==='call'&&!me.due)return true
 if(a==='sync'&&(!r.end||r.end>t))return expired
+if(a==='react'){
+ check(me&&!me.bot&&!me.idle&&r.phase==='play'&&reactions.includes(b.emoji))
+ check(!me.reaction||t-me.reaction.at>=2200,'Aspetta un momento')
+ me.reaction={emoji:b.emoji,at:t}
+ return true
+}
 if(a==='chat'){
  check(me&&typeof b.msg==='string'&&b.msg.trim())
  const privateRoom=teamGame(r)&&r.phase!=='wait'&&!r.picking

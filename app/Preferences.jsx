@@ -21,7 +21,8 @@ export function Settings({prefs,set}){
  <div className="colorGuide">{names.map((name,i)=><label key={name}><input type="color" aria-label={'Colore carte · '+name} value={tones[i]} onChange={e=>set({...prefs,cardTints:tones.map((v,j)=>j===i?e.target.value:v)})}/>{name}</label>)}</div>
  <button className="link" onClick={()=>set({...prefs,cardTints:null})}>Ripristina colori accessibili</button></>}
  <h3>Notifiche</h3>{typeof navigator.vibrate==='function'?toggle('buzz','Vibra al mio turno'):<small>Vibrazione non supportata da questo browser.</small>}
- <h3>Grafica</h3>{toggle('lite','Modalità leggera')}{!prefs.lite&&toggle('effects','Animazioni del tavolo ed espressioni')}
+ <h3>Audio</h3>{toggle('mute','Silenzia effetti sonori')}
+ <h3>Grafica</h3>{toggle('night','🌙 Modalità notturna')}{toggle('lite','Modalità leggera')}{!prefs.lite&&toggle('effects','Animazioni del tavolo ed espressioni')}
  </div>
 }
 export function RoomSaves({value,restore}){
@@ -38,5 +39,5 @@ export function TableSetup({cloth,setCloth,difficulty,setDifficulty}){
 export function Opponent({player:x}){
  if(!x)return <p>Caricamento…</p>
  return <div className="opponent"><Player avatar={x.avatar} index={x.index} portrait/><h2>{x.name}</h2><b>{x.title?titles[x.title]?.[0]:''}</b>
- {x.bot?<p>Bot · {x.level}</p>:<div className="numbers">{[[x.games,'Partite'],[x.wins,'Vittorie'],[x.games?Math.round(100*x.wins/x.games)+'%':'—','Vittorie %'],[x.run,'Serie attuale']].map(([v,k])=><div key={k}><b>{v}</b>{k}</div>)}</div>}</div>
+ {x.bot?<p>Bot · {x.level}</p>:<div className="numbers">{[[x.games,'Partite'],[x.wins,'Vittorie'],[x.games?Math.round(100*x.wins/x.games)+'%':'—','Vittorie %'],[x.run,'Serie attuale'],...(x.streak!=null?[[x.streak,'Miglior serie'],[x.mvp,'MVP']]:[])].map(([v,k])=><div key={k}><b>{v}</b>{k}</div>)}</div>}</div>
 }

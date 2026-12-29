@@ -51,3 +51,5 @@ export function formatTitle(r){
  const name=r.choice==='HARD a coppie'?'HARD':r.choice==='Squadre'?'Classica':r.choice==='Random'&&r.mode&&r.mode!=='Squadre'?r.mode:r.choice
  return name+(teamGame(r)?r.trios?' · 3 vs 3':r.format===2?' · '+Array(teamCapacity(2,r.max)/2).fill(2).join(' vs '):' · Coppie':'')
 }
+
+export const reactions=['😂','😱','😎','😤','👏','❤️','🔥','😭']

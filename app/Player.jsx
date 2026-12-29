@@ -5,7 +5,7 @@ import {Details,Earrings,Necklace,Cheeks,Lipstick,Liner} from './Details'
 import {Coat,Arm,Aura} from './Winter.jsx'
 import {Helmet,Plate,Glasses} from './Diamond'
 import {Racer,Gloves} from './Racing'
-import Creature from './Blocks'
+import Creature,{BlockHands} from './Blocks'
 import {backs} from './perks'
 import {Face,Prism,Regalia} from './Atelier'
 import Accessories from './Accessories'
@@ -66,14 +66,14 @@ return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 {g===1&&!(f===6&&k===0)&&<Liner avatar={avatar} shape={shape}/>}</g>{f===1&&<path d="M65 116h1m8 -3h1m6 5h1" stroke="#a75438"/>}
 </g>)}
  <g key={mood||'rest'} className={mood?'reaction':''}>{equipped(avatar,23)?<Lipstick avatar={avatar} face={f} mood={mood}/>:mood==='shock'?<ellipse cx="110" cy="123" rx="8" ry="9" fill="#6c2449"/>:mood==='happy'?<path d="M93 118Q110 124 127 118Q112 148 93 118Z" fill="#fff"/>:mood==='focus'?<path d="M99 123H121" strokeWidth="4"/>:g?<path d="M108 108l-2 4 5 1M100 121q10 10 20 0" fill="none" stroke="#a03d50" strokeWidth="2.6"/>:<path d="M109 105l-4 8 7 1M97 121Q114 126 124 118" fill="none" stroke="#713e36" strokeWidth="3"/>}</g>
-<Details avatar={avatar} hair={hair}/>{!(!g&&equipped(avatar,21)&&[3,5,7].includes(f))&&!(equipped(avatar,23)&&[4,7].includes(f))&&<Face g={g} f={f} hair={hair}/>}</>}{hxFace?.kitty?null:hxHair?<Piece item={hxHair}/>:fitted?<><path d="M44 53L47 77L51 77L55 57H165L169 77L173 77L176 53Z" fill={ref(1)}/><HatFit id={id} hat={hat} g={g}/></>:<Hair avatar={avatar} g={g} cut={cut} paint={ref(1)}/>}
+<Details avatar={avatar} hair={hair}/>{!(!g&&equipped(avatar,21)&&[3,5,7].includes(f))&&!(equipped(avatar,23)&&[4,7].includes(f))&&!(mood==='shock'&&f===4)&&<Face g={g} f={f} hair={hair}/>}</>}{hxFace?.kitty?null:hxHair?<Piece item={hxHair}/>:fitted?<><path d="M44 53L47 77L51 77L55 57H165L169 77L173 77L176 53Z" fill={ref(1)}/><HatFit id={id} hat={hat} g={g}/></>:<Hair avatar={avatar} g={g} cut={cut} paint={ref(1)}/>}
 {!hxFace&&special&&<g fill={g?'#fffaff':'#8cffff'} stroke="none">{[82,138].map(x=><path key={x} transform={'translate('+x+' 96)'} d="M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z"/>)}</g>}
 {equipped(avatar,16)&&<Arm/>}
 {!hxFace?.kitty&&<>{!hxHair&&!fitted&&equipped(avatar,3)?.winter&&<g fill="none" strokeWidth="4" stroke={equipped(avatar,3).level===17?'#ff7b12':'#fff9'}><path d={equipped(avatar,3).level===1?'M46 57L60 45L64 53L80 41':equipped(avatar,3).level===17?'M56 40L68 28L79 38L90 21L101 33L117 20L131 31L148 23':'M64 42L84 31M96 35L114 24'}/></g>}
  {g===1&&!helmet&&<Earrings avatar={avatar}/>}{helmet&&<Helmet/>}{glasses&&<Glasses/>}{!helmet&&!glasses&&!hxHair?.ebrelin&&(hat?<Accessories item={hat}/>:<Extras g={g} a={a}/>)}</>}{kittyHead&&<Piece item={kittyHead}/>}
 </g>{hxEffect&&<Piece item={hxEffect}/>}<Aura item={!hxEffect&&equipped(avatar,14)}/></g>}
 {!portrait&&count>0&&<g className={!mob&&(hxFace||hxHair||kittyHead||hxBody||hxEffect)?"skinGrip":undefined} key={count}>{Array.from({length:count},(_,j)=><g key={j} transform={'rotate('+((j-(count-1)/2)*Math.min(14,72/Math.max(1,count-1)))+' 110 225)'}><rect x="84" y="123" width="52" height="76" rx="6" fill="white"/><rect x="87" y="126" width="46" height="70" rx="4" fill={backs[0][1]} stroke="none"/><text x="110" y="172" textAnchor="middle" fontSize="30" fill={backs[0][2]} stroke="none">{backs[0][3]}</text></g>)}
-{mob?.racing&&<Gloves item={mob} count={count}/>}
+{mob&&!mob.racing&&<BlockHands item={mob} count={count}/>}{mob?.racing&&<Gloves item={mob} count={count}/>}
 {!mob&&(hxBody||(!suit||suit.winter)&&!armor)&&<CardHands {...{coat,g,outfit,suit}} body={hxBody} face={hxFace} skin={skin} count={count}/>}
 {!mob&&!hxBody&&(suit&&!suit.winter||armor)&&[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}><path d="M43 198Q50 164 72 165L93 161Q103 165 92 171Q104 174 95 181Q103 187 86 190Q86 199 65 204Z" fill={ref(0)}/><path d="M92 171L75 174M95 181L77 184M86 190L78 192" stroke={shade(skin,.62)} strokeWidth="2"/><path d="M12 214Q20 192 43 178L72 203 67 214Z" fill={ref(2)}/></g>)}
 </g>}</g></svg>}

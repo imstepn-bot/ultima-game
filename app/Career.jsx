@@ -76,6 +76,12 @@ function Rival({x}){
  return <article className="rivalStats"><h3>⚔️ {x.name}</h3>{!n?'Ancora nessuno scontro':<><div className="numbers">{[[n,'Sfide'],[w,'Mie vittorie'],[Math.round(w/n*100)+'%','Vittorie %'],[recent.filter(m=>m.win).length+'/'+recent.length,'Vittorie recenti'],[best,'Miglior serie recente']].map(([value,label])=><div key={label}><b>{value}</b><small>{label}</small></div>)}</div><small>Forma recente · ultime {recent.length} sfide</small></>}</article>
 }
 function Shame({rows}){
+ const [selected,pick]=useState("peak")
  const captions={draws:'Carte pescate',hits:'Penalità subite',sent:'Carte fatte pescare',misses:'ULTIMA dimenticate',near:'Sconfitte a un passo dalla vittoria',slow:'Secondi medi per turno',peak:'Più carte in mano nello stesso momento'}
- return <><h2>Hall of Shame</h2><div className="shameGrid">{['peak',...Object.keys(shame).filter(k=>k!=='peak')].map((k,i)=><article key={k} style={{'--h':(260+i*49)%360}}><strong>{shame[k]}</strong><small>{captions[k]}</small>{rows?.[k]?.length?rows[k].map(({name,value},j)=><div key={name}><span>{j===0?'👑':j+1} {name}</span><b>{value}</b></div>):<p>Nessun record per ora</p>}</article>)}</div></>
+ const list=rows?.[selected]||[]
+ return <div className="shameCompact">
+ <div role="group" aria-label="Record">{['peak',...Object.keys(shame).filter(k=>k!=='peak')].map(k=><button key={k} aria-pressed={selected===k} onClick={()=>pick(k)}>{shame[k]}</button>)}</div>
+ <h3>{captions[selected]}</h3>
+ {list.length?list.map(({name,value},i)=><div className="shameRow" key={name}><span>{['👑','🥈','🥉'][i]||i+1}</span><b>{name}</b><strong>{value}{selected==='slow'?' s':''}</strong></div>):<p>Nessun record per ora</p>}
+ </div>
 }

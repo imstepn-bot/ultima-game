@@ -7,9 +7,9 @@ import TableFX from './TableFX'
 import {SnowHome,Snowman,Garland} from "./SnowHome"
 import {memo,useMemo,useEffect,useState,useRef} from 'react'
 import {cardPalette,Opponent,RoomSaves,Settings,TableSetup,useDevice} from './Preferences'
-import {sortedHand,clothColors,teamGame,formatTitle,teamChoice,powers,allowed,splitHand,special,compatible,names} from './hand'
+import {reactions,sortedHand,clothColors,teamGame,formatTitle,teamChoice,powers,allowed,splitHand,special,compatible,names} from './hand'
 import {Studio,WinterPass} from './Studio'
-import {Club,Celebration} from './Club'
+import {Club,Celebration,VictoryPose} from './Club'
 import Career,{Report} from './Career'
 import {titles,felt,backs} from './perks'
 import Store from './Store'
@@ -74,6 +74,11 @@ async function launch(a){
  try{await send(a,a==='create'?{practice,knockout:false}:{})}finally{lock(false)}
 }
 const [prefs,savePrefs]=useDevice('prefs',{buzz:false,lite:false,effects:true})
+useEffect(()=>{
+ const root=document.documentElement
+ root.classList.toggle('ultimaNight',!!prefs.night)
+ return ()=>root.classList.remove('ultimaNight')
+},[prefs.night])
 const aid=useMemo(()=>prefs.colorAid?[...cardPalette(prefs),originalColors[5]]:null,[prefs.colorAid,prefs.cardTints])
 const colors=aid||originalColors
 const [cloth,setCloth]=useState(0),[difficulty,setDifficulty]=useState('normal'),[opponent,inspect]=useState(null)
@@ -99,7 +104,7 @@ function toggleChat(){
 let key=useRef(),current=useRef(''),audio=useRef(),log=useRef(),clock=useRef(0),toast=useRef()
 function note(s){E(s);clearTimeout(toast.current);toast.current=setTimeout(()=>E(''),2800)}
 async function send(a,extras={}){
-if(['quick','create','join','watch'].includes(a)){if(a!=='watch'&&!name.trim())return note('Inserisci il tuo nome');audio.current??=new AudioContext();audio.current.resume()}
+if(['quick','create','join','watch'].includes(a)){if(a!=='watch'&&!name.trim())return note('Inserisci il tuo nome');unlockAudio()}
 let room=current.current
 try{
 let z=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:a==='watch'?'sync':a,id:room||id.trim().toUpperCase(),name,channel:teamChat?(globalTab||!me?'global':'team'):'table',...options,fixed,theme,cloth,difficulty,multi,two,four,max,open,choice,auto,seq:r?.seq,...extras})}).then(x=>x.json())
@@ -177,7 +182,44 @@ useEffect(()=>{
 },[modal,r?.id,h.account?.now])
 useEffect(()=>{S(null);B([])},[r?.seq,r?.phase,r?.hand?.length])
 useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[r?.chat,r?.globalChat,chat,globalTab])
-useEffect(()=>{let ctx=audio.current;if(!ctx||!r?.sound||Date.now()+clock.current-r.sound>2500)return;[550,825,1100].forEach((f,i)=>{let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.09;o.connect(g).connect(ctx.destination);o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.start(t);o.stop(t+.3)})},[r?.sound])
+function unlockAudio(){
+ if(prefs.mute)return
+ try{
+  audio.current??=new (window.AudioContext||window.webkitAudioContext)()
+  if(audio.current.state==='suspended')audio.current.resume().catch(()=>{})
+ }catch{}
+}
+useEffect(()=>{
+ if(!r?.id||prefs.mute)return
+ window.addEventListener('pointerdown',unlockAudio)
+ return ()=>window.removeEventListener('pointerdown',unlockAudio)
+},[r?.id,prefs.mute])
+const heard=useRef({})
+useEffect(()=>{
+ if(!r)return
+ const ctx=audio.current,now=Date.now()+clock.current
+ const play=(key,at,from,to,duration,delay=0,kind='sine')=>{
+  if(!at||heard.current[key]===at)return
+  heard.current[key]=at
+  if(prefs.mute||ctx?.state!=='running'||now-at>1900||at<r.startedAt)return
+  const o=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+delay
+  o.type=kind;o.connect(gain).connect(ctx.destination)
+  o.frequency.setValueAtTime(from,start);o.frequency.exponentialRampToValueAtTime(to,start+duration)
+  gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.085,start+.009);gain.gain.exponentialRampToValueAtTime(.0001,start+duration)
+  o.start(start);o.stop(start+duration+.01)
+ }
+ play('call',r.sound,480,1320,.24)
+ play('echo',r.sound,1180,1690,.32,.13)
+ play('draw',r.pickup?.at,480,70,.115,.025,'triangle')
+ if(r.pickup?.count>1)play('stack',r.pickup.at,330,55,.15,.115,'triangle')
+ const v=r.tops?.[0]?.v
+ if(r.last?.k===0&&special(v)){
+  const [f,to]=v.startsWith('+')?[240,48]:v==='R'?[890,310]:v==='S'?[155,150]:v==='★'?[350,1550]:[580,980]
+  play('card',r.last.at,f,to,.27,0,'triangle')
+ }
+},[r?.sound,r?.pickup?.at,r?.last?.at,prefs.mute])
+const [reactOpen,reveal]=useState(false)
+useEffect(()=>reveal(false),[r?.phase,r?.id])
 function kickButton(x,i){
  if(!r.host||i===r.mine)return null
  return <button style={{marginLeft:'auto',color:'#ffbaca',padding:'8px 12px'}} onClick={()=>{
@@ -198,7 +240,9 @@ function showPlayer(x){
  inspect(x.bot?{name:x.name,bot:true,index:r.players.findIndex(y=>y.name===x.name),avatar:x.avatar,level:({easy:'Facile',normal:'Normale',hard:'Difficile'})[r.difficulty]||'Normale'}:null)
  if(!x.bot)send('playerCard',{target:x.name,request})
 }
-const actors=useMemo(()=>r?r.players.map((_,j)=>{const i=(j+Math.max(0,mine))%n,x=r.players[i];return {...x,seatIndex:i,mood:prefs.lite||!prefs.effects?'':hit?.name===x.name?'shock':r.phase==='done'&&r.winners?.includes(x.name)?'happy':x.count===1?'happy':x.count>=10?'shock':r.turn===i?'focus':''}}):[],[r?.players,r?.turn,mine,n,hit,prefs,r?.phase])
+const liveEmoji=x=>r?.phase==='play'&&x?.reaction&&time-x.reaction.at<2100?x.reaction:null
+const emojiKey=r?.players.map(x=>liveEmoji(x)?.at||0).join(",")
+const actors=useMemo(()=>r?r.players.map((_,j)=>{const i=(j+Math.max(0,mine))%n,x=r.players[i];return {...x,emoji:liveEmoji(x),penalty:hit?.name===x.name?hit.at:null,seatIndex:i,mood:prefs.lite||!prefs.effects?'':hit?.name===x.name?'shock':r.phase==='done'&&r.winners?.includes(x.name)?'happy':x.count===1?'happy':x.count>=10?'shock':r.turn===i?'focus':''}}):[],[r?.players,r?.turn,mine,n,hit,prefs,r?.phase,emojiKey])
 const angle=((r?.last?.from??0)-Math.max(0,mine??0))*2*Math.PI/(n||1)
 const motion={'--dx':(-35*Math.sin(angle))+'cqw','--dy':(34*Math.cos(angle))+'cqh'}
 const waitingTeam=r?.phase==='wait'&&teamGame(r)
@@ -276,7 +320,7 @@ return <>{!prefs.lite&&<Pattern/>}{!r&&!prefs.lite&&<SnowHome/>}<header classNam
 <div className="summaryLine">{choice} · {max} giocatori · {practice?'Allenamento':open?'Pubblica':'Privata'}</div>
 <button className="main" disabled={working} onClick={()=>launch('create')}>{working?'Creazione…':practice?'Inizia allenamento →':'Crea stanza →'}</button>
 </>:<>
-<nav aria-label="Home">{['Gioca','Hall of Shame','Negozio'].map(k=><button key={k} aria-pressed={hub===k} onClick={()=>{go(k);if(k==="Hall of Shame")send("career")}}>{k}</button>)}</nav>
+<nav aria-label="Home">{['Gioca','Hall of Shame','Negozio'].map(k=><button key={k} aria-pressed={hub===k} onClick={()=>{if(k==="Hall of Shame"){D(k);send("career")}else go(k)}}>{k}</button>)}</nav>
 {hub==='Gioca'?<>
 <h2>Giochiamo?</h2>
 <button className="main newRoom" onClick={()=>navigate('Crea')}><span>＋</span>Crea una stanza<b>→</b></button>
@@ -288,19 +332,22 @@ return <>{!prefs.lite&&<Pattern/>}{!r&&!prefs.lite&&<SnowHome/>}<header classNam
 <input aria-label="Codice stanza" value={id} autoComplete="off" placeholder="Codice stanza" title="8 caratteri" onChange={e=>I(e.target.value.split('#').pop().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8))}/>
 <button disabled={working||id.length!==8}>Entra</button></form>
 <button className="watchRoom" disabled={working||id.length!==8} onClick={()=>launch('watch')}>Entra come spettatore</button>
-</>:hub==='Hall of Shame'?<Career section="Hall of Shame" h={h} send={send} open={D}/>:<><h2>Negozio</h2><Collections open={D}/></>}
+</>:<><h2>Negozio</h2><Collections open={D}/></>}
 <div className="rewardDock"><div className="winterShortcuts"><button className="wheelShortcut" onClick={()=>{D('Ruota giornaliera');send('career')}}><span aria-hidden="true">✷</span> Ruota giornaliera</button><button className="passOpen frostPass"  onClick={()=>{send('home');D('Winter Pass')}}>❄ Winter Pass <b>LV {h.account?.winter?.level||0} / 30</b></button></div></div></>}
 </section></main>:
 <div className="layout"><section className={'board felt'+(r.theme||0)+(prefs.lite?' liteBoard':prefs.effects?'':' noEffects')} style={{'--cloth':clothColors[r.cloth]||'#'+felt[r.theme||0][1].toString(16).padStart(6,'0')}}>
 {r.phase==='teams'?<Teams r={r} send={send}/>:r.phase==='wait'?<div className="panel lobby"><label>{r.open?'Pubblica':'Privata'} · {formatTitle(r)} {r.manual?'· Scelta manuale':''} </label>{r.practice?<h2>Allenamento</h2>:<h2>{r.id} <button onClick={copy}>Copia invito</button></h2>}<small>{[r.multi&&'Numeri multipli',r.two&&'+2 su +2',r.four&&'+4 su +4'].filter(Boolean).join(' · ')}</small><small>{r.initial||7} carte · {r.seconds||(r.choice==='Veloce'?5:10)} s</small><p>Giocatori {n} / {r.max}</p>{r.players.map((x,i)=><div className="line" key={i}>{x.bot?'🤖':<Avatar value={x.avatar}/>} {x.name} {mine===i?' · Tu':''}{kickButton(x,i)}</div>)}{r.host?<><div className="grid">{modes.map(m=>teamChoice(m)||r.knockout&&['Random','Squadre','Sopravvivenza'].includes(m)?null:<button key={m} className={r.choice===m||m==='HARD'&&hardMode(r.choice)?'active':''} onClick={()=>{if(m!=='HARD'||!hardMode(r.choice))send('setMode',{mode:m})}}>{m}</button>)}</div> {!r.knockout&&<TeamSetup max={r.max} format={r.format??(teamGame(r)?r.trios?3:2:0)} manual={r.manual} count={n} change={(format,manual,seats)=>send('teamSetup',{format,manual,seats})}/>}{!r.practice&&<div className="row"><button disabled={n===r.max} onClick={()=>send('bot')}>+ Aggiungi bot</button></div>}<button disabled={n<2||teamGame(r)&&(r.format?n!==r.max:r.trios?n!==6:n<4||n%2!==0)||r.knockout&&![2,4,8].includes(n)} className="main" onClick={()=>send('start')}>{teamGame(r)?r.manual?'Forma le squadre':'Sorteggia squadre':'Inizia partita'}</button></>:<p>In attesa dell'host…</p>}</div>:
 <><div className={n>5?'arena packed':'arena'}><Scene key={prefs.lite?1:0} theme={r.theme||0} cloth={clothColors[r.cloth]} lite={prefs.lite} seated={!!me} players={actors} inspect={showPlayer}/>{!prefs.lite&&<Pattern table/>}{!prefs.lite&&prefs.effects&&r.phase==='play'&&<TableFX r={r} mine={mine} colors={colors} seconds={left}/>}
-{hit&&<div className="heavyHit" key={hit.at}><b>+{hit.count}</b> {hit.name===me?.name?'Tu':hit.name}</div>}{r.players.map((x,i)=>{let j=(i-Math.max(0,mine)+n)%n,a=j*2*Math.PI/n,show=r.shout===i&&time-r.sound<3000&&r.phase==='play'
+ {hit&&hit.count>=4&&<div className="heavyHit"  key={hit.at}><b>+{hit.count}</b> {hit.name===me?.name?'Tu':hit.name}</div>}{r.players.map((x,i)=>{let j=(i-Math.max(0,mine)+n)%n,a=j*2*Math.PI/n,show=r.shout===i&&time-r.sound<3000&&r.phase==='play'
 if(i===mine)return null;return <div role="button" tabIndex={0} aria-label={'Profilo '+x.name} onClick={()=>showPlayer(x)} onKeyDown={e=>{if(e.key==='Enter')showPlayer(x)}} className={'seat '+(!j?'self':'')+(j&&Math.cos(a)<-.58?' highSeat ':'')+(show&&mine!==i?' shouting':'')} key={i} style={{left:j?50-(n>5?42:39)*Math.sin(a)+'%':'10%',top:j?(n>5?38+27*Math.cos(a):52-12+29*Math.cos(a))+'%':'72%'}}>
 {!show&&speech(x.name,j&&Math.cos(a)<-.58?'':!j||Math.sin(a)>.65?'leftEdge':Math.sin(a)<-.65?'rightEdge':'')}
 <div className={(x.extras?.run>=2?'plate streak frame':'plate frame')+(x.extras?.frame||0)+' '+(r.turn===i?'lit':'')}><strong>{i===mine?'Tu':x.name}{x.extras?.run>=2?' 🔥'+x.extras.run:''}</strong>{!!x.extras?.title&&<small className="nameTitle">{titles[x.extras.title]?.[0]}</small>}<span>{x.idle?'In tribuna':x.out?(r.standings.findIndex(y=>y.name===x.name)+1)+'° · +'+r.standings.find(y=>y.name===x.name)?.points+' pt':x.count+(x.count===1?' carta':' carte')}{teamGame(r)?' · '+(r.teamNames?.[x.team]||'S'+(x.team+1)):''}</span></div>
 {show&&i!==mine&&<b className={'yell call'+x.extras?.call} key={r.sound}>ULTIMA!</b>}</div>})}
 </div>
 {mine>=0&&r.shout===mine&&time-r.sound<3000&&r.phase==='play'&&<b key={r.sound} className={'yell local call'+me?.extras?.call}>ULTIMA!</b>}
+ {me&&!me.idle&&r.phase==='play'&&<div className="reactDock" onKeyDown={e=>{if(e.key==='Escape')reveal(false)}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))reveal(false)}}>
+ <button aria-expanded={reactOpen} aria-label="Reazioni rapide" onClick={()=>reveal(!reactOpen)}>😊</button>
+ {reactOpen&&<div>{reactions.map(emoji=><button key={emoji} onMouseDown={e=>e.preventDefault()} onClick={()=>{reveal(false);send('react',{emoji})}}>{emoji}</button>)}</div>}</div>}
 <div className="matchinfo"><details className="moves" open><summary>💬 Mosse {r.startedAt&&['play','done'].includes(r.phase)&&<time className="matchClock" title="Durata partita" aria-label="Durata partita">⏱ {String(Math.floor(elapsed/60)).padStart(2,'0')}:{String(elapsed%60).padStart(2,'0')}</time>}</summary><div>{[...(r.history||[])].reverse().map((msg,i)=><p key={i}>{msg}</p>)}</div></details>
 
 {r.phase==='play'&&<div className={'turnbar'+(turn?' mine':'')}>
@@ -323,7 +370,7 @@ if(i===mine)return null;return <div role="button" tabIndex={0} aria-label={'Prof
 {me?.out&&!me.idle&&r.phase==='play'&&<div className="afterdraw">Hai finito · +{r.standings.find(x=>x.name===me.name)?.points} pt · Restano {r.players.filter(x=>!x.out).length}</div>}
 {turn&&me?.count===1&&special(r.hand[0]?.v)&&<div className="afterdraw">Non puoi chiudere con una speciale. Pesca.</div>}
 
- {me&&!me.out&&<><Back avatar={me.avatar}/>{speech(me.name,"ownSpeech")}<small className={(me.extras?.run>=2?'mycount streak frame':'mycount frame')+me.extras?.frame}>Tu {me.extras?.run>=2?'🔥'+me.extras.run:''} {me.extras?.title?'· '+titles[me.extras.title][0]:''} · {me.count} {me.count===1?'carta':'carte'} {teamGame(r)?'· '+(r.teamNames?.[me.team]||'S'+(me.team+1)):''} </small>
+ {me&&!me.out&&<><Back avatar={me.avatar}/>{liveEmoji(me)&&<span key={me.reaction.at} className="emojiPop ownPop">{me.reaction.emoji}</span>}{hit?.name===me.name&&<span key={hit.at} className="ouch ownOuch">😵</span>}{speech(me.name,"ownSpeech")}<small className={(me.extras?.run>=2?'mycount streak frame':'mycount frame')+me.extras?.frame}>Tu {me.extras?.run>=2?'🔥'+me.extras.run:''} {me.extras?.title?'· '+titles[me.extras.title][0]:''} · {me.count} {me.count===1?'carta':'carte'} {teamGame(r)?'· '+(r.teamNames?.[me.team]||'S'+(me.team+1)):''} </small>
 {turn&&batch.length>0&&<div className="afterdraw groupplay"><button onClick={()=>B([])}>×</button> Scegli in ordine <button onClick={()=>send('play',{k:0,j:batch[0],also:batch.slice(1)})}>Gioca ({batch.length})</button></div>}
 <div ref={rack} className={'hand rack '+(aid?'accessibleHand ':'')+(turn?'pulse ':'')+(me.count>=10?'stacked':'')} aria-label="Le tue carte">
 {splitHand(sortedHand(r.hand)).map((row,line)=><div className="tier" key={line} style={{'--n':row.length}}>
@@ -334,10 +381,11 @@ if(i===mine)return null;return <div role="button" tabIndex={0} aria-label={'Prof
 })}</div>)}</div><div className="handButtons">{turn&&r.mode==='Vendetta'&&r.debt>0&&!r.due&&<button className="passTurn" onClick={()=>send('revenge')}>↩ Restituisci +{r.debt}</button>}{turn&&r.drawn!=null&&!sel&&!batch.length&&!r.due&&<button className="passTurn" onClick={()=>send('pass')}>Passa →</button>}<button className="call"  disabled={!r.due||me.called} onClick={()=>send('call')}>ULTIMA!{r.due>0&&<small> {Math.max(0,Math.ceil((r.due-time)/1000))}s</small>}</button></div></>}
 {sel&&turn&&sel.color!=null&&<div className="palette" role="dialog" aria-label="Mani Scoperte"><div><strong>👁 Di chi vuoi mostrare le carte?</strong>{r.players.map((x,i)=>i!==mine&&!x.out&&<button key={x.name} onClick={()=>move(sel.j,0,sel.color,x.name)}>{x.name} · {x.count}</button>)}<button onClick={()=>S(null)}>Annulla</button></div></div>}
 {sel&&turn&&sel.color==null&&<div className="palette" role="dialog" aria-label="Scegli il colore"><div><strong>{powers[r.hand[sel.j]?.v]&&<>{r.hand[sel.j].v} · {powers[r.hand[sel.j].v][1]}<br/></>}Scegli il colore</strong>{colors.slice(0,5).map((c,i)=><button key={c} style={{borderColor:c}} onClick={()=>move(sel.j,0,i)}><i style={{background:c}}/>{names[i]}</button>)}<button onClick={()=>S(null)}>Annulla</button></div></div>}
-{r.phase==='done'&&<div className="victory"><Celebration type={r.players.find(x=>r.winners.includes(x.name)&&x.extras?.fx)?.extras.fx}/><label>{r.practice?'Allenamento · Nessun risultato salvato':'Fine mano'}</label> {r.standings?.length?<div className="places"><h2>Sopravvivenza</h2>{teamGame(r)&&<b>Vince {r.teamNames[r.players.find(x=>r.winners.includes(x.name)).team]}</b>}{r.standings.map(({name,points},j)=><div key={j}><b>{j+1}° {name}</b><span>{points?'+'+points+' pt':'Ha perso · 0 pt'}</span></div>)}</div>:<>{teamGame(r)&&<label>{r.teamNames?.[r.players.find(x=>r.winners.includes(x.name))?.team]}</label>}<h2>{r.winners.join(' e ')}</h2><strong data-text={r.winners.length>1?'HANNO VINTO!':'HA VINTO!'}>{r.winners.length>1?'HANNO VINTO!':'HA VINTO!'}</strong></>}<Report r={r}/>{r.reward&&<div className="earn">{r.reward.winterTokens>0&&<b>❄ +{r.reward.winterTokens} token</b>}{r.reward.base>0&&<b>+{r.reward.base} 🪙 Vittoria </b>}{r.reward.bonus>0&&<b>+{r.reward.bonus} 🪙 Sfide · {r.reward.completed.join(' · ')}</b>}</div>}{r.end?<p>Si riparte tra {left}s</p>:r.host&&<button className="main" onClick={()=>send('start')}>Rigioca</button>}{r.host&&<button className="changeMode" onClick={()=>send('newGame')}>Nuova partita · Cambia modalità</button>}</div>}</>}
+{r.phase==='done'&&<div className="victory"> {prefs.effects&&!prefs.lite&&<Celebration type={r.players.find(x=>r.winners.includes(x.name)&&x.extras?.fx)?.extras.fx}/>}
+ <div className="victors">{r.players.map((x,i)=>r.winners.includes(x.name)&&<VictoryPose key={x.name} avatar={x.avatar} index={i} type={x.extras?.fx} still={prefs.lite||!prefs.effects}/>)}</div><label>{r.practice?'Allenamento · Nessun risultato salvato':'Fine mano'}</label> {r.standings?.length?<div className="places"><h2>Sopravvivenza</h2>{teamGame(r)&&<b>Vince {r.teamNames[r.players.find(x=>r.winners.includes(x.name)).team]}</b>}{r.standings.map(({name,points},j)=><div key={j}><b>{j+1}° {name}</b><span>{points?'+'+points+' pt':'Ha perso · 0 pt'}</span></div>)}</div>:<>{teamGame(r)&&<label>{r.teamNames?.[r.players.find(x=>r.winners.includes(x.name))?.team]}</label>}<h2>{r.winners.join(' e ')}</h2><strong data-text={r.winners.length>1?'HANNO VINTO!':'HA VINTO!'}>{r.winners.length>1?'HANNO VINTO!':'HA VINTO!'}</strong></>}<Report r={r}/>{r.reward&&<div className="earn">{r.reward.winterTokens>0&&<b>❄ +{r.reward.winterTokens} token</b>}{r.reward.base>0&&<b>+{r.reward.base} 🪙 Vittoria </b>}{r.reward.bonus>0&&<b>+{r.reward.bonus} 🪙 Sfide · {r.reward.completed.join(' · ')}</b>}</div>}{r.end?<p>Si riparte tra {left}s</p>:r.host&&<button className="main" onClick={()=>send('start')}>Rigioca</button>}{r.host&&<button className="changeMode" onClick={()=>send('newGame')}>Nuova partita · Cambia modalità</button>}</div>}</>}
 </section><button className="mobile" aria-label={chat?"Chiudi chat":"Apri chat"} aria-expanded={chat} onMouseDown={e=>{if(chat)e.preventDefault()}} onClick={toggleChat}>💬{!!missed&&<span>{missed>99?"99+":missed}</span>}</button><aside ref={chatPanel} className={chat?'show':''}>{teamChat&&me?<><div className="chatTabs"><button aria-pressed={!globalTab} onClick={()=>switchChat(false)}>🔒 Squadra{unread==='team'?' •':''}</button><button aria-pressed={globalTab} onClick={()=>switchChat(true)}>Globale{unread==='global'?' •':''}</button></div><small>{globalTab?'Tutto il tavolo':r.teamNames?.[me.team]}</small></>:<h3>Chat globale</h3>}<div ref={log} className="log">{rows.map((s,i)=>s.divider?<div className="matchBreak" key={i}>Fine partita {s.divider}</div>:<p key={i} className={me?.name===s.name?'mymsg':''}><time>{s.sent!=null?new Date(s.sent).toLocaleTimeString('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'}):''}</time><strong style={{color:chatColors[s.color]}}>{s.name}</strong><br/>{s.msg}</p>)}</div>{me?<><div className="row">{['👏','😂','🔥','😭','😎'].map(x=><button key={x} onClick={()=>send('chat',{msg:x})}>{x}</button>)}</div><form onSubmit={e=>{e.preventDefault();if(msg.trim())send('chat',{msg});Q('')}}><input value={msg} maxLength={140} onChange={e=>Q(e.target.value)} placeholder={teamChat&&!globalTab?"Alla squadra…":"A tutti…"}/><button>➤</button></form></>:<p>Modalità spettatore</p>}</aside></div>}
-{modal&&<div className="veil" onClick={()=>D('')}><section key={modal} className={'panel dialogBody '+(modal==='Winter Pass'?'widePass':modal==='Guardaroba'?'wideStudio':collections.includes(modal)?'wideShop':'')} onClick={e=>e.stopPropagation()}><div className="dialogHead"><h2>{collections.includes(modal)?'Negozio':modal}</h2>{collections.includes(modal)&&<strong className="marketCoins">🪙 {h.account?.coins}</strong>}<button aria-label="Chiudi" onClick={()=>D('')}>×</button></div>
-{modal==='Impostazioni'?<>{r?.host&&n>1&&<><h3>Gestisci giocatori</h3>{r.players.map((x,i)=>i!==mine&&<div className="line" key={x.name}>{x.name}{kickButton(x,i)}</div>)}</>}<Settings prefs={prefs} set={savePrefs}/></>:modal==='Giocatore'?<Opponent player={opponent}/>:modal==='Winter Pass'?h.account&&<WinterPass h={h} open={D}/>:['Ruota giornaliera','Profilo','Stili'].includes(modal)?<Career key={modal} section={modal} h={h} send={send} open={D}/>:modal==='Animazioni di vittoria'?<><button className="tryGift" onClick={()=>D('Negozio')}>← Negozio classico</button><Club h={h} send={send} start={4}/></>:modal==='Le mie squadre'?<Club h={h} send={send} start={1}/>:modal==='Guardaroba'?h.account&&<Studio h={h} send={send} open={D}/>:collections.includes(modal)?<Market current={collections.indexOf(modal)} open={D} h={h} send={send}/>:modal==='Sfide'?<Store h={h} send={send} challenges/>:modal==='Regole'?<RuleBook/>:modal==='Classifica'?<>{ranks}{points==='pairs'&&<p>Vittorie a coppie · Solo partite tra persone.</p>}{points===true&&<><h3>I tuoi punti · {h.stats?.points||0} pt</h3><p>Primo posto +3 · Altri classificati +1 · Ultimo 0</p></>}<Rank rows={points==='pairs'?h.teams:points?h.survival:h.rank}/></>: h.rooms?.length?h.rooms.map(x=><div key={x.id}><p>{x.name} · {x.mode} · {x.count}/{x.max}</p>{x.phase==='wait'&&<button onClick={()=>send('join',{id:x.id})}>Entra</button>}<button onClick={()=>send('watch',{id:x.id})}>Osserva</button></div>):'Nessuna stanza aperta.'}</section></div>}
+{modal&&<div className="veil" onClick={()=>D('')}><section key={modal} className={'panel dialogBody '+(modal==='Hall of Shame'?'miniShame':modal==='Winter Pass'?'widePass':modal==='Guardaroba'?'wideStudio':collections.includes(modal)?'wideShop':'')} onClick={e=>e.stopPropagation()}><div className="dialogHead"><h2>{collections.includes(modal)?'Negozio':modal}</h2>{collections.includes(modal)&&<strong className="marketCoins">🪙 {h.account?.coins}</strong>}<button aria-label="Chiudi" onClick={()=>D('')}>×</button></div>
+{modal==='Impostazioni'?<>{r?.host&&n>1&&<><h3>Gestisci giocatori</h3>{r.players.map((x,i)=>i!==mine&&<div className="line" key={x.name}>{x.name}{kickButton(x,i)}</div>)}</>}<Settings prefs={prefs} set={savePrefs}/></>:modal==='Giocatore'?<Opponent player={opponent}/>:modal==='Winter Pass'?h.account&&<WinterPass h={h} open={D}/>:['Hall of Shame','Ruota giornaliera','Profilo','Stili'].includes(modal)?<Career key={modal} section={modal} h={h} send={send} open={D}/>:modal==='Animazioni di vittoria'?<><button className="tryGift" onClick={()=>D('Negozio')}>← Negozio classico</button><Club h={h} send={send} start={4}/></>:modal==='Le mie squadre'?<Club h={h} send={send} start={1}/>:modal==='Guardaroba'?h.account&&<Studio h={h} send={send} open={D}/>:collections.includes(modal)?<Market current={collections.indexOf(modal)} open={D} h={h} send={send}/>:modal==='Sfide'?<Store h={h} send={send} challenges/>:modal==='Regole'?<RuleBook/>:modal==='Classifica'?<>{ranks}{points==='pairs'&&<p>Vittorie a coppie · Solo partite tra persone.</p>}{points===true&&<><h3>I tuoi punti · {h.stats?.points||0} pt</h3><p>Primo posto +3 · Altri classificati +1 · Ultimo 0</p></>}<Rank rows={points==='pairs'?h.teams:points?h.survival:h.rank}/></>: h.rooms?.length?h.rooms.map(x=><div key={x.id}><p>{x.name} · {x.mode} · {x.count}/{x.max}</p>{x.phase==='wait'&&<button onClick={()=>send('join',{id:x.id})}>Entra</button>}<button onClick={()=>send('watch',{id:x.id})}>Osserva</button></div>):'Nessuna stanza aperta.'}</section></div>}
 {err&&<div className="toast">{err}</div>}</>}
 
 function RuleBook(){

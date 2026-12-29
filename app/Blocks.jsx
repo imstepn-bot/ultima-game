@@ -120,9 +120,19 @@ const Model=memo(function Model({ornament,item,back=false,playing=false}){
  return <g className="mobFigure" aria-label={item.name} transform={back?'translate(6 -7) scale(.92)':playing?'translate(4 -4) scale(.97)':item.index===2?'translate(28 43) scale(.74)':undefined} stroke="none" style={{filter:'drop-shadow(0 3px 2px #10071f55)'}}>
  <Body body={item} arms={item} legs={item} back={back}/>
  <g className="mobNod"><Head item={item} back={back}/><Ornament item={ornament} back={back}/></g>
- {playing&&twin(box(52,171,24,20,palette(item)[0],4))}
+
  </g>
 })
+export function BlockHands({item,count,back=false}){
+ const [skin,sleeve]=palette(item)
+ const offset=back?0:Math.min(16,Math.max(0,count-1)*4)
+ return <g stroke="none" className="blockGrip">{[0,1].map(side=><g key={side} transform={side?'translate(220 0) scale(-1 1)':''}>
+ {back?<g>{box(37,130,31,24,sleeve,4)}{box(26,118,22,22,skin,4)}{tile(30,113,7,9,skin)}{tile(40,114,6,9,skin)}</g>:<g transform={'translate('+(-offset)+' 0)'}>
+ {box(60,166,15,28,sleeve,4)}{box(60,181,25,18,sleeve,4)}{box(77,169,22,24,skin,4)}
+ {box(75,163,10,14,skin,3)}
+ {[0,1,2].map(j=><g key={j}>{tile(88,169+j*7,16-j*2,7,tone(skin,-30))}{tile(88,169+j*7,15-j*2,5,tone(skin,18))}</g>)}
+ </g>}</g>)}</g>
+}
 export default Model
 export function CreatureShop({w,send,gender,busy,B,owned,O,group,W,customize}){
  const [side,S]=useState(0)

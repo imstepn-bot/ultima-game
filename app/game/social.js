@@ -5,6 +5,16 @@ export function inviteAllowed(room,me,peer){
 export async function social(q,me,b){
  const {op,peer}=b
  const error=error=>({error})
+ if(op==='profile'){
+  if(typeof peer!=='string')return error('Scegli un amico')
+  const x=await q(`select a.display,a.avatar,a.wallet->'gear' as gear,a.wallet->'extras'->>'title' as title,
+   a.wallet->'records'->>'run' as run,a.wallet->'records'->>'streak' as streak,a.wallet->'career'->>'mvp' as mvp,
+   (select count(*) from results where player=a.id) games,(select coalesce(sum(win),0) from results where player=a.id) wins
+   from accounts a where a.id=? and exists(select 1 from friendships where accepted and
+   ((sender=? and recipient=a.id) or (recipient=? and sender=a.id)))`,peer,me,me).first()
+  if(!x)return error('Profilo disponibile solo tra amici')
+  return {profile:{name:x.display,avatar:dress(JSON.parse(x.avatar),x.gear||{}),title:+x.title||0,games:+x.games,wins:+x.wins,run:+x.run||0,streak:+x.streak||0,mvp:+x.mvp||0}}
+ }
  if(op==='request'){
   const name=typeof b.username==='string'?b.username.trim().toLowerCase():''
   if(!name||name.length>32)return error('Inserisci il nome utente')

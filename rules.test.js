@@ -1382,3 +1382,29 @@ test('Il ritiro degli obiettivi conserva le monete già accreditate',()=>{
  assert.equal(w.coins,2535)
  assert.equal(wallet(w).coins,2535)
 })
+test('Reazioni · solo giocatori, pausa tra invii, turno invariato',()=>{
+ const r=room(),x=r.p[1],before=[r.seq,r.turn,r.end,x.hand.length]
+ const react=(key,emoji,t)=>step(r,{a:'react',emoji},key,t)
+ assert.throws(()=>react('spectator','🔥',1))
+ assert.throws(()=>react(x.key,'test',1))
+ assert.ok(react(x.key,'🔥',10))
+ assert.throws(()=>react(x.key,'😱',500))
+ assert.ok(react(x.key,'😱',2210))
+ assert.equal(x.reaction.emoji,'😱')
+ assert.deepEqual([r.seq,r.turn,r.end,x.hand.length],before)
+})
+test('Il profilo amico richiede amicizia accettata e non espone il portafoglio',async()=>{
+ const get=row=>social((sql,...args)=>{
+  assert.match(sql,/friendships where accepted/);assert.deepEqual(args,['b','a','a'])
+  return {first:async()=>row}
+ },'a',{op:'profile',peer:'b'})
+ assert.match((await get(null)).error,/amici/)
+ const {profile}=await get({avatar:'[0,1,1,0]',display:'Ada',wins:'2',games:'4',title:'1',coins:600})
+ assert.equal(profile.title,1);assert.equal(profile.games,4);assert.equal(profile.coins,undefined)
+})
+test('Penalità e pescata hanno un segnale anche per il +2',()=>{
+ const r=room('Classica')
+ r.p[0].hand=[c('+2'),c('3')];r.p[1].hand=[c('5'),c('6')];r.piles=[[c('1')]]
+ play(r)
+ assert.equal(r.pickup.count,2);assert.equal(r.impact.name,r.p[1].name)
+})

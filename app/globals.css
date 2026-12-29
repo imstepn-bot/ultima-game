@@ -873,12 +873,6 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
 .manual .filters button{flex:auto}
 .manual article{align-items:flex-start}
 .manual article p{margin:4px 0 0;color:#f8f3ff;font-size:16px;line-height:1.5;text-align:left}
-.shameGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
-.shameGrid article:first-child{grid-column:1/-1}
-.shameGrid article small{display:block;color:#ede2ff;margin:3px 0 10px;font-size:13px}
-.shameGrid article>div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #fff2;font-size:14px;overflow-wrap:anywhere}
-.shameGrid article>div:first-of-type{font-weight:900;color:#ffe291;font-size:16px}
-.shameGrid b{border-radius:16px;background:#ffffff12;padding:3px 9px}
 .playHub nav{grid-template-columns:1fr 1.55fr 1fr}
 .doll .stage{width:100%;aspect-ratio:1;box-sizing:border-box;grid-template: minmax(0,1fr) / minmax(0,1fr)}
 .doll .stage :is(.toon,.backview){height:100%;width:100%;min-height:0}
@@ -898,3 +892,54 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
  .manual i{flex-basis:36px;font-size:19px}
  .playHub nav button{font-size:13px}
 }
+
+.dialogBody.miniShame{width:min(440px,95vw);max-height: min(78dvh,560px);overflow:auto;overscroll-behavior:contain}
+.shameCompact>div[role=group]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.shameCompact button{font-size:13px;min-height:37px;padding:6px 3px;border-radius:12px}
+.shameCompact button:first-child{grid-column:span 2}
+.shameCompact button[aria-pressed=true]{background:linear-gradient(110deg,#ffdc80,#ffb76f);color:#281038}
+.shameCompact h3{margin:13px 0 7px;font-size:15px;text-align:center;color:#e4d7ff}
+.shameRow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;padding:7px 10px;font-size:14px;align-items:center;text-align:left;border-top:1px solid #ffffff1a}
+.shameRow b{overflow-wrap:anywhere}
+.shameRow strong{color:#91f5e1}
+.shameCompact h3+.shameRow{background:linear-gradient(110deg,#ffc94226,#ffab5307);border-radius:11px;color:#ffe68b}
+.friends .friendProfile{display:flex;flex:1;align-items:center;gap:8px;min-width:0;background:none;text-align:left;padding:3px;border:none}
+.friendProfile small{display:block;color:#dbcbff}
+.friends .numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.friends .numbers>div{display:grid;background:#ffffff0b;border-radius:12px;font-size:12px}
+.friends .numbers b{font-size:20px;color:#ffe18c}
+.ultimaNight:after{content:'';position:fixed;inset:0;pointer-events:none;z-index:2147483646;background:#0a092b2b}
+.ultimaNight body{background:#0d0b20}
+.ultimaNight :is(.panel,.layout aside){background:#191432;box-shadow:none}
+.ultimaNight :is(.scene,.festiveArt,.celebrate,.power){filter:saturate(.7) brightness(.8)}
+.ultimaNight :is(.celebrate,.power,.heavyHit){opacity:.58}
+.ultimaNight :is(.actor,.stage,.victory strong,.plate,.yell){text-shadow:none;filter:none;box-shadow:none}
+.ultimaNight :is(.mobNod,.skinHead,.skinChest,.eyeMotion,.actor,.emojiPop,.victoryPose,.celebrate i){animation-duration:0s!important}
+.reactDock{position:absolute;top:10px;right:9px;z-index:11;pointer-events:auto}
+.reactDock button{width:42px;height:42px;border-radius:50%;font-size:22px;padding:0;display:grid;place-items:center;background:#281353ed;border:1px solid #aa85dd}
+.reactDock>div{position:absolute;right:0;top:46px;display:grid;grid-template-columns:repeat(4,42px);gap:5px;padding:8px;background:#1a0e37fa;border-radius:20px;border:1px solid #ac8de3;box-shadow:0 6px 22px #11072399}
+.reactDock button:active{background:#8856cb}
+.emojiPop,.ouch{position:absolute;pointer-events:none;left:79%;top:12%;font-size:clamp(23px,5cqw,42px);line-height:1;z-index:6;animation:emojiRise 2.1s ease both;filter:drop-shadow(0 3px 4px #18052a)}
+.ouch{font-size:clamp(18px,4cqw,34px);left:0;top:30%}
+.ownPop,.ownOuch{top:auto;bottom:5%;left:33%}
+.ownOuch{left:60%}
+.actor.recoiling>.toon{animation:ouchShake .55s ease-out}
+.actor.recoiling .eyeMotion{animation:surprise .7s ease-out}
+@keyframes surprise{20%{transform:scale(1.17)}55%{transform:scaleY(.18)}80%{transform:scale(1.12)}}
+@keyframes ouchShake{25%{rotate:-9deg;translate:0 -7%}55%{rotate:6deg}75%{rotate:-3deg}}
+@keyframes emojiRise{0%{scale:.35;opacity:0}16%{scale:1.28;opacity:1}28%{scale:1}75%{translate:0 -26%;opacity:1}100%{translate:0 -85%;opacity:0}}
+.victors{display:flex;justify-content:center;gap:3px;pointer-events:none}
+.victoryPose{position:relative;width:clamp(55px,min(18vw,11dvh),108px);animation:salute 1.65s ease-in-out 2;transform-origin:center bottom}
+.victoryPose .toon{width:100%;height:auto;display:block}
+.victoryPose span{position:absolute;right:-4%;top:5%;font-size:24px;filter:drop-shadow(0 2px 6px #542e7d)}
+.showFx .victoryPose{width:76px;margin-top:12px}
+.showFx>b{z-index:1}
+@keyframes salute{0%,100%{transform:none}20%{transform:scale(1.05,.93)}42%,64%{transform:translateY(var(--lift)) rotate(var(--tilt)) scale(1.07)}82%{transform:scale(.97,1.04)}}
+.victoryPose.still,.liteBoard .emojiPop,.noEffects .emojiPop,.ultimaNight .emojiPop,.ultimaNight .ouch,.ultimaNight .actor.recoiling>.toon{animation:none!important}
+@media(prefers-reduced-motion:reduce){.victoryPose,.emojiPop,.ouch,.actor.recoiling>.toon,.actor.recoiling .eyeMotion{animation:none!important}}
+.ultimaNight .victoryPose{animation:none!important;transform:rotate(var(--tilt))}
+.ultimaNight .celebrate{display:none}
+.ultimaNight .actor.recoiling .eyeMotion{animation:none}
+.ultimaNight .frostPass,.ultimaNight .main{filter:brightness(.88)}
+.actor .emojiPop{left:58%;top:20%}
+.packed .actor .emojiPop{left:42%}
