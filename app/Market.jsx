@@ -1,5 +1,6 @@
+import {ebIcon} from './Ebrelin'
 import {useState} from 'react'
-import {visibleMobs,catalog,dress,previewHair,equipment,ornaments,racingTeams,putOn,heroes,hunters,kitties,kittySets,heroSets} from './shop'
+import {visibleMobs,catalog,dress,previewHair,equipment,ornaments,racingTeams,putOn,ebrelin,heroes,hunters,kitties,kittySets,heroSets} from './shop'
 import {wear} from './creatures'
 import {wardrobe,styles} from './look'
 import Player from './Player'
@@ -8,7 +9,7 @@ import {sprite as hunterIcon} from './HunterArt'
 import {sprite as kittyIcon} from './KittyArt'
 import {heroSprite} from './Eternia'
 
-export const collections=['Negozio','Skin Minecraft','Formula 1','Hunter × Hunter','Hello Kitty','He-Man']
+export const collections=['Negozio','Skin Minecraft','Formula 1','Hunter × Hunter','Hello Kitty','He-Man','Ebrelin']
 const labels=['Classici','Minecraft',...collections.slice(2)]
 export function Collections({open,current}){
  return <div className="collectionGrid">{labels.map((name,i)=><button key={name} aria-pressed={current===i} onClick={()=>open(collections[i])}>{name}</button>)}</div>
@@ -24,14 +25,14 @@ export default function Market({h,send,open,current}){
  if(!w)return <p>Caricamento…</p>
  const g=current?both[4]:gender,base=both[4]===g?both:both.slice(10)
  const active=w.gear[g+'-4'],skin=active?.startsWith('mob-'),mod=current>=3
- const groups=[['Accessori','Tinte','Abiti','Tagli'],['Tutte','Animali','Mostri','Boss','Mob ostili','Equipaggiamento',...(skin?['Testa skin']:[])],['Scuderie'],['Gon','Killua','Kurapika','Hisoka'],kittySets,heroSets][current]
+ const groups=[['Accessori','Tinte','Abiti','Tagli'],['Tutte','Animali','Mostri','Boss','Mob ostili','Equipaggiamento',...(skin?['Testa skin']:[])],['Scuderie'],['Gon','Killua','Kurapika','Hisoka'],kittySets,heroSets,['Tutti','Cappello','Viso','Busto']][current]
  const t=tab<groups.length?tab:0
- const sets=[hunters,kitties,heroes][current-3]
- const items=mod?sets.filter(x=>x.hero===t):current===2?racingTeams:current===1?
+ const sets=[hunters,kitties,heroes,ebrelin][current-3]
+ const items=current===6?sets.filter(x=>!t||x.piece===[null,1,0,2][t]):mod?sets.filter(x=>x.hero===t):current===2?racingTeams:current===1?
  t===6?ornaments(g,w):t===5?equipment:visibleMobs(w.owned,active).filter(x=>!t||x.group===t-1):
  catalog.filter(x=>basic(x,g)&&x.slot===t)
  const owned=x=>x.classic||w.owned.includes(x.id)
- const title=x=>mod?(current===3&&x.piece===1?"Capelli":pieces[x.piece]):x.name
+ const title=x=>x.ebrelin?x.name.split(' · ')[1]:mod?(current===3&&x.piece===1?"Capelli":pieces[x.piece]):x.name
  const shown=items.filter(x=>(title(x)+' '+x.name).toLowerCase().includes(query.trim().toLowerCase())&&
  (!filter||(filter==='mine'?owned(x):!owned(x)&&(filter==='new'||x.price<=w.coins))))
  if(sort)shown.sort((a,b)=>sort==='az'?title(a).localeCompare(title(b),'it'):sort==='up'?a.price-b.price:b.price-a.price)
@@ -42,7 +43,7 @@ export default function Market({h,send,open,current}){
  function preview(x,mob){
   let gear=mob?w.gear:wear(w.gear,g,null)
   if(x.creature)return dress(base,wear(w.gear,g,x.id))
-  for(const part of mod&&full?items:[x])gear=putOn(gear,g,part,mob)
+  for(const part of mod&&full?(x.ebrelin?sets:items):[x])gear=putOn(gear,g,part,mob)
   if(hair){
    for(const k of [29,30,33,8,11])delete gear[g+'-'+k]
    return previewHair(base,gear,t===1?sample:x.id,t===1?x.id:sample,hide)
@@ -77,7 +78,7 @@ export default function Market({h,send,open,current}){
  return <article key={x.id}>
  <button className="marketPic" aria-label={'Dettagli '+x.name} onClick={()=>{I({x,a,mob});R('');if(!x.classic)send('recipients')}}>
  {mirror(a,side)}
- {mod&&x.piece<3&&<img alt="" src={[hunterIcon,kittyIcon,heroSprite][current-3](x)}/>}
+ {mod&&x.piece<3&&<img alt="" src={[hunterIcon,kittyIcon,heroSprite,ebIcon][current-3](x)}/>}
  <span aria-hidden="true">⤢</span></button>
  <b>{title(x)}</b>
  <small>{on?'✓ Indossato':has?'✓ Posseduto':x.price>=500?'Epico':x.price>=250||mod?'Raro':'Comune'}</small>

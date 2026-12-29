@@ -4,12 +4,12 @@ export function CardHands({body,face,skin,count,coat,g,outfit,suit}){
  const fabric=body?null:winterFabric(suit)
  const i=body?.hero
  const tones=['#ffab70','#75aaff','#ffbb94']
- const skinTone=body?.eternia?tones[i]:face?.eternia?tones[face.hero]:face?.kitty?'#fffafa':face?['#ffceab','#ffdeca','#ffdbc4','#ffe1d8'][face.hero]:skin
+ const skinTone=body?.ebrelin||face?.ebrelin?'#ffb679':body?.eternia?tones[i]:face?.eternia?tones[face.hero]:face?.kitty?'#fffafa':face?['#ffceab','#ffdeca','#ffdbc4','#ffe1d8'][face.hero]:skin
  const ink=trimColor(coat)
  const bare=g?[0,4].includes(outfit):[3,5].includes(outfit)
  const contrasting=g?outfit===6:[1,6,8].includes(outfit)
- const sleeve=body?.eternia?tones[i]:body?.kitty?['#fff5ed','#ffa7c5','#64388d'][i]:fabric?fabric[0]:body?['#488f22','#5c3687','#f7f3ff',skinTone][i]:bare?skinTone:contrasting?ink:coat
- const trim=body?.eternia?['#adbde4','#582e99','#ffc034'][i]:body?.kitty?['#ee2348','#fff3ed','#ffdf91'][i]:fabric?fabric[3]:body?['#ed5429','#321b50','#f8c831',null][i]:bare?null:contrasting?coat:outfit===12?'#ffc949':ink
+ const sleeve=body?.ebrelin?skinTone:body?.eternia?tones[i]:body?.kitty?['#fff5ed','#ffa7c5','#64388d'][i]:fabric?fabric[0]:body?['#488f22','#5c3687','#f7f3ff',skinTone][i]:bare?skinTone:contrasting?ink:coat
+ const trim=body?.ebrelin?null:body?.eternia?['#adbde4','#582e99','#ffc034'][i]:body?.kitty?['#ee2348','#fff3ed','#ffdf91'][i]:fabric?fabric[3]:body?['#ed5429','#321b50','#f8c831',null][i]:bare?null:contrasting?coat:outfit===12?'#ffc949':ink
  // Follow the outer edge of the card fan at finger height.
  const angle=Math.min(36,(count-1)*7)*Math.PI/180
  const wrist=110-26*Math.cos(angle)-53*Math.sin(angle)-9-Math.max(0,8-(count-1)*4)

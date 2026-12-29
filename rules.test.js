@@ -1347,3 +1347,22 @@ test('Chat mobile · tastiera, rotazione, zoom e chiusura',()=>{
  view.dispatchEvent(new Event('resize'))
  assert.equal(vars.size,0)
 })
+
+import {ebrelin} from './app/shop.js'
+test('Ebrelin · acquisto, combinazione, cambio avatar e rimozione dei singoli pezzi',()=>{
+ const w=wallet({coins:450})
+ for(const x of ebrelin){
+  assert.throws(()=>change(w,{a:'equip',item:x.id,gender:0}))
+  change(w,{a:'buy',item:x.id,gender:0})
+  change(w,{a:'equip',item:x.id,gender:1})
+ }
+ assert.equal(w.coins,0)
+ for(const g of [0,1]){
+  const avatar=dress([1,0,1,0,g,0,0,0,0,0],w.gear)
+  for(const x of ebrelin)assert.equal(equipped(avatar,x.slot),x)
+  change(w,{a:'remove',item:ebrelin[1].id,gender:g})
+  assert(!w.gear[g+'-30'])
+  assert.equal(w.gear[g+'-29'],ebrelin[0].id)
+  assert.equal(w.gear[g+'-31'],ebrelin[2].id)
+ }
+})

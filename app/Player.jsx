@@ -70,7 +70,7 @@ return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 {!hxFace&&special&&<g fill={g?'#fffaff':'#8cffff'} stroke="none">{[82,138].map(x=><path key={x} transform={'translate('+x+' 96)'} d="M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z"/>)}</g>}
 {equipped(avatar,16)&&<Arm/>}
 {!hxFace?.kitty&&<>{!hxHair&&!fitted&&equipped(avatar,3)?.winter&&<g fill="none" strokeWidth="4" stroke={equipped(avatar,3).level===17?'#ff7b12':'#fff9'}><path d={equipped(avatar,3).level===1?'M46 57L60 45L64 53L80 41':equipped(avatar,3).level===17?'M56 40L68 28L79 38L90 21L101 33L117 20L131 31L148 23':'M64 42L84 31M96 35L114 24'}/></g>}
- {g===1&&!helmet&&<Earrings avatar={avatar}/>}{helmet&&<Helmet/>}{glasses&&<Glasses/>}{!helmet&&!glasses&&(hat?<Accessories item={hat}/>:<Extras g={g} a={a}/>)}</>}{kittyHead&&<Piece item={kittyHead}/>}
+ {g===1&&!helmet&&<Earrings avatar={avatar}/>}{helmet&&<Helmet/>}{glasses&&<Glasses/>}{!helmet&&!glasses&&!hxHair?.ebrelin&&(hat?<Accessories item={hat}/>:<Extras g={g} a={a}/>)}</>}{kittyHead&&<Piece item={kittyHead}/>}
 </g>{hxEffect&&<Piece item={hxEffect}/>}<Aura item={!hxEffect&&equipped(avatar,14)}/></g>}
 {!portrait&&count>0&&<g className={!mob&&(hxFace||hxHair||kittyHead||hxBody||hxEffect)?"skinGrip":undefined} key={count}>{Array.from({length:count},(_,j)=><g key={j} transform={'rotate('+((j-(count-1)/2)*Math.min(14,72/Math.max(1,count-1)))+' 110 225)'}><rect x="84" y="123" width="52" height="76" rx="6" fill="white"/><rect x="87" y="126" width="46" height="70" rx="4" fill={backs[0][1]} stroke="none"/><text x="110" y="172" textAnchor="middle" fontSize="30" fill={backs[0][2]} stroke="none">{backs[0][3]}</text></g>)}
 {mob?.racing&&<Gloves item={mob} count={count}/>}

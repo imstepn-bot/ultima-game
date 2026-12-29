@@ -42,12 +42,12 @@ export function Studio({h,send,open}){
  const selected=field===9?eyeColor(v[9]):v[field]
  const basics=field>=17?[{id:null,slot,name:"Nessuno",detail:true},...catalog.filter(x=>x.detail&&x.slot===slot)]:(driver&&field===5?styles[g][5].slice(0,3):palette||styles[g][field]).map((name,i)=>({name,i,base:true,slot}))
  const earned=catalog.filter(x=>x.g===g&&(x.winter||x.wheel)&&w.owned.includes(x.id))
- const extras=catalog.filter(x=>w.owned.includes(x.id)&&(x.eternia||x.kitty||x.g===g||x.mc||x.slot===32)&&
-  (field===3?[0,8,11,16,33].includes(x.slot)&&(!gear[g+'-4']||fits(x,g,12)):[14,32].includes(x.slot)))
+ const extras=catalog.filter(x=>w.owned.includes(x.id)&&(x.ebrelin||x.eternia||x.kitty||x.g===g||x.mc||x.slot===32)&&
+  (field===3?([0,8,11,16,33].includes(x.slot)||x.ebrelin&&x.slot===30)&&(!gear[g+'-4']||fits(x,g,12)):[14,32].includes(x.slot)))
  const dyes=purchasedDyes(w.owned,g)
  const base=field===3||field===10?[...basics,...extras]:[...(field===1?dyes:[]),...earned.filter(x=>field===9?x.slot===13:field!==2&&slot!=null&&slot===x.slot),...basics]
  const visible=visibleMobs(w.owned,gear[g+'-4'])
- const mine=catalog.filter(x=>(!x.id.startsWith('mob-')||visible.includes(x))&&(x.eternia||x.kitty||x.hunter||x.mc||x.creature||x.g===g)&&closetGroup(x,w.owned)==='Acquistati')
+ const mine=catalog.filter(x=>(!x.id.startsWith('mob-')||visible.includes(x))&&(x.ebrelin||x.eternia||x.kitty||x.hunter||x.mc||x.creature||x.g===g)&&closetGroup(x,w.owned)==='Acquistati')
  const lists={Base:base,Acquistati:mine.filter(x=>!x.creature&&!x.wheel),'Winter Pass':earned.filter(x=>x.winter),Skin:mine.filter(x=>x.creature)}
  const skin=gear[g+'-4']?.startsWith('mob-')&&gear[g+'-4']
  const items=filter==='Skin'&&heads&&skin?ornaments(g,w).filter(x=>x.classic||w.owned.includes(x.id)):lists[filter]
