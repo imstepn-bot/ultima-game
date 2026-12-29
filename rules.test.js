@@ -1235,3 +1235,46 @@ test('Coppie manuali · formazioni a scelta prima dei nomi',()=>{
   assert(r.p.every((x,j)=>x.team===r.p[(j+n/2)%n].team))
  }
 })
+
+for(const choice of ['Classica','Veloce','Sopravvivenza','HARD','Random','Vendetta','HARD Extreme','Pandemonio']){
+ test(choice+' · formato indipendente 2 vs 2 e 3 vs 3',()=>{
+  for(const format of [2,3])for(const manual of [true,false]){
+   const r={host:'a',choice:'Classica',max:8,p:[],phase:'wait',chat:[]}
+   const act=(a,b={},key='a')=>step(r,{a,seq:r.seq,...b},key,5)
+   act('join',{name:'a'})
+   act('teamSetup',{format,manual})
+   act('setMode',{mode:choice})
+   assert.equal(r.max,format*2)
+   assert.throws(()=>act('start'))
+   for(const key of 'bcdef'.slice(0,r.max-1))act('join',{name:key},key)
+   act('start')
+   assert.equal(r.phase,'teams')
+   assert.equal(r.picking,manual)
+   if(manual){
+    act('pickTeam',{target:'a',team:1})
+    act('fillTeams');act('confirmTeams')
+   }
+   const first=r.p[0].team
+   act('renameTeam',{team:first,label:'Blu'})
+   act('deal')
+   assert.equal(r.phase,'play')
+   assert.notEqual(r.mode,'Squadre')
+   if(choice!=='Random')assert.equal(r.mode,choice)
+   assert.equal(r.end-r.started,r.mode==='Veloce'?5000:10000)
+   assert(r.p.every((x,j)=>x.team!==r.p[(j+1)%r.max].team))
+   const deck=[...r.deck,...r.p.flatMap(x=>x.hand),...r.piles.flat()]
+   assert.equal(deck.some(x=>x.v==='+10'),['HARD','HARD Extreme','Pandemonio'].includes(r.mode))
+   assert.equal(deck.some(x=>x.v==='Terremoto'),r.mode==='Pandemonio')
+   act('chat',{channel:'team',msg:'ok'})
+   assert.equal(r.p.filter(x=>chatFor(r,x).length).length,format)
+   const turns=r.mode==='Sopravvivenza'?r.max-1:1
+   for(let j=0;j<turns;j++){
+    r.p[r.turn].hand=[c('2')];r.piles=[[c('2')]];play(r)
+   }
+   assert.equal(r.phase,'done')
+   assert.equal(r.winners.length,format)
+   assert(r.p.every(x=>r.winners.includes(x.name)===(x.team===first)))
+   act('start');assert.equal(r.phase,'play');assert.equal(r.teamNames[first],'Blu')
+  }
+ })
+}

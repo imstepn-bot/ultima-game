@@ -40,3 +40,9 @@ export function sortedHand(hand){
  return cards.sort((a,b)=>a.c-b.c||values.indexOf(a.v)-values.indexOf(b.v))
 }
 export const clothColors=['','#116758','#194694','#80284f','#503199','#25344a','#9a421b']
+
+export const teamGame=r=>!!r&&(r.format===2||r.format===3||r.mode==='Squadre'||teamChoice(r.choice))
+export function formatTitle(r){
+ const name=r.choice==='HARD a coppie'?'HARD':r.choice==='Squadre'?'Classica':r.choice==='Random'&&r.mode&&r.mode!=='Squadre'?r.mode:r.choice
+ return name+(teamGame(r)?r.trios?' · 3 vs 3':r.format===2?' · 2 vs 2':' · Coppie':'')
+}

@@ -53,11 +53,11 @@ export default memo(function TableFX({r,mine,colors,seconds}){
  const tone=colors[top.color??top.c]
  const e=r.last
  const show=e?.seq===r.seq&&e.at&&r.now-e.at<1550
- const team=r.mode==='Squadre'&&r.players.findIndex((p,i)=>i!==r.turn&&p.team===r.players[r.turn].team)
+ const team=r.teamNames?r.players.map((_,i)=>i).filter(i=>r.players[i].team===r.players[r.turn].team):[]
  return <div aria-hidden="true" className={'tableFX'+(r.frozen?' icy':'')+(seconds<=2?' hurry':'')} style={{'--accent':r.frozen?'#86efff':accent,'--play':powers[top.v]?.[2]||tone}}>
  <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
  <ellipse cx="500" cy="505" rx="310" ry="199" stroke="var(--accent)" strokeWidth="3" strokeDasharray={mode==='Veloce'?'54 18':mode.startsWith('HARD')?'4 9 23 9':'2 14'} strokeLinecap="round" fill="none" className="fxOrbit" style={{animationDirection:r.dir===1?'normal':'reverse',animationDuration:mode==='Veloce'?'3s':'12s'}}/>
- {team>=0&&team!==false&&[r.turn,team].map(i=><path key={i} transform={'translate('+at(i).join(' ')+')'} d="M-68 46L-40 68H40L68 46" stroke="var(--accent)" opacity=".8" fill="none" strokeWidth="6"/>)}
+ {team.map(i=><path key={i} transform={'translate('+at(i).join(' ')+')'} d="M-68 46L-40 68H40L68 46" stroke="var(--accent)" opacity=".8" fill="none" strokeWidth="6"/>)}
  <g key={r.turn} transform={'translate('+x+' '+y+')'}><ellipse className="fxFocus" rx="88" ry="77" fill="none" strokeWidth="5" strokeDasharray="93 37"/></g>
  </svg>
  {r.frozen>0&&[0,1,2,3,4,5].map(j=><i key={j} className="fxSnow" style={{left:10+j*16+'%',animationDelay:-j*.7+'s'}}>❄</i>)}
