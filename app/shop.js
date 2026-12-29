@@ -95,7 +95,7 @@ export function fits(x,g,i){
 export function putOn(gear,g,item,mob){
  const next={...gear}
  if(!mob){
-  const conflict={0:30,8:30,3:30,2:31,9:31,13:29}
+  const conflict={0:30,8:30,3:30,2:31,9:31,13:29,14:32,32:14}
   if(conflict[item.slot])delete next[g+'-'+conflict[item.slot]]
   if(item.slot===30){delete next[g+'-0'];delete next[g+'-8']}
  }
@@ -151,9 +151,10 @@ export function purchasedDyes(owned,g){
  return catalog.filter(x=>x.g===g&&x.slot===1&&!x.winter&&!x.wheel&&!x.level&&owned.includes(x.id))
 }
 
-export const hunterParts=['Viso','Capelli','Busto','Accessori']
+export const hunterEffects=['Aura selvaggia','Scarica elettrica','Eclissi scarlatta','Illusione rosa']
+export const hunterParts=['Viso','Capelli','Busto','Effetti']
 slots.push(...hunterParts.map(part=>'H×H · '+part))
 export const hunters=['Gon','Killua','Kurapika','Hisoka'].flatMap((name,hero)=>hunterParts.map((part,piece)=>({
- id:'hunter-'+hero+'-'+piece,hunter:true,hero,piece,slot:29+piece,name:name+' · '+part,price:[150,200,175,100][piece]
+ id:'hunter-'+hero+'-'+piece,hunter:true,hero,piece,slot:29+piece,name:name+' · '+(piece===3?hunterEffects[hero]:part),price:[150,200,175,100][piece]
 })))
 catalog.push(...hunters)

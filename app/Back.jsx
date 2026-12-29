@@ -11,7 +11,7 @@ import Accessories from './Accessories'
 import {equipped} from './shop'
 import {trimColor,hairs,shirts,tones,full,coversHair} from './look'
 export default function Back({avatar,preview=false}){
-const [hxFace,hxHair,hxBody,hxProp]=[29,30,31,32].map(k=>equipped(avatar,k))
+const [hxFace,hxHair,hxBody,hxEffect]=[29,30,31,32].map(k=>equipped(avatar,k))
 let [s,h,c,a,g,,baseCut,o]=full(avatar),cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||(equipped(avatar,3)?.winter?equipped(avatar,3).color:hairs[h]),coat=suit?.color||shirts[c],skin=tones[s]
 const ink=trimColor(coat),id=useId(),accent=equipped(avatar,17)?.color||equipped(avatar,1)?.accent
 const dye=equipped(avatar,1)
@@ -66,4 +66,4 @@ return <svg className={preview?"toon":"backview"}  viewBox="0 0 220 166" aria-la
 {!hat&&a===5&&!g&&<path d="M47 58Q110 47 173 58V74H47Z" fill="#f54257"/>}
 {!hat&&g===1&&a>=4&&a<=5&&<path d="M110 57L77 38V75L110 62 143 75V38Z" fill={!hat&&a===4?'#ff5588':'#fff1c9'}/>}
 {!hat&&a>=8&&<Extra back a={a} g={g}/>}
-<Accessories item={hat} back/><Details avatar={avatar} back/></>}{!armor&&!suit?.winter&&suit?.level&&<g transform="translate(0 -35)"><Regalia item={suit} back/></g>}{helmet&&<Helmet back/>}{hxProp&&<Piece item={hxProp} back/>}<Aura back item={equipped(avatar,14)}/></g></svg>}
+<Accessories item={hat} back/><Details avatar={avatar} back/></>}{!armor&&!suit?.winter&&suit?.level&&<g transform="translate(0 -35)"><Regalia item={suit} back/></g>}{helmet&&<Helmet back/>}{hxEffect&&<Piece item={hxEffect} back/>}<Aura back item={!hxEffect&&equipped(avatar,14)}/></g></svg>}

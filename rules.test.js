@@ -1138,3 +1138,17 @@ test('Hunter × Hunter · 16 pezzi separati, riutilizzabili e combinabili',()=>{
  assert(!w.gear['1-29'])
  for(const i of [5,10,15])assert.equal(w.gear['1-'+hunters[i].slot],hunters[i].id)
 })
+
+test('Hunter × Hunter · gli accessori acquistati diventano effetti senza addebiti',()=>{
+ for(let hero=0;hero<4;hero++){
+  const id='hunter-'+hero+'-3'
+  const w=wallet({coins:300,owned:[id],gear:{'0-32':id}})
+  const effect=equipped(dress([1,0,1,0,0,0,0,0,0,1],w.gear),32)
+  assert.equal(effect.id,id)
+  assert.equal(effect.price,100)
+  assert.equal(effect.hero,hero)
+  change(w,{a:'equip',item:id,gender:1})
+  assert.equal(w.gear['1-32'],id)
+  assert.equal(w.coins,300)
+ }
+})

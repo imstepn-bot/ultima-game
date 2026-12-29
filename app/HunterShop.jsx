@@ -18,8 +18,8 @@ export default function HunterShop({h,send}){
  const gear=(full?hunters.filter(y=>y.hero===x.hero):[x]).reduce((o,y)=>putOn(o,g,y,false),wear(w.gear,g,null))
  const a=dress(h.avatar,gear)
  return <div key={x.id} data-tier="Raro" style={{'--tint':['#85e568','#92dfff','#ffda4b','#ff69bb'][x.hero]}}>
- <div className="hxPortrait">{side===1?<Back preview avatar={a}/>:<Player portrait={!side} avatar={a}/>}<img src={sprite(x)} alt={x.name}/></div>
- <b>{x.name.split(' · ')[0]}</b>
+ <div className="hxPortrait">{side===1?<Back preview avatar={a}/>:<Player portrait={!side} avatar={a}/>}{part!==3&&<img src={sprite(x)} alt={x.name}/>}</div>
+ <b>{x.name.split(' · ')[0]}</b>{part===3&&<small style={{color:'var(--tint)'}}>{x.name.split(' · ')[1]}</small>}
  <button disabled={busy||(!has&&w.coins<x.price)} onClick={async()=>{B(true);try{await send(on?'remove':has?'equip':'buy',{item:x.id})}finally{B(false)}}}>{on?'Rimuovi':has?'Indossa':x.price+' 🪙 · Compra'}</button>
  </div>
  })}</div>

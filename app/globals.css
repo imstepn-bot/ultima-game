@@ -760,3 +760,17 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
 .hxShop .filters button{flex:1;padding:9px 4px;font-size:14px}
 .hxShop .filters button[aria-pressed=true]{background:#ffdf89;color:#241139}
 .hxShop .goods{margin-top:12px}
+.nen{pointer-events:none;filter:drop-shadow(0 0 3px currentColor)}
+@media(prefers-reduced-motion:no-preference){
+ .nenWave,.nenMote{transform-box:fill-box;transform-origin:center}
+ .nenWave{animation:nenPulse 1.65s ease-in-out infinite alternate}
+ .nen1 .nenWave{animation:nenVolt 1.3s ease-in-out infinite}
+ .nenMote{animation:nenRise 2.2s ease-out infinite}
+ .nen3 .nenMote{animation-name:nenStar}
+ .board:is(.noEffects,.liteBoard) .nen *{animation:none}
+}
+.board.liteBoard .nen{filter:none}
+@keyframes nenPulse{from{opacity:.64;transform:scale(.88) translateY(4px)}to{opacity:1;transform:scale(1.05) translateY(-4px)}}
+@keyframes nenVolt{0%,100%{opacity:.45}37%{opacity:1;transform:skewX(5deg)}60%{opacity:.7;transform:skewX(-3deg)}}
+@keyframes nenRise{0%{opacity:0;transform:translateY(17px) scale(.5)}40%{opacity:1}100%{opacity:0;transform:translateY(-21px) scale(1.15)}}
+@keyframes nenStar{0%,100%{transform:rotate(-25deg) scale(.6)}50%{transform:rotate(46deg) scale(1.1)}}

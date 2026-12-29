@@ -42,8 +42,8 @@ export function Studio({h,send,open}){
  const selected=field===9?eyeColor(v[9]):v[field]
  const basics=field>=17?[{id:null,slot,name:"Nessuno",detail:true},...catalog.filter(x=>x.detail&&x.slot===slot)]:(driver&&field===5?styles[g][5].slice(0,3):palette||styles[g][field]).map((name,i)=>({name,i,base:true,slot}))
  const earned=catalog.filter(x=>x.g===g&&(x.winter||x.wheel)&&w.owned.includes(x.id))
- const extras=catalog.filter(x=>w.owned.includes(x.id)&&(x.g===g||x.mc)&&
-  (field===3?[0,8,11,16].includes(x.slot)&&(!gear[g+'-4']||fits(x,g,12)):x.slot===14))
+ const extras=catalog.filter(x=>w.owned.includes(x.id)&&(x.g===g||x.mc||x.slot===32)&&
+  (field===3?[0,8,11,16].includes(x.slot)&&(!gear[g+'-4']||fits(x,g,12)):[14,32].includes(x.slot)))
  const dyes=purchasedDyes(w.owned,g)
  const base=field===3||field===10?[...basics,...extras]:[...(field===1?dyes:[]),...earned.filter(x=>field===9?x.slot===13:field!==2&&slot!=null&&slot===x.slot),...basics]
  const visible=visibleMobs(w.owned,gear[g+'-4'])
@@ -96,7 +96,7 @@ export function Studio({h,send,open}){
  </>:<div className="filters"><b>I tuoi acquisti</b>{dyes.length>0&&<button onClick={()=>{F('Base');expand(false);selectSection(0);T(1);H(false)}}>Tinte capelli · {dyes.length}</button>}<button className="link" onClick={()=>open('Negozio')}>{'Negozio →'}</button></div>}
  {filter==='Base'&&field===2&&gear[g+'-2']&&<small>Se scegli una tinta torni al tuo abito base.</small>}
  <div className="collection" key={sectionName+tab+filter+g}>
- {!items.length&&<p className="emptyLooks">{filter==='Base'&&field===10?'Sblocca gli effetti nel Winter Pass. Il primo è al livello 11.':filter==='Winter Pass'?'Completa le missioni per sbloccare il primo premio.':'Non hai ancora acquistato cosmetici per questo personaggio.'}</p>}
+ {!items.length&&<p className="emptyLooks">{filter==='Base'&&field===10?'Trovi gli effetti nel Winter Pass e nel negozio Hunter × Hunter.':filter==='Winter Pass'?'Completa le missioni per sbloccare il primo premio.':'Non hai ancora acquistato cosmetici per questo personaggio.'}</p>}
  {items.map(x=>{
  const {avatar,next}=tryOn(x)
  const a=dress(avatar,next)
