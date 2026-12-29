@@ -1,12 +1,14 @@
+import {winterFabric} from './winterFabric'
 import {trimColor} from './look'
-export function CardHands({body,face,skin,count,coat,g,outfit}){
+export function CardHands({body,face,skin,count,coat,g,outfit,suit}){
+ const fabric=body?null:winterFabric(suit)
  const i=body?.hero
  const skinTone=face?['#ffceab','#ffdeca','#ffdbc4','#ffe1d8'][face.hero]:skin
  const ink=trimColor(coat)
  const bare=g?[0,4].includes(outfit):[3,5].includes(outfit)
  const contrasting=g?outfit===6:[1,6,8].includes(outfit)
- const sleeve=body?['#488f22','#5c3687','#f7f3ff',skinTone][i]:bare?skinTone:contrasting?ink:coat
- const trim=body?['#ed5429','#321b50','#f8c831',null][i]:bare?null:contrasting?coat:outfit===12?'#ffc949':ink
+ const sleeve=fabric?fabric[0]:body?['#488f22','#5c3687','#f7f3ff',skinTone][i]:bare?skinTone:contrasting?ink:coat
+ const trim=fabric?fabric[3]:body?['#ed5429','#321b50','#f8c831',null][i]:bare?null:contrasting?coat:outfit===12?'#ffc949':ink
  // Follow the outer edge of the card fan at finger height.
  const angle=Math.min(36,(count-1)*7)*Math.PI/180
  const wrist=110-26*Math.cos(angle)-53*Math.sin(angle)-9-Math.max(0,8-(count-1)*4)
@@ -22,7 +24,7 @@ export function CardHands({body,face,skin,count,coat,g,outfit}){
   <path d={`M18 197Q24 190 ${wrist-13} 185`} fill="none" stroke="#ffffff62" strokeWidth="3"/>
   {trim&&<g transform={'translate('+wrist+' 182)'}>
     <path d="M-13 -4L-5 -9Q8 -1 12 18L4 24Q0 6 -13 -4Z" fill={trim}/>
-    {(i===2||!body&&[1,3,7,11].includes(outfit))&&<path d="M-8 -5Q4 4 8 20" fill="none" stroke={body?"#1c2b9c":sleeve} strokeWidth="3"/>}
+    {(fabric||i===2||!body&&[1,3,7,11].includes(outfit))&&<path d="M-8 -5Q4 4 8 20" fill="none" stroke={fabric?fabric[2]:body?"#1c2b9c":sleeve} strokeWidth="3"/>}
   </g>}
  </g>)}
  </g>

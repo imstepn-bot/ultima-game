@@ -22,7 +22,7 @@ if(mob?.racing)return <Rear item={mob} preview={preview}/>
 if(mob)return <svg className={preview?"toon":"backview"} viewBox="0 0 220 166"><Creature ornament={equipped(avatar,12)} item={mob} back/></svg>
 return <svg className={preview?"toon":"backview"}  viewBox="0 0 220 166" aria-label="Tu, di spalle"><defs>{!equipped(avatar,17)&&!dye?.winter&&dye?.level>=15?<Prism id={id} item={dye}/>:<linearGradient id={id} x2="0" y2="1"><stop offset={equipped(avatar,17)?'10%':'55%'} stopColor={hair}/><stop offset="100%" stopColor={accent||hair}/></linearGradient>}</defs><g stroke="#1b0e2b" strokeWidth="3" strokeLinejoin="round">
 <defs><clipPath id={id+'body'}><path d="M25 168Q3 164 18 143Q29 122 59 116Q74 113 86 104H134Q146 113 161 116Q191 122 202 143Q217 164 195 168Z"/></clipPath></defs>
-{hxBody?<Piece item={hxBody} back/>:<><path d="M25 168Q3 164 18 143Q29 122 59 116Q74 113 86 104H134Q146 113 161 116Q191 122 202 143Q217 164 195 168Z" fill={coat}/>
+{hxBody?<Piece item={hxBody} back/>:suit?.winter&&!armor?<Coat item={suit} back/>:<><path d="M25 168Q3 164 18 143Q29 122 59 116Q74 113 86 104H134Q146 113 161 116Q191 122 202 143Q217 164 195 168Z" fill={coat}/>
 <g clipPath={'url(#'+id+'body)'} stroke={suit?.accent||ink} strokeWidth="5" fill="none">
 {!g&&!suit&&o===3?<><path d="M56 110Q80 136 46 174H0V110ZM164 110Q140 136 174 174H220V110Z" fill={skin} stroke={ink} strokeWidth="7"/><path d="M79 110Q110 163 141 110" fill={skin} stroke={ink}/></>:<path d={suit?'M16 132L55 162L61 148L98 174M204 132L165 162L159 148L122 174':[
  g?'M34 123Q110 183 186 123':'M35 128L57 162M185 128L163 162',
