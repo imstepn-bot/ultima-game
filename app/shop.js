@@ -85,6 +85,7 @@ export const equipment=[
  ['glasses','Pixel Glasses',11,150]
 ].map(([kind,name,slot,price])=>({id:'mc-'+kind,kind,name,slot,price,mc:true,headOnly:slot===8||slot===11}))
 export function fits(x,g,i){
+ if(x.hunter)return x.slot===i
  if(x.detail)return x.slot===i&&(!x.feminine||g===1)
  if(x.creature)return i===4
  if(x.classic)return i===12
@@ -93,6 +94,11 @@ export function fits(x,g,i){
 }
 export function putOn(gear,g,item,mob){
  const next={...gear}
+ if(!mob){
+  const conflict={0:30,8:30,3:30,2:31,9:31,13:29}
+  if(conflict[item.slot])delete next[g+'-'+conflict[item.slot]]
+  if(item.slot===30){delete next[g+'-0'];delete next[g+'-8']}
+ }
  if(!mob&&item.slot===0){delete next[g+'-8'];delete next[g+'-11']}
  if(!mob&&item.slot===2)delete next[g+'-9']
  if(item.slot!=null)next[g+'-'+(mob?12:item.slot)]=item.id||null
@@ -144,3 +150,10 @@ feminine.forEach(([label,names,colors],i)=>{
 export function purchasedDyes(owned,g){
  return catalog.filter(x=>x.g===g&&x.slot===1&&!x.winter&&!x.wheel&&!x.level&&owned.includes(x.id))
 }
+
+export const hunterParts=['Viso','Capelli','Busto','Accessori']
+slots.push(...hunterParts.map(part=>'H×H · '+part))
+export const hunters=['Gon','Killua','Kurapika','Hisoka'].flatMap((name,hero)=>hunterParts.map((part,piece)=>({
+ id:'hunter-'+hero+'-'+piece,hunter:true,hero,piece,slot:29+piece,name:name+' · '+part,price:[150,200,175,100][piece]
+})))
+catalog.push(...hunters)

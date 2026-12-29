@@ -753,3 +753,10 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
 @keyframes prizeShow{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 @media(max-width:1050px){header.homeHead .logo{display:none}}
 @media(max-width:470px){header.homeHead button{padding:6px 4px;font-size:12px}header.homeHead .socialKey span{display:none}}
+.playHub .marketbar .hunterLink{color:#fff3b0;background:linear-gradient(120deg,#56154b,#342363);border:1px solid #ffc96a}
+.hxShop .hxPortrait{width:100%;position:relative;display:grid;place-items:center;min-height:110px}
+.hxPortrait img{position:absolute;width:34%;aspect-ratio:1;object-fit:contain;right:-4%;bottom:0;background:#190933ed;border:1px solid var(--tint);border-radius:12px;padding:4px}
+.hxShop .filters{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.hxShop .filters button{flex:1;padding:9px 4px;font-size:14px}
+.hxShop .filters button[aria-pressed=true]{background:#ffdf89;color:#241139}
+.hxShop .goods{margin-top:12px}

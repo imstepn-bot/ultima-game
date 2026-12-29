@@ -1120,3 +1120,21 @@ test('Ogni rinnovo cambia tutte le sfide della categoria, anche in ora legale',(
   assert.notEqual(periods(at-1)[0],periods(at)[0])
  }
 })
+
+import {hunters} from './app/shop.js'
+test('Hunter × Hunter · 16 pezzi separati, riutilizzabili e combinabili',()=>{
+ assert.equal(new Set(hunters.map(x=>x.id)).size,16)
+ const w=wallet({coins:8000})
+ for(const x of hunters){
+  assert.throws(()=>change(w,{a:'equip',item:x.id,gender:0}))
+  const before=w.coins
+  change(w,{a:'buy',item:x.id,gender:0})
+  change(w,{a:'equip',item:x.id,gender:1})
+  assert.equal(w.coins,before-x.price)
+  for(const g of [0,1])assert.equal(equipped(dress([1,0,1,0,g,0,0,0,0,0],w.gear),x.slot),x)
+ }
+ for(const i of [0,5,10,15])change(w,{a:'equip',item:hunters[i].id,gender:1})
+ change(w,{a:'remove',item:hunters[0].id,gender:1})
+ assert(!w.gear['1-29'])
+ for(const i of [5,10,15])assert.equal(w.gear['1-'+hunters[i].slot],hunters[i].id)
+})
