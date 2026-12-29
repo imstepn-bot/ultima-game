@@ -16,10 +16,11 @@ const standardSections=[
  ['Accessori',[[3,'Accessori testa',0],[20,'Piercing',20]]],
  ['Effetti',[[10,'Effetti',14,[]]]]
 ]
-const girlSections=[...standardSections,
+const subcategories={
+ 1:
  ['Trucco',[[23,'Rossetti',23],[24,'Ombretti',24],[25,'Eyeliner',25],[26,'Blush',26]]],
- ['Gioielli',[[27,'Orecchini',27],[28,'Collanine',28]]]
-]
+ 3:['Gioielli',[[27,'Orecchini',27],[28,'Collanine',28]]]
+}
 const eyeNames=['Castani','Azzurri','Verdi','Viola','Ambra']
 function Choices({labels,current,choose,group}){
  return <div className="closetTabs" role="group" aria-label={group}>{labels.map((label,i)=>
@@ -32,8 +33,10 @@ export function Studio({h,send,open}){
  const w=h.account
  const [v,V]=useState(()=>wardrobe(h.avatars)),[gear,U]=useState(w.gear),[tab,T]=useState(0),[side,S]=useState(0),[filter,F]=useState('Base'),[busy,B]=useState(false)
  const [section,selectSection]=useState(0)
- const sections=v[4]===1?girlSections:standardSections
- const [sectionName,fields]=sections[section]||sections[0]
+ const [expanded,expand]=useState(false)
+ const sections=standardSections
+ const child=v[4]===1&&subcategories[section]
+ const [sectionName,fields]=child&&expanded?child:sections[section]
  const g=v[4],look=dress(v,gear),[field,title,slot,palette]=fields[tab]||fields[0]
  const driver=gear[g+'-4']?.startsWith('gp26-')&&gear[g+'-4']
  const selected=field===9?eyeColor(v[9]):v[field]
@@ -67,7 +70,7 @@ export function Studio({h,send,open}){
  const nav=<div className="styleLinks wardrobeNav">{[[0,'Avatar'],[2,'★ Titoli'],[4,'✦ Animazioni di vittoria']].map(([id,label])=><button key={id} aria-pressed={pane===id} onClick={()=>P(id)}>{label}</button>)}</div>
  if(pane)return <>{nav}{pane===4&&<button className="tryGift" onClick={()=>open('Animazioni di vittoria')}>Scopri le animazioni in negozio →</button>}<Club key={pane} ownedOnly start={pane} h={h} send={send}/></>
  return <>{nav}<div className="studioGrid"><div className="doll">
- <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={i} className={g===i?'active':''} onClick={()=>{if(i!==g&&section>=5){selectSection(0);T(0)}if(driver&&i!==g)U(wear(gear,i,driver));V(edit(v,4,i))}}>{l}</button>)}</div>
+ <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={i} className={g===i?'active':''} onClick={()=>{if(i!==g){expand(false);T(0)}if(driver&&i!==g)U(wear(gear,i,driver));V(edit(v,4,i))}}>{l}</button>)}</div>
  {driver&&<><small>Viso pilota</small><div className="filters">{styles[g][5].slice(0,3).map((label,i)=><button key={i} className={v[5]%3===i?'active':''} onClick={()=>{V(edit(v,5,i));S(0)}}>{label}</button>)}</div></>}
  <div className="stage" style={{'--bg':backgrounds[v[8]]}}>{side===1?<Back avatar={look}/>:<Player portrait={side===0} count={5} avatar={look}/>}</div>
  {(gear[g+'-4']?[12]:[8,9,11,13,14,16]).map(k=>gear[g+'-'+k]&&<button key={k} onClick={()=>{const next={...gear};delete next[g+'-'+k];U(next)}}>× {slots[k]}</button>)}
@@ -82,13 +85,14 @@ export function Studio({h,send,open}){
  <button className="link" onClick={()=>location.href='/profilo'}>Modifica nome utente e profilo →</button>
  </div><div className="inventory">
  <div className="closetSources">{Object.keys(lists).map(label=><button key={label} aria-pressed={filter===label} onClick={()=>{F(label);H(false)}}>{label}{label!=='Base'&&<small> {lists[label].length}</small>}</button>)}</div>
- <div className={'closetSources wardrobeZones'+(g?' withJewels':'')} role="group" aria-label="Categorie del guardaroba">{sections.map(([name],i)=><button key={name} aria-pressed={filter==='Base'&&section===i} onClick={()=>{F('Base');H(false);if(section!==i){selectSection(i);T(0)}}}>{name}</button>)}</div>
+ <div className="closetSources wardrobeZones" role="group" aria-label="Categorie del guardaroba">{sections.map(([name],i)=><button key={name} aria-pressed={filter==='Base'&&section===i} onClick={()=>{F('Base');H(false);if(section!==i||expanded){expand(false);selectSection(i);T(0)}}}>{name}</button>)}</div>
  {filter==='Skin'?<>{skin&&<div className="filters"><button className={!heads?'active':''} onClick={()=>H(false)}>Skin</button><button className={heads?'active':''} onClick={()=>H(true)}>Accessori testa</button></div>}<button className="link" onClick={()=>open('Skin Minecraft')}>Minecraft →</button><button className="link" onClick={()=>open('Formula 1')}>Formula 1 →</button></>:filter==='Winter Pass'?<button className="link" onClick={()=>open('Winter Pass')}>Premi e missioni →</button>:filter==='Base'?<>
+ {child&&<Choices group={sections[section][0]} labels={[section===1?'Lineamenti':'Testa e piercing',child[0]]} current={Number(expanded)} choose={i=>{expand(!!i);T(0)}}/>}
  {fields.length>1&&<Choices group={sectionName} labels={fields.map(x=>x[1])} current={tab} choose={T}/>}
  {field===9&&<><b>Forma degli occhi</b>
  <Choices group="Forma degli occhi" labels={eyeShapes} current={eyeShape(v[9])} choose={i=>{U(wear(gear,g,null));V(edit(v,9,eyeValue(i,selected)))}}/>
  <b>Colore degli occhi</b></>}
- </>:<div className="filters"><b>I tuoi acquisti</b>{dyes.length>0&&<button onClick={()=>{F('Base');selectSection(0);T(1);H(false)}}>Tinte capelli · {dyes.length}</button>}<button className="link" onClick={()=>open('Negozio')}>{'Negozio →'}</button></div>}
+ </>:<div className="filters"><b>I tuoi acquisti</b>{dyes.length>0&&<button onClick={()=>{F('Base');expand(false);selectSection(0);T(1);H(false)}}>Tinte capelli · {dyes.length}</button>}<button className="link" onClick={()=>open('Negozio')}>{'Negozio →'}</button></div>}
  {filter==='Base'&&field===2&&gear[g+'-2']&&<small>Se scegli una tinta torni al tuo abito base.</small>}
  <div className="collection" key={sectionName+tab+filter+g}>
  {!items.length&&<p className="emptyLooks">{filter==='Base'&&field===10?'Sblocca gli effetti nel Winter Pass. Il primo è al livello 11.':filter==='Winter Pass'?'Completa le missioni per sbloccare il primo premio.':'Non hai ancora acquistato cosmetici per questo personaggio.'}</p>}
@@ -119,7 +123,7 @@ export function WinterPass({h,open}){
  <p>100 token per livello · Entrambi i look inclusi</p></div>
  <div className="filters">{(s.ended?['Premi']:['Premi','Missioni']).map((l,i)=><button key={l} className={+quests===i?'active':''} onClick={()=>Q(!!i)}>{l}</button>)}<button onClick={()=>open('Guardaroba')}>Guardaroba →</button></div>
  {quests&&!s.ended?<><small>Accredito a fine partita.</small>
- {w.winterMissions.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali · lunedì','Mensili · primo del mese'][i]}</h3>
+ {w.winterMissions.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali','Mensili'][i]}</h3>
  {list.map(m=><div key={m.k} className="quest"><b>{m.title}</b><span>{m.value===m.target?'✓ ':''}❄ +{m.price}</span><progress max={m.target} value={m.value}/><small>{m.value} / {m.target}</small></div>)}</div>)}</>:<>
  <div className="filters">{['Ragazzo','Ragazza'].map((l,i)=><button key={l} className={g===i?'active':''} onClick={()=>G(i)}>{l}</button>)}{['1–10','11–20','21–30'].map((l,i)=><button key={l} className={band===i?'active':''} onClick={()=>B(i)}>{l}</button>)}</div>
  <div className="collection" key={g+'-'+band}>{winter.filter(x=>x.g===g&&Math.floor((x.level-1)/10)===band&&(x.level!==30||x.slot===0)).map(x=>{

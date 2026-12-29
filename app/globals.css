@@ -639,10 +639,6 @@ main.winterHome{gap:32px;justify-content:center}
 .rack .freshPick{box-shadow:0 0 0 3px #8bfcef,0 0 16px #75fff8;border-radius:10px}
 .noEffects .eyeMotion,.noEffects .reaction{animation:none}
 .noEffects .power{display:none}
-.inventory .closetSources.wardrobeZones.withJewels{grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
-.inventory .wardrobeZones.withJewels button:nth-child(n){grid-column:span 3;font-size:clamp(11px,3vw,14px);padding:10px 0}
-.inventory .wardrobeZones.withJewels button:nth-child(n+5){grid-column:span 4}
-.inventory .wardrobeZones.withJewels button:nth-child(n+6):not([aria-pressed=true]){color:#ffcae9;background:#502450}
 .colorGuide{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}
 .colorGuide label{font-size:13px;font-weight:800;text-align:center;margin:0}
 .colorGuide input[type=color]{display:block;background:transparent;padding:0;width:100%;height:44px;border:0;border-radius:10px;margin-bottom:4px;cursor:pointer}
@@ -729,3 +725,31 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
 .wheelTimer,.winterTimer{display:block;text-align:center;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .wheelTimer{padding:36px 0;color:#ffe58b;font-size:clamp(34px,8vw,56px)}
 .winterTimer{font-size:clamp(20px,5vw,30px);color:#e0fcff}
+.solstice{background:radial-gradient(ellipse at 50% 32%,#245e80,transparent 65%),radial-gradient(circle,#d0f7ff77 1px,transparent 1.5px) 2px 6px/47px 49px,linear-gradient(#121837,#162145 63%,#21153f);border-radius:24px;padding:24px 6px 10px;border:1px solid #9edbff44}
+.snowDial{width:min(96%,360px,48vh);aspect-ratio:1;position:relative;margin:0 auto 15px;border-radius:50%;container-type:inline-size;background:linear-gradient(140deg,#fff1ad,#bd7b32 35%,#fff5b4 65%,#c88a37);box-shadow:0 6px 0 #744323,0 12px 30px #03031e99,0 0 25px #7cdeff77}
+.snowDisk{position:absolute;inset:4%;border:2px solid #fff3cc;border-radius:50%;overflow:hidden;transform:rotate(var(--stop));background:repeating-conic-gradient(from -36deg,#efffff8c 0 .45deg,transparent .45deg 36deg),conic-gradient(from -36deg,#097059 0 72deg,#ac264d 72deg 108deg,#165a91 108deg 144deg,#762552 144deg 180deg,#116675 180deg 216deg,#a41e43 216deg 252deg,#205895 252deg 288deg,#982c52 288deg 324deg,#583595 324deg);box-shadow:inset 0 0 20px #0006}
+.snowSlice{position:absolute;inset:0;transform:rotate(var(--a))}
+.snowPrize{position:absolute;top:14%;left:50%;translate:-50% -50%;transform:rotate(calc(-1 * (var(--a) + var(--stop))));display:grid;justify-items:center;gap:1cqw;text-shadow:0 2px 3px #090921;color:white;line-height:1;font-size:6cqw}
+.snowPrize b{font-size:5.7cqw;font-weight:1000}
+.snowSlice:nth-child(n+8) b{font-size:4.6cqw}
+.snowPin{position:absolute;z-index:3;top:-3%;left:43%;width:14%;height:13%;background:linear-gradient(90deg,#ffad58,#fff9bd,#ffae38);clip-path:polygon(0 10%,50% 0,100% 10%,50% 100%)}
+.snowPin:before{content:'';position:absolute;inset:12% 21% 28%;background:#c91d4e;clip-path:polygon(0 0,100% 0,50% 100%)}
+.snowHub{position:absolute;inset:36%;display:grid;place-items:center;font-size:16cqw;color:#eaffff;border:1cqw solid #fff2a1;border-radius:50%;background:radial-gradient(#438dbd,#18204a);box-shadow:0 4px 10px #0006;text-shadow:0 0 12px #9aebff}
+.snowDial>i{position:absolute;inset:0;transform:rotate(var(--angle));pointer-events:none}
+.snowDial>i:before{content:'';position:absolute;width:2%;aspect-ratio:1;top:1%;left:49%;border-radius:50%;background:#fffcea;box-shadow:0 0 6px #fff}
+.snowDial>i:nth-child(even):before{background:#aaf6ff}
+.solstice .wheelTimer{padding:3px 0;font-size:30px}
+.solstice .winterJackpot{margin:10px auto 0;padding:4px 10px;font-size:14px}
+.solstice .winterJackpot small{display:block;color:#f5dcff;margin-top:3px}
+.solstice .winterJackpot .toon{width:65px}
+.solstice .lastWin{font-weight:850;font-size:14px;color:#edfbff}
+@media(prefers-reduced-motion:no-preference){
+ .snowDisk.turning{animation:winterSpin 2.8s cubic-bezier(.15,.55,.18,1)}
+ .snowDisk.turning+.snowHub{animation:capGlow .9s alternate 3}
+ .solstice:has(.turning) .lastWin{animation:prizeShow .35s 2.8s both}
+}
+@keyframes winterSpin{from{transform:rotate(-1440deg)}to{transform:rotate(var(--stop))}}
+@keyframes capGlow{to{box-shadow:0 0 24px white}}
+@keyframes prizeShow{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
+@media(max-width:1050px){header.homeHead .logo{display:none}}
+@media(max-width:470px){header.homeHead button{padding:6px 4px;font-size:12px}header.homeHead .socialKey span{display:none}}

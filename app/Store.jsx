@@ -17,7 +17,7 @@ export default function Store({h,send,challenges,closet,open,skins=false,racing=
  if(tab===2)delete classic[gender+'-9']
  const look=dress(base,classic)
  return <div className="store"><div className="funds"><b>🪙 {w.coins}</b> +50 per vittoria</div>
- {challenges?<><p>Premi automatici a fine partita.</p>{w.challenges.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali · da lunedì','Mensili · dal primo'][i]}</h3>{list.map(x=><div className="quest" key={x.title}><b>{x.title}</b><span>{x.value===x.target?'✓ +': '+'}{x.price} 🪙</span><progress max={x.target} value={x.value}/><small>{x.value} / {x.target}</small></div>)}</div>)}</>:<>
+ {challenges?<><p>Premi automatici a fine partita.</p>{w.challenges.map((list,i)=><div key={i}><h3>{['Giornaliere','Settimanali','Mensili'][i]}</h3>{list.map(x=><div className="quest" key={x.title}><b>{x.title}</b><span>{x.value===x.target?'✓ +': '+'}{x.price} 🪙</span><progress max={x.target} value={x.value}/><small>{x.value} / {x.target}</small></div>)}</div>)}</>:<>
  {!mobs&&!preview&&<div className="shopTools"><button onClick={()=>open('Animazioni di vittoria')}>✦ Animazioni di vittoria</button><button onClick={()=>{open('Stili');send('career')}}>Cornici e stili</button></div>}
  <button className="tryGift" onClick={()=>{if(!preview)send('recipients');P(!preview)}}>{preview?'← Torna al catalogo':'🎁 Anteprima e regali'}</button>
  {preview?<Boutique h={h} send={send} base={both} start={mobs==='gp'?3:mobs?2:gender}/>:<>

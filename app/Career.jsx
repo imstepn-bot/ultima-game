@@ -28,11 +28,11 @@ export default function Career({h,send,section,open}){
  {!!w.gifts?.length&&<details className="rulebox"><summary>🎁 Regali ricevuti</summary>{w.gifts.map(x=><p key={x.time}>{x.name} · da {x.from}</p>)}</details>}<details className="rulebox"><summary>Obiettivi permanenti</summary>
  {milestones.map(([k,n,coins,title],i)=><div className="clubRow" key={i}><div><b>{title}</b><small>{Math.min(n,c[k]||0)} / {n} · {({games:'mani',wins:'vittorie',mvp:'MVP',played:'carte giocate'})[k]}</small></div><b>{w.badges?.includes(i)?'✓ ':''}{coins} 🪙</b></div>)}
  </details></>}
- {tab===1&&used&&!roll&&<time role="timer" className="wheelTimer">{remainingSpin(left)}</time>}
- {tab===1&&(!used||roll)&&<div className="wheelRoom">
- <div className="wheel" style={{transform:'rotate('+(used?(roll?1440:0)-w.spin.i*45:0)+'deg)'}}>{prizes.map((x,i)=><b key={i} style={{transform:'rotate('+i*45+'deg) translateY(-78px)'}}>{i===7?'✦':x}</b>)}</div>
- <button className="main" disabled={busy||used} onClick={()=>{R(true);run('spin')}}>{used?'Vinto · '+w.spin.label:'Gira gratis'}</button>
- <div className="winterJackpot"><Player portrait avatar={dress([1,1,1,0,h.avatar?.[4]||0,0,1,1,0,0],{[(h.avatar?.[4]||0)+'-2']:'lime-knit-'+(h.avatar?.[4]||0),[(h.avatar?.[4]||0)+'-0']:'grinch-mask-'+(h.avatar?.[4]||0)})}/><div><b>Grinch + Natale alpino · {grinchChance*100}%</b></div></div>
+ {tab===1&&<div className="wheelRoom solstice">
+ <SnowWheel spin={used?w.spin:null} rolling={used&&roll} />
+ {used?<time role="timer" className="wheelTimer">{remainingSpin(left)}</time>:<button className="main" disabled={busy} onClick={()=>{R(true);run('spin')}}>Gira gratis</button>}
+ {used&&<div className="lastWin" role="status">{w.spin.label}</div>}
+ <div className="winterJackpot"><Player portrait avatar={dress([1,1,1,0,h.avatar?.[4]||0,0,1,1,0,0],{[(h.avatar?.[4]||0)+'-2']:'lime-knit-'+(h.avatar?.[4]||0),[(h.avatar?.[4]||0)+'-0']:'grinch-mask-'+(h.avatar?.[4]||0)})}/><div><b>🎁 Grinch + Natale alpino · {grinchChance*100}%</b><small>✦ Polvere di stelle · 10%</small></div></div>
  </div>}
  {tab===2&&<><h3>Vetrina del giorno</h3><small>Rinnovo a mezzanotte.</small>
  {[...new Set([...today,...(w.flair||[]),9,11,12,13])].filter(i=>flair[i]).map(i=>{
@@ -73,4 +73,22 @@ function SeasonBoard({quarterly,h}){
  {rows.length===0&&<p>Ancora nessuna vittoria.</p>}
  {rows.map((x,i)=><div className={'seasonLine '+(x.name===h.name?'personal':'')} key={i}><strong>{['🥇','🥈','🥉'][i]||i+1}</strong><b>{x.name}</b><span>{x.wins} / {x.games}</span></div>)}
  <small>Solo classificate · A parità vince chi ha giocato meno.</small></>
+}
+
+function SnowWheel({spin,rolling}){
+ const gift=spin?.i===7&&(spin.label?.includes('Grinch')||spin.label==='250 monete')
+ const angle=spin&&!gift?54+36*spin.i:0
+ return <div className="snowDial" style={{'--stop':-angle+'deg'}}>
+  <div className="snowPin" aria-hidden="true"/>
+  <div className={'snowDisk'+(rolling?' turning':'')}>
+   {[...prizes,'Grinch'].map((value,i)=>{
+    const a=i===8?0:54+i*36
+    return <div className="snowSlice" key={i} style={{'--a':a+'deg'}}>
+     <div className="snowPrize"><span aria-hidden="true">{i===8?'🎁':i===7?'🌠':'🪙'}</span><b>{i===8?'Grinch':i===7?'Stelle':value}</b></div>
+    </div>
+   })}
+  </div>
+  <div className="snowHub" aria-hidden="true">❄</div>
+  {Array.from({length:24},(_,i)=><i key={i} style={{'--angle':15*i+'deg'}} aria-hidden="true"/>)}
+ </div>
 }
