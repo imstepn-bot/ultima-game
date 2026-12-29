@@ -1307,3 +1307,19 @@ test('Tre e quattro coppie · tutte le modalità, posti, chat e rivincita',()=>{
   assert(r.p.every((x,j)=>r.p[(j+seats/2)%seats].team===x.team))
  }
 })
+
+test('Fine mano · chat globale e privata fino alla rivincita',()=>{
+ for(const mode of ['Classica','Squadre']){
+  const r=room(mode,4)
+  r.p[0].hand=[c('2')];r.piles=[[c('2')]];play(r)
+  assert.equal(r.phase,'done')
+  const author=r.p[0]
+  step(r,{a:'chat',channel:mode==='Squadre'?'global':'table',msg:'Bella partita'},author.key,100)
+  assert.equal(r.chat.at(-1).msg,'Bella partita')
+  if(mode==='Squadre'){
+   step(r,{a:'chat',channel:'team',msg:'Bravi'},author.key,101)
+   for(const x of r.p)assert.equal(chatFor(r,x).at(-1)?.msg==='Bravi',x.team===author.team)
+  }
+  assert.equal(r.phase,'done')
+ }
+})

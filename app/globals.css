@@ -845,7 +845,8 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
 .teams .main{margin-top:12px}
 
 @media(max-width:900px){
- .layout>button.mobile{width:44px;height:44px;padding:0;display:grid;place-items:center}
+ .layout>aside.show{z-index:17}
+ .layout>button.mobile{z-index:18;width:44px;height:44px;padding:0;display:grid;place-items:center}
  .layout>button.mobile span{position:absolute;right:0;top:-9px;min-width:19px;padding:2px 4px;border-radius:12px;background:#ffe082;color:#281337;font-size:12px;font-weight:900;line-height:15px}
  .layout>.board .handButtons{right:60px}
 }
