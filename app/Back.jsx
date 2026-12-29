@@ -21,26 +21,26 @@ const mob=equipped(avatar,4)
 if(mob?.racing)return <Rear item={mob} preview={preview}/>
 if(mob)return <svg className={preview?"toon":"backview"} viewBox="0 0 220 166"><Creature ornament={equipped(avatar,12)} item={mob} back/></svg>
 return <svg className={preview?"toon":"backview"}  viewBox="0 0 220 166" aria-label="Tu, di spalle"><defs>{!equipped(avatar,17)&&!dye?.winter&&dye?.level>=15?<Prism id={id} item={dye}/>:<linearGradient id={id} x2="0" y2="1"><stop offset={equipped(avatar,17)?'10%':'55%'} stopColor={hair}/><stop offset="100%" stopColor={accent||hair}/></linearGradient>}</defs><g stroke="#1b0e2b" strokeWidth="3" strokeLinejoin="round">
-<defs><clipPath id={id+'body'}><path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z"/></clipPath></defs>
-{hxBody?<Piece item={hxBody} back/>:<><path d="M7 170Q8 124 55 115L80 108H140L165 115Q212 124 213 170Z" fill={coat}/>
+<defs><clipPath id={id+'body'}><path d="M25 168Q3 164 18 143Q29 122 59 116Q74 113 86 104H134Q146 113 161 116Q191 122 202 143Q217 164 195 168Z"/></clipPath></defs>
+{hxBody?<Piece item={hxBody} back/>:<><path d="M25 168Q3 164 18 143Q29 122 59 116Q74 113 86 104H134Q146 113 161 116Q191 122 202 143Q217 164 195 168Z" fill={coat}/>
 <g clipPath={'url(#'+id+'body)'} stroke={suit?.accent||ink} strokeWidth="5" fill="none">
 {!g&&!suit&&o===3?<><path d="M56 110Q80 136 46 174H0V110ZM164 110Q140 136 174 174H220V110Z" fill={skin} stroke={ink} strokeWidth="7"/><path d="M79 110Q110 163 141 110" fill={skin} stroke={ink}/></>:<path d={suit?'M16 132L55 162L61 148L98 174M204 132L165 162L159 148L122 174':[
  g?'M34 123Q110 183 186 123':'M35 128L57 162M185 128L163 162',
  g?'M44 120L53 170M176 120L167 170':'M50 114L36 173M170 114L184 173',
- 'M20 124L110 161L200 124M20 135L110 172L200 135',
+ 'M20 124Q110 170 200 124M20 135Q110 181 200 135',
  g?'M42 110L62 157H158L178 110':'M49 116L33 174M171 116L187 174',
  g?'M28 142Q110 184 192 142':'M20 136L70 124M200 136L150 124',
  g?'M10 150H210M10 162H210':'M10 143L48 164M210 143L172 164',
  'M60 110L76 174M160 110L144 174',
- g?'M8 135H212M8 148H212M8 161H212':'M8 149H212',
+ g?'M8 128Q110 146 212 128M8 141Q110 159 212 141M8 154Q110 172 212 154':'M8 149H212',
  g?'M38 124L55 170M182 124L165 170':'M29 117L54 177M191 117L166 177',
  'M36 116L110 166L184 116',
  'M14 143H206',
  'M24 128L110 157L196 128',
  'M18 146L55 125M202 146L165 125M18 158L55 137M202 158L165 137'
- ][o]} strokeWidth={!suit&&!g&&[1,3,7,8].includes(o)?18:o===6?12:5} strokeDasharray={!suit&&g&&o===1?'3 7':undefined}/>}
+ ][o]} strokeWidth={!suit&&!g&&[1,3,7,8].includes(o)?18:o===6?12:5}/>}
 </g>
-{!g&&!suit&&o===0&&<path d="M51 116Q110 200 169 116L145 100H75Z" fill={coat}/>}
+{!g&&!suit&&o===0&&<path d="M48 120Q52 157 110 162Q168 157 172 120L145 100H75Z" fill={coat}/>}
 {!armor&&!suit?.winter&&!suit?.wheel&&<Finish back clip={id+"body"} g={g} color={coat} style={suit?.variant??o}/>}{!armor&&(suit?.winter||suit?.wheel)&&<Coat item={suit} back/>}{armor&&<Plate back/>}<rect x="83" y="86" width="54" height="45" rx="18" fill={skin}/></>}
 {g===1&&<Necklace avatar={avatar} back/>}
 <rect x="46" y="67" width="128" height="32" rx="16" fill={skin}/>

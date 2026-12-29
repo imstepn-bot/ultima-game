@@ -40,28 +40,3 @@ function HunterAura({hero,back}){
  </g>)}</g>
 }
 
-export function HunterArms({body,face,skin,count}){
- const i=body.hero
- const skinTone=face?['#ffceab','#ffdeca','#ffdbc4','#ffe1d8'][face.hero]:skin
- const sleeve=['#488f22','#5c3687','#f7f3ff',skinTone][i]
- const trim=['#ed5429','#321b50','#f8c831',null][i]
- // Follow the outer edge of the card fan at finger height.
- const angle=Math.min(36,(count-1)*7)*Math.PI/180
- const wrist=110-26*Math.cos(angle)-53*Math.sin(angle)-9-Math.max(0,8-(count-1)*4)
- return <g stroke="#211326" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
- {[false,true].map(right=><g key={String(right)} transform={right?'translate(220 0) scale(-1 1)':undefined}>
-  <g transform={'translate('+wrist+' 182)'}>
-   <path d="M-9 5Q-4 -9 6 -13L26 -19C34 -21 36 -13 29 -10L33 -11C40 -12 41 -4 35 -2C41 1 36 7 31 8C32 13 24 15 18 17Q7 21 -3 15Z" fill={skinTone}/>
-   <path d="M-5 7Q5 18 25 12L15 17Q3 20 -4 14Z" fill="#ae574737" stroke="none"/>
-   <path d="M29 -10L14 -6M35 -2L17 2M31 8L19 10" stroke="#874638" strokeWidth="1.8" fill="none"/>
-  </g>
-  <path d={`M12 193Q20 184 ${wrist-5} 175Q${wrist+7} 181 ${wrist+10} 200Q${wrist-5} 218 25 220Q-3 222 12 193Z`} fill={sleeve}/>
-  <path d={`M10 204Q13 219 ${wrist+6} 201Q${wrist-9} 217 23 218Q10 218 10 204`} fill="#30133a38" stroke="none"/>
-  <path d={`M18 197Q24 190 ${wrist-13} 185`} fill="none" stroke="#ffffff62" strokeWidth="3"/>
-  {trim&&<g transform={'translate('+wrist+' 182)'}>
-    <path d="M-13 -4L-5 -9Q8 -1 12 18L4 24Q0 6 -13 -4Z" fill={trim}/>
-    {i===2&&<path d="M-8 -5Q4 4 8 20" fill="none" stroke="#1c2b9c" strokeWidth="3"/>}
-  </g>}
- </g>)}
- </g>
-}
