@@ -159,6 +159,7 @@ const angle=((r?.last?.from??0)-Math.max(0,mine??0))*2*Math.PI/(n||1)
 const motion={'--dx':(-35*Math.sin(angle))+'cqw','--dy':(34*Math.cos(angle))+'cqh'}
 const waitingTeam=r?.phase==='wait'&&teamChoice(r.choice)
 const teamChat=r?.mode==='Squadre'&&r.phase!=='wait'
+const elapsed=r?.startedAt?Math.max(0,Math.floor(((r.endedAt||time)-r.startedAt)/1000)):0
 function speech(name,position){
  const a=r.chat?.findLast(m=>m.name===name&&m.msg)
  const b=r.globalChat?.findLast(m=>m.name===name&&m.msg)
@@ -204,8 +205,8 @@ move(j,0)}
 function copy(){navigator.clipboard.writeText(location.origin+'/#'+r.id).then(()=>note('Invito copiato'),()=>note(r.id))}
 const practice=hub==='Allenamento',setup=practice||hub==='Crea'
 const cupInvalid=!practice&&tournament&&options.knockout&&(![2,4,8].includes(max)||['Random','Squadre','HARD a coppie','Sopravvivenza'].includes(choice))
-return <>{!prefs.lite&&<Pattern/>}{!r&&!prefs.lite&&<SnowHome/>}<header className={r?'gameHead':'homeHead'}><b className="logo">✦ Ultima Card Game</b>{r?.practice?<b className="practiceTag">🤖 Allenamento</b>:r&&<button onClick={copy}># {r.id} ⧉</button>}<span className="gap"/><Friends room={r?.id} waiting={!r?.practice&&r?.phase==='wait'&&mine>=0&&n<r.max} join={id=>send('join',{id})} note={note}/>{!r&&<button onClick={()=>{send('home');D('Classifica')}}>🏆 Classifica</button>}<button aria-label="Impostazioni" onClick={()=>D('Impostazioni')}>⚙</button><button onClick={()=>D('Regole')}>? <span>Regole</span></button>{r&&<button onClick={()=>me?(r.ranked&&r.phase==='play'&&!me.out?D('Abbandona classificata'):send('leave')):home()}>Esci</button>}</header>
-{!r&&<div className="homeIdentity"><button onClick={()=>{D('Profilo');send('career')}}><Avatar value={h.avatar}/><span><b>{name}</b><small>Profilo e guardaroba ›</small></span></button><strong aria-label={(h.account?.coins??0)+' monete'}>🪙 {h.account?.coins??'…'}</strong></div>}
+return <>{!prefs.lite&&<Pattern/>}{!r&&!prefs.lite&&<SnowHome/>}<header className={r?'gameHead':'homeHead'}><b className="logo">✦ Ultima Card Game</b>{r?.practice?<b className="practiceTag">🤖 Allenamento</b>:r&&<button onClick={copy}># {r.id} ⧉</button>}<span className="gap"/>{!r&&<div className="homeIdentity"><button onClick={()=>{D('Profilo');send('career')}}><Avatar value={h.avatar}/><span><b>{name}</b><small>Profilo e guardaroba ›</small></span></button><strong aria-label={(h.account?.coins??0)+' monete'}>🪙 {h.account?.coins??'…'}</strong></div>}<Friends room={r?.id} waiting={!r?.practice&&r?.phase==='wait'&&mine>=0&&n<r.max} join={id=>send('join',{id})} note={note}/>{!r&&<button onClick={()=>{send('home');D('Classifica')}}>🏆 Classifica</button>}<button onClick={()=>D('Regole')}>Regole</button><button aria-label="Impostazioni" onClick={()=>D('Impostazioni')}>⚙</button>{r&&<button onClick={()=>me?(r.ranked&&r.phase==='play'&&!me.out?D('Abbandona classificata'):send('leave')):home()}>Esci</button>}</header>
+
 {!r?<main className={setup?"winterHome settingUp":"winterHome"}><section className="hero"><div className="festiveArt"><Garland/><div className="art">{['7','R','3'].map((v,i)=><Card key={v} aid={aid} card={{v,c:[1,0,2][i]}} disabled/>)}</div><Snowman/><Snowman blue/></div><h1>ULTIMA</h1><b className="subbrand">CARD GAME</b><p>Chi finirà le carte per primo?</p><div className="stats">{['Partite','Vittorie','Sconfitte'].map((l,i)=><div key={l}><strong>{[h.stats?.games,h.stats?.wins,(h.stats?.games||0)-(h.stats?.wins||0)][i]||0}</strong>{l}</div>)}</div></section>
 <section className="panel playHub">
 {setup?<><div className="setupTitle"><button aria-label="Torna alla Home" onClick={()=>navigate('Gioca')}>←</button><h2>{practice?"Allenamento":"Nuova stanza"}</h2></div>
@@ -258,7 +259,7 @@ if(i===mine)return null;return <div role="button" tabIndex={0} aria-label={'Prof
 {show&&i!==mine&&<b className={'yell call'+x.extras?.call} key={r.sound}>ULTIMA!</b>}</div>})}
 </div>
 {mine>=0&&r.shout===mine&&time-r.sound<3000&&r.phase==='play'&&<b key={r.sound} className={'yell local call'+me?.extras?.call}>ULTIMA!</b>}
-<div className="matchinfo"><Cup cup={r.cup}/><details className="moves" open><summary>💬 Mosse</summary><div>{[...(r.history||[])].reverse().map((msg,i)=><p key={i}>{msg}</p>)}</div></details>
+<div className="matchinfo"><Cup cup={r.cup}/><details className="moves" open><summary>💬 Mosse {r.startedAt&&['play','done'].includes(r.phase)&&<time className="matchClock" title="Durata partita" aria-label="Durata partita">⏱ {String(Math.floor(elapsed/60)).padStart(2,'0')}:{String(elapsed%60).padStart(2,'0')}</time>}</summary><div>{[...(r.history||[])].reverse().map((msg,i)=><p key={i}>{msg}</p>)}</div></details>
 
 {r.phase==='play'&&<div className={'turnbar'+(turn?' mine':'')}>
  <div className="turnway"><b>{r.dir===1?'↻':'↺'}</b>{r.dir===1?'Orario':'Antiorario'}</div>

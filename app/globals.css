@@ -678,3 +678,26 @@ main.winterHome{gap:32px;justify-content:center}
 @keyframes pilotShake{25%{transform:rotate(6deg)}75%{transform:rotate(-6deg)}}
 .tableSpeech>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .seat.highSeat .tableSpeech>span{-webkit-line-clamp:2}
+header.homeHead .homeIdentity{width:auto;margin:0;gap:8px;min-width:0}
+header.homeHead .homeIdentity button{padding:4px 11px 4px 6px;gap:7px;max-width:215px}
+header.homeHead .homeIdentity button span:last-child{display:block}
+header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
+@media(max-width:850px){
+ header.homeHead{flex-wrap:wrap;height:auto;min-height:84px;justify-content:center;padding:6px;gap:5px}
+ header.homeHead .gap,header.homeHead .logo{display:none}
+ header.homeHead .homeIdentity{width:100%;justify-content:center}
+ header.homeHead .socialKey span{display:inline}
+ header.homeHead button,header.gameHead button{padding:6px;font-size:12px}
+ header.gameHead{padding-inline:3px;gap:3px}
+}
+.matchinfo .moves summary{padding:6px 7px;font-size:clamp(11px,1.45cqw,15px)}
+.matchClock{float:right;color:#c5f8ff;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.02em}
+.tableSpeech{border:2px solid #d5bcff;border-radius:17px;background:linear-gradient(160deg,#fff 38%,#eee6ff);color:#28154b;box-shadow:0 4px 0 #6734a8,0 8px 16px #11082966;line-height:1.28;padding:8px 12px}
+.tableSpeech:after{background:#eee6ff;border-right:2px solid #d5bcff;border-bottom:2px solid #d5bcff;bottom:-7px}
+.tableSpeech.ownSpeech{left:auto;right:63%;bottom:2%;translate:none;max-width:min(23cqw,220px);background:#fff1b7;border-color:#ffc958;box-shadow:0 3px 0 #a9652a,0 6px 14px #15093066;z-index:2}
+.tableSpeech.ownSpeech:after{left:100%;bottom:32%;background:#fff1b7;border-color:#ffc958;transform:translateX(-50%) rotate(-45deg)}
+@media(max-width:720px),(max-height:520px){
+ .tableSpeech.ownSpeech{left:2%;right:auto;bottom:40%;max-width:27cqw;padding:5px 7px}
+ .tableSpeech.ownSpeech:after{left:80%;bottom:-6px;transform:translateX(-50%) rotate(45deg)}
+ .tableSpeech{padding:5px 7px}
+}

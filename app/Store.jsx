@@ -1,7 +1,7 @@
 import {CreatureShop} from './Blocks'
 import Back from './Back'
 import {useState} from 'react'
-import {catalog,dress,slots,previewHair,equipment,ornaments,racingTeams} from './shop'
+import {visibleMobs,catalog,dress,slots,previewHair,equipment,ornaments,racingTeams} from './shop'
 import {wardrobe,styles} from './look'
 import Player from './Player'
 export default function Store({h,send,challenges,closet,open,skins=false,racing=false}){
@@ -104,7 +104,7 @@ import {wear} from './creatures'
 import {putOn} from './shop'
 export function Boutique({h,send,base,start}){
  const [group,G]=useState(start),[id,I]=useState(''),[to,T]=useState(''),[busy,B]=useState(false)
- const w=h.account,items=catalog.filter(x=>x.price>0&&!x.level&&!x.winter&&!x.wheel&&!x.classic&&(x.racing?3:x.creature||x.mc?2:x.g)===group)
+ const w=h.account,visible=visibleMobs(),items=catalog.filter(x=>(!x.id.startsWith('mob-')||visible.includes(x))&&x.price>0&&!x.level&&!x.winter&&!x.wheel&&!x.classic&&(x.racing?3:x.creature||x.mc?2:x.g)===group)
  const x=items.find(y=>y.id===id)||items[0],g=x.g??base[4],model=g===base[4]?base:base.slice(10)
  const a=dress(model,x.creature?wear(w.gear,g,x.id):putOn(wear(w.gear,g,null),g,x,false))
  const friend=h.recipients?.find(y=>y.id===to),mine=w.owned.includes(x.id)

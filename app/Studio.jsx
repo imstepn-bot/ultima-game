@@ -3,7 +3,7 @@ import {wear} from './creatures.js'
 import {winter} from './winter.js'
 import {useState} from 'react'
 import {closetGroup,styles,wardrobe,edit,hairs,fabricNames,shirts,tones,eyes,backgrounds,eyeShapes,eyeShape,eyeColor,eyeValue} from './look'
-import {dress,catalog,slots,putOn,fits,ornaments,purchasedDyes} from './shop'
+import {visibleMobs,dress,catalog,slots,putOn,fits,ornaments,purchasedDyes} from './shop'
 
 import Player from './Player'
 import Back from './Back'
@@ -41,7 +41,8 @@ export function Studio({h,send,open}){
   (field===3?[0,8,11,16].includes(x.slot)&&(!gear[g+'-4']||fits(x,g,12)):x.slot===14))
  const dyes=purchasedDyes(w.owned,g)
  const base=field===3||field===10?[...basics,...extras]:[...(field===1?dyes:[]),...earned.filter(x=>field===9?x.slot===13:field!==2&&slot!=null&&slot===x.slot),...basics]
- const mine=catalog.filter(x=>(x.mc||x.creature||x.g===g)&&closetGroup(x,w.owned)==='Acquistati')
+ const visible=visibleMobs(w.owned,gear[g+'-4'])
+ const mine=catalog.filter(x=>(!x.id.startsWith('mob-')||visible.includes(x))&&(x.mc||x.creature||x.g===g)&&closetGroup(x,w.owned)==='Acquistati')
  const lists={Base:base,Acquistati:mine.filter(x=>!x.creature&&!x.wheel),'Winter Pass':earned.filter(x=>x.winter),Skin:mine.filter(x=>x.creature)}
  const skin=gear[g+'-4']?.startsWith('mob-')&&gear[g+'-4']
  const items=filter==='Skin'&&heads&&skin?ornaments(g,w).filter(x=>x.classic||w.owned.includes(x.id)):lists[filter]

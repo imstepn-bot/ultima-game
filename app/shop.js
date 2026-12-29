@@ -67,6 +67,19 @@ export const creatures=species.map((name,index)=>{
  const group=index<19?0:index<33?1:index<36?2:3
  return {name,group,index,id:'mob-'+index,price:[180,350,700,index>=66?700:400][group],slot:4,creature:true}
 })
+// Keep all historic IDs valid for outfits, but display one variant per species.
+export function visibleMobs(owned=[],active){
+ const choices=new Map()
+ for(const x of creatures)if(!choices.has(x.name))choices.set(x.name,x)
+ for(const id of [...owned].reverse().concat(active)){
+  const x=creatures.find(m=>m.id===id)
+  if(x&&owned.includes(id))choices.set(x.name,x)
+ }
+ return [...choices.values()]
+}
+export function ownsMob(owned,item){
+ return item.id.startsWith('mob-')&&creatures.some(x=>x.name===item.name&&owned.includes(x.id))
+}
 export const equipment=[
  ['helmet','Diamond Helmet',8,350],['armor','Diamond Chestplate',9,500],
  ['glasses','Pixel Glasses',11,150]

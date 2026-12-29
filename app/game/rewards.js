@@ -2,7 +2,7 @@ import {wear} from '../creatures.js'
 import {earn,collect} from '../career.js'
 import {daily,purchase,record} from '../perks.js'
 import {creditMission,retiredSkin,missions,track,season} from './season.js'
-import {catalog,fits,putOn} from '../shop.js'
+import {ownsMob,catalog,fits,putOn} from '../shop.js'
 const format=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'})
 export function periods(t){
  const day=format.format(t),monday=new Date(day)
@@ -66,6 +66,7 @@ export function change(w,b){
  if(mob&&(w.gear[g+'-4']?.startsWith('gp26-')||!w.gear[g+'-4']||!fits(item,g,12)||g!==(b.gender===1?1:0)))throw Error('Accessorio non compatibile')
 
  if(!item.classic&&b.a==='buy'&&!w.owned.includes(item.id)){
+  if(ownsMob(w.owned,item))throw Error('Possiedi già questa skin')
   if(w.coins<item.price)throw Error('Monete insufficienti')
   w.coins-=item.price;w.owned.push(item.id)
  }
@@ -105,7 +106,7 @@ export function gift(sender,to,item){
  const rows=(await client.query('select id,display,wallet from accounts where id=any($1::text[]) order by id for update',[[sender,to]])).rows
  if(rows.length!==2||!(await client.query('select id from friendships where accepted and ((sender=$1 and recipient=$2) or (sender=$2 and recipient=$1)) for share',[sender,to])).rows.length)return {error:'Scegli un amico confermato'}
  const from=rows.find(y=>y.id===sender),a=wallet(from.wallet),b=wallet(rows.find(y=>y.id===to).wallet)
- if(b.owned.includes(item))return {error:'Il tuo amico possiede già questo articolo'}
+ if(b.owned.includes(item)||ownsMob(b.owned,x))return {error:'Il tuo amico possiede già questo articolo'}
  if(a.coins<x.price)return {error:'Monete insufficienti'}
  a.coins-=x.price
  b.owned.push(item)

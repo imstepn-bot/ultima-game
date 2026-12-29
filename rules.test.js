@@ -574,13 +574,13 @@ test('Ruota ogni 24 ore e vetrina con verifica sul server',()=>{
 })
 
 import {creatures} from './app/shop.js'
-test('68 skin complete, 32 mob ostili e nessun pezzo del vecchio set',()=>{
+test('Compatibilità dei 68 ID storici su account distinti per entrambi i generi',()=>{
  assert.equal(creatures.length,68)
  assert.equal(creatures.filter(x=>x.group===3).length,32)
  assert.equal(new Set(creatures.map(x=>x.id)).size,68)
  assert(!catalog.some(x=>x.id.startsWith('voxel-')))
- const w=wallet({coins:100000})
  for(const x of creatures){
+  const w=wallet({coins:100000})
   const before=w.coins
   change(w,{a:'buy',gender:0,item:x.id})
   change(w,{a:'buy',gender:1,item:x.id})
@@ -986,4 +986,26 @@ test('Espulsione al turno del giocatore e protezione classificata',()=>{
  assert.equal(r.phase,'play')
  step(r,{...kick,target:r.p[1].name},'a',4)
  assert.equal(r.phase,'wait')
+})
+
+import {visibleMobs} from './app/shop.js'
+test('Catalogo unico con priorità alle varianti acquistate e indossate',()=>{
+ assert.equal(visibleMobs().length,55)
+ for(const x of creatures){
+  const first=creatures.find(y=>y.name===x.name)
+  assert(visibleMobs([x.id]).includes(x))
+  if(first===x)continue
+  const owned=[x.id,first.id]
+  assert(visibleMobs(owned).includes(x))
+  assert(visibleMobs(owned,first.id).includes(first))
+  const w={owned:[x.id],coins:5000,gear:{}}
+  assert.throws(()=>change(w,{a:'buy',item:first.id}),/già/)
+  assert.equal(w.coins,5000)
+ }
+})
+test('Il cronometro parte alla distribuzione e resta invariato al cambio turno',()=>{
+ const r=room()
+ assert.equal(r.startedAt,1)
+ step(r,{a:'sync'},'a',r.end+1)
+ assert.equal(r.startedAt,1)
 })

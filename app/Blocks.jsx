@@ -1,6 +1,6 @@
 import {useState,memo} from 'react'
 import {Ornament} from './Diamond'
-import {catalog,creatures} from './shop'
+import {catalog,creatures,visibleMobs} from './shop'
 import {tone,palette} from './atlas'
 import {ears,snouts,wings,villagers,bones} from './hostile'
 const dark='#1a1424',white='#fffdf8'
@@ -130,7 +130,8 @@ export function CreatureShop({w,send,gender,busy,B,owned,O,group,W,customize}){
  const active=creatures.find(x=>x.id===w.gear[gender+'-4'])
  const [search,Q]=useState('')
  const query=search.trim().toLowerCase()
- const shown=creatures.filter(x=>(query?x.name.toLowerCase().includes(query):group===0||x.group===group-1)&&(!owned||w.owned.includes(x.id)))
+ const unique=visibleMobs(w.owned,active?.id)
+ const shown=unique.filter(x=>(query?x.name.toLowerCase().includes(query):group===0||x.group===group-1)&&(!owned||w.owned.includes(x.id)))
  return <div className="bestiary">
  <div className="mobMaker">
  {active&&<svg viewBox="0 0 220 222"><Model ornament={ornament} item={active} back={side===2} playing={side===1}/>{side===1&&[-2,-1,0,1,2].map(i=><g key={i} transform={'rotate('+i*13+' 110 223)'}><rect x="85" y="129" width="50" height="72" rx="5" fill="#481883" stroke="white" strokeWidth="3"/></g>)}</svg>}
@@ -138,7 +139,7 @@ export function CreatureShop({w,send,gender,busy,B,owned,O,group,W,customize}){
  {active&&<><div className="angleTabs">{['Fronte','Al tavolo','Retro'].map((l,i)=><button key={i} aria-pressed={i===side} onClick={()=>S(i)}>{l}</button>)}</div><small>{active.name} · {ornament?.name||'Nessun accessorio'}</small><button onClick={customize}>Accessori testa</button><button disabled={busy} onClick={()=>{send('remove',{item:active.id})}}>Rimuovi skin</button></>}
  </div></div>
  <div className="filters">{['Tutte','Animali','Mostri','Boss','Mob ostili'].map((l,i)=><button key={i} aria-pressed={!query&&i===group} onClick={()=>{Q('');W(i)}}>{l}</button>)}</div>
- <input type="search" aria-label="Cerca skin" placeholder="Cerca tra le 68 skin…" value={search} onChange={e=>Q(e.target.value)}/>
+ <input type="search" aria-label="Cerca skin" placeholder={`Cerca tra le ${unique.length} skin…`} value={search} onChange={e=>Q(e.target.value)}/>
  <label><input type="checkbox" checked={owned} onChange={()=>O(!owned)}/> Solo skin possedute</label>
  <small>Ogni skin è intera. Puoi aggiungere un accessorio sulla testa.</small>
  {!shown.length&&<p>Nessuna skin trovata.</p>}
