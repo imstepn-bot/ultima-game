@@ -1,7 +1,9 @@
+import {Beard} from './Details'
 export function Pair({children}){return [0,1].map(i=><g key={i} transform={i?'translate(220 0) scale(-1 1)':''}>{children}</g>)}
 function Star({x,y,c='#fff6a2'}){return <path transform={'translate('+x+' '+y+')'} d="M0 -11L3 -3L10 0L3 3L0 11L-3 3L-10 0L-3 -3Z" fill={c} stroke="none"/>}
 export function Face({g,f,hair}){
  if(f<3)return null
+ if(!g&&[3,5,7].includes(f))return <Beard variant={f===3?1:f===5?0:2} hair={hair}/>
  return <g strokeWidth="2">
  {f===3&&(g?<Pair><path d="M69 118h1m6 -5h1m4 8h1m8 -5h1m5 -3h1" stroke="#9c4939" strokeWidth="3"/></Pair>:<path d="M50 104Q110 183 170 104Q155 158 110 155Q62 153 50 104" fill={hair}/>)}
  {f===4&&<><Pair><ellipse cx="70" cy="114" rx="14" ry="5" fill="#ff755f" opacity=".37" stroke="none"/></Pair><path d="M93 120Q110 126 127 120Q112 148 93 120" fill="#fff" stroke="#913946"/></>}

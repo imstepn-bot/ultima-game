@@ -5,10 +5,10 @@ import {Club} from './Club'
 import Player from './Player'
 import {dress} from './shop'
 import {useState,useEffect} from 'react'
-import {grinchChance,spinReady,milestones,flair,labels,rotation,prizes,shame} from './career.js'
-const tabs=['Statistiche','Ruota','Stili','Storico','Rivalità','Mensile','Hall of Shame','Trimestrale']
+import {grinchChance,spinReady,flair,labels,rotation,prizes,shame} from './career.js'
+const tabs=['Statistiche','Ruota','Stili','Storico','Rivalità',null,'Hall of Shame']
 export default function Career({h,send,section,open}){
- const [tab,set]=useState(section==='Ruota giornaliera'?1:section==='Stili'?2:section==='Classifiche'?5:0),[busy,B]=useState(false),[roll,R]=useState(false)
+ const [tab,set]=useState(section==='Ruota giornaliera'?1:section==='Stili'?2:section==='Hall of Shame'?6:0),[busy,B]=useState(false),[roll,R]=useState(false)
  const w=h.account,data=h.careerData
  const now=useClock(w?.clockOffset)
  useEffect(()=>{
@@ -23,11 +23,8 @@ export default function Career({h,send,section,open}){
  return <div className="career">
   {section==='Profilo'&&<button className="profileBadge" onClick={()=>open('Guardaroba')}><Avatar value={h.avatar}/><span><b>{h.name}</b><small>Personalizza nel guardaroba</small></span>›</button>}
  {section==='Stili'&&<button className="tryGift" onClick={()=>open('Negozio')}>← Negozio classico · 🪙 {w.coins}</button>}
- {['Profilo','Classifiche'].includes(section)&&<div className="clubTabs">{(section==='Profilo'?[0,3,4]:[5,7,6]).map(i=><button key={i} className={tab===i?'active':''} onClick={()=>set(i)}>{tabs[i]}</button>)}</div>}
- {tab===0&&<><Club h={h} send={send} start={0}/><details className="rulebox"><summary>🏆 Tornei privati · {w.cups||0}</summary>{!w.cups&&<p>Vinci un torneo privato per ottenere un trofeo permanente.</p>}{w.cupLog?.map(x=><p key={x.time}>🏆 {x.mode} · {new Date(x.time).toLocaleDateString('it-IT')}</p>)}</details>
- {!!w.gifts?.length&&<details className="rulebox"><summary>🎁 Regali ricevuti</summary>{w.gifts.map(x=><p key={x.time}>{x.name} · da {x.from}</p>)}</details>}<details className="rulebox"><summary>Obiettivi permanenti</summary>
- {milestones.map(([k,n,coins,title],i)=><div className="clubRow" key={i}><div><b>{title}</b><small>{Math.min(n,c[k]||0)} / {n} · {({games:'mani',wins:'vittorie',mvp:'MVP',played:'carte giocate'})[k]}</small></div><b>{w.badges?.includes(i)?'✓ ':''}{coins} 🪙</b></div>)}
- </details></>}
+ {section==='Profilo'&&<div className="clubTabs">{[0,3,4].map(i=><button key={i} className={tab===i?'active':''} onClick={()=>set(i)}>{tabs[i]}</button>)}</div>}
+ {tab===0&&<><Club h={h} send={send} start={0}/>{!!w.gifts?.length&&<details className="rulebox"><summary>🎁 Regali ricevuti</summary>{w.gifts.map(x=><p key={x.time}>{x.name} · da {x.from}</p>)}</details>}</>}
  {tab===1&&<div className="wheelRoom solstice">
  <SnowWheel spin={used?w.spin:null} rolling={used&&roll} />
  {used?<time role="timer" className="wheelTimer">{remainingSpin(left)}</time>:<button className="main" disabled={busy} onClick={()=>{R(true);run('spin')}}>Gira gratis</button>}
@@ -35,17 +32,16 @@ export default function Career({h,send,section,open}){
  <div className="winterJackpot"><Player portrait avatar={dress([1,1,1,0,h.avatar?.[4]||0,0,1,1,0,0],{[(h.avatar?.[4]||0)+'-2']:'lime-knit-'+(h.avatar?.[4]||0),[(h.avatar?.[4]||0)+'-0']:'grinch-mask-'+(h.avatar?.[4]||0)})}/><div><b>🎁 Grinch + Natale alpino · {grinchChance*100}%</b><small>✦ Polvere di stelle · 10%</small></div></div>
  </div>}
  {tab===2&&<><h3>Vetrina del giorno</h3><small>Rinnovo a mezzanotte.</small>
- {[...new Set([...today,...(w.flair||[]),9,11,12,13])].filter(i=>flair[i]).map(i=>{
+ {[...new Set([...today,...(w.flair||[]),11,12])].filter(i=>flair[i]).map(i=>{
  const [key,name,price]=flair[i],mine=w.flair?.includes(i),active=w.extras?.[key]===i+1
- return <div className="clubRow" key={i}><div><b className={'sample '+key+(i+1)}>{name}</b><small>{labels[key]} · {mine?'Posseduto':price?'Esclusiva di oggi':['Top 3 mensile',null,'Ruota','Winter Pass · LV 30','Top 3 stagionale'][i-9]}</small></div>
+ return <div className="clubRow" key={i}><div><b className={'sample '+key+(i+1)}>{name}</b><small>{labels[key]} · {mine?'Posseduto':price?'Esclusiva di oggi':['Archivio',null,'Ruota','Winter Pass · LV 30','Archivio'][i-9]}</small></div>
  {(mine||price>0)&&<button disabled={busy||(!mine&&price>w.coins)} onClick={()=>run('flair',{option:i,price,reset:active})}>{mine?active?'Rimuovi':'Attiva':price+' 🪙'}</button>}</div>
  })}</>}
  {tab===3&&<><h3>Ultime 20 mani</h3>{!w.recent?.length&&<p>Completa una mano per iniziare.</p>}
  {w.recent?.map((x,i)=><div key={i} className="clubRow"><div><b>{x.mode} · {x.win?'Vittoria':'Sconfitta'} {x.mvp?'★ MVP':''}</b><small>{new Date(x.time).toLocaleString('it-IT',{timeZone:'Europe/Rome'})} · {x.versus?.join(', ')}</small><small>{x.played||0} giocate · {x.draws||0} pescate</small></div></div>)}</>}
  {tab===4&&<><h3>Scontri con gli amici</h3>{!data.friends.length&&<p>Aggiungi un amico per confrontare i risultati.</p>}
- {data.friends.map(x=><details key={x.name} className="rulebox"><summary>{x.name} · <span>{x.wins||0} vinte · {(x.games||0)-(x.wins||0)} perse</span></summary>{!x.history?.length&&<small>Nessuna mano recente</small>}{x.history?.map(y=><p key={y.time}>{new Date(y.time).toLocaleString('it-IT')} · {y.mode} · {y.win?'Vinta':'Persa'}</p>)}</details>)}</>}
- {[5,7].includes(tab)&&<SeasonBoard quarterly={tab===7} h={h}/>}
- {tab===6&&Object.entries(shame).map(([k,title],i)=><details key={k} className="rulebox"><summary>{title}</summary><small>{['Carte pescate','Penalità ricevute','Carte fatte pescare','ULTIMA dimenticati','Sconfitte con una carta','Secondi medi per azione'][i]}</small>{data.shame[k].map((x,j)=><div key={j} className="clubRow"><b>{j+1}. {x.name}</b>{x.value}</div>)}{!data.shame[k].length&&<small>Ancora nessun record</small>}</details>)}
+ {data.friends.map(x=><Rival key={x.name} x={x}/>)}</>}
+ {tab===6&&<Shame rows={data.shame}/>}
  </div>
 }
 export function Report({r}){
@@ -56,25 +52,6 @@ export function Report({r}){
  {r.report.map(x=><tr key={x.name}><td>{x.name}</td>{['played','draws','hits','misses','score'].map(k=><td key={k}>{x[k]||0}</td>)}</tr>)}</tbody></table>
  <small>1 punto per carta giocata o fatta pescare, 2 per risposta o ULTIMA, −3 per dimenticanza.</small></details>
 }
-export function Cup({cup}){
- return cup?<details className="cup"><summary>🏆 Tabellone · {cup.index+1}/{cup.matches.length}</summary>{cup.matches.map((x,i)=><p key={i}><b>{({8:'Quarti',4:'Semifinale',2:'Finale'})[x.size]}</b> · {x.names.map(y=>y||'…').join(' / ')} {x.winner?'→ '+x.winner:i===cup.index?'●':''}</p>)}</details>:null
-}
-
-function SeasonBoard({quarterly,h}){
- const {careerData:d,account:w}=h
- const id=quarterly?13:9, rows=(quarterly?d.leaders:d.current)||[]
- return <>
- <div className={'rankPrize '+(quarterly?'astral':'monthly')}>
- <div className={'badgePreview frame'+(id+1)}><Avatar value={h.avatar}/></div>
- <div><small>🏆 TOP 3 · {quarterly?'TRIMESTRE':'MESE'}</small><b>Cornice {quarterly?'Corona astrale':'Podio'}</b>
- <small>{w.flair?.includes(id)?'✓ Sbloccata · Stili':'Si sblocca nel periodo successivo'}</small></div>
- </div>
- <div className="periodHead"><b>{quarterly?d.season:d.month}</b><span>Vinte / Giocate</span></div>
- {rows.length===0&&<p>Ancora nessuna vittoria.</p>}
- {rows.map((x,i)=><div className={'seasonLine '+(x.name===h.name?'personal':'')} key={i}><strong>{['🥇','🥈','🥉'][i]||i+1}</strong><b>{x.name}</b><span>{x.wins} / {x.games}</span></div>)}
- <small>Solo classificate · A parità vince chi ha giocato meno.</small></>
-}
-
 function SnowWheel({spin,rolling}){
  const gift=spin?.i===7&&(spin.label?.includes('Grinch')||spin.label==='250 monete')
  const angle=spin&&!gift?54+36*spin.i:0
@@ -91,4 +68,14 @@ function SnowWheel({spin,rolling}){
   <div className="snowHub" aria-hidden="true">❄</div>
   {Array.from({length:24},(_,i)=><i key={i} style={{'--angle':15*i+'deg'}} aria-hidden="true"/>)}
  </div>
+}
+function Rival({x}){
+ const recent=x.history||[],n=x.games||0,w=x.wins||0
+ let streak=0,best=0
+ for(const m of recent){streak=m.win?streak+1:0;best=Math.max(best,streak)}
+ return <article className="rivalStats"><h3>⚔️ {x.name}</h3>{!n?'Ancora nessuno scontro':<><div className="numbers">{[[n,'Sfide'],[w,'Mie vittorie'],[Math.round(w/n*100)+'%','Vittorie %'],[recent.filter(m=>m.win).length+'/'+recent.length,'Vittorie recenti'],[best,'Miglior serie recente']].map(([value,label])=><div key={label}><b>{value}</b><small>{label}</small></div>)}</div><small>Forma recente · ultime {recent.length} sfide</small></>}</article>
+}
+function Shame({rows}){
+ const captions={draws:'Carte pescate',hits:'Penalità subite',sent:'Carte fatte pescare',misses:'ULTIMA dimenticate',near:'Sconfitte a un passo dalla vittoria',slow:'Secondi medi per turno',peak:'Più carte in mano nello stesso momento'}
+ return <><h2>Hall of Shame</h2><div className="shameGrid">{['peak',...Object.keys(shame).filter(k=>k!=='peak')].map((k,i)=><article key={k} style={{'--h':(260+i*49)%360}}><strong>{shame[k]}</strong><small>{captions[k]}</small>{rows?.[k]?.length?rows[k].map(({name,value},j)=><div key={name}><span>{j===0?'👑':j+1} {name}</span><b>{value}</b></div>):<p>Nessun record per ora</p>}</article>)}</div></>
 }

@@ -13,7 +13,7 @@ const fabrics={
 }
 export const shirts=Object.values(fabrics),fabricNames=Object.keys(fabrics)
 hairs.push('#f83d6d','#979dac','#144a91')
-export const backgrounds=['#4a2d8e','#025a77','#974569','#13554d','#283858','#98411d'],eyes=['#663328','#368fd8','#40b789','#a677e4','#bf8a23']
+export const backgrounds=['#4a2d8e','#025a77','#974569','#13554d','#283858','#98411d','#19302f','#3663a4','#74246e','#963b4b','#342146','#272631','#167985','#de805b','#739ec8','#b479ae'],eyes=['#663328','#368fd8','#40b789','#a677e4','#bf8a23','#201829','#95a3ba','#75e5ff','#107776','#203884','#83a238','#eb729e','#ba343a','#ffc660']
 export function full(v=[1,0,4,0]){
 if(v.length!==4)return v
 const cut=(v[1]+v[2])%2
@@ -21,10 +21,10 @@ return [...v,0,0,cut,0,0,0]
 }
 // Existing eye values 0–4 retain the original shape.
 export const eyeShapes=['Classici','Tondi','A mandorla']
-export const eyeColor=value=>value%eyes.length
-export const eyeShape=value=>Math.floor(value/eyes.length)
-export const eyeValue=(shape,color)=>shape*eyes.length+color
-export const limits=[6,8,shirts.length,14,2,9,15,13,6,eyeShapes.length*eyes.length]
+export const eyeColor=value=>value<15?value%5:5+Math.floor((value-15)/3)
+export const eyeShape=value=>value<15?Math.floor(value/5):(value-15)%3
+export const eyeValue=(shape,color)=>color<5?shape*5+color:15+3*(color-5)+shape
+export const limits=[6,8,shirts.length,14,2,9,15,13,backgrounds.length,eyeShapes.length*eyes.length]
 export const styles=[
 {3:['Nessuno','Rettangolari','Aviatore','Corona','Cuffie','Bandana','Fascia sport','Occhiali tondi'],5:['Classico','Morbido','Angolare'],6:['Spettinato','Riga laterale','Rasato','Riccio corto','Cresta','Pompadour','Tendina','Afro','Man bun'],7:['Felpa','College','Biker','Canotta','Smoking','Polo','Gilet']},
 {3:['Nessuno','Tondi','Cat-eye','Tiara','Fiocco','Fiori','Cerchietto','Fermagli'],5:['Ovale','Tondo','Definito'],6:['Caschetto','Lunghi','Frangia','Mossi','Doppio chignon','Trecce','Pixie','Coda alta','Ricci voluminosi'],7:['Maglia a barca','Blusa','Blazer','Marinara','Abito','Dolcevita','Salopette']}

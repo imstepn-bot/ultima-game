@@ -111,7 +111,7 @@ if(['HARD','HARD Extreme','Pandemonio'].includes(cardMode(r)))for(let i=0;i<3;i+
 if(r.mode==='Pandemonio')for(const v of Object.keys(powers))for(let j=0;j<3;j++)r.deck.push({c:5,v})
 shuffle(r.deck)
 for(let pile of r.piles)pile.push(...r.deck.splice(r.deck.findIndex(x=>/^\d$/.test(x.v)),1))
-p.forEach((x,j)=>Object.assign(x,{exposed:0,attackers:[],metrics:{played:0,draws:0,hits:0,misses:0,time:0,turns:0},idle:!!r.knockout&&j>1,actions:{},counter:0,calls:0,multiCount:0,hand:r.knockout&&j>1?[]:r.deck.splice(0,r.initial||7),out:!!r.knockout&&j>1,due:0,called:false,team:teamGame(r)?x.team:j}))
+p.forEach((x,j)=>Object.assign(x,{exposed:0,attackers:[],metrics:{peak:r.initial||7,played:0,draws:0,hits:0,misses:0,time:0,turns:0},idle:!!r.knockout&&j>1,actions:{},counter:0,calls:0,multiCount:0,hand:r.knockout&&j>1?[]:r.deck.splice(0,r.initial||7),out:!!r.knockout&&j>1,due:0,called:false,team:teamGame(r)?x.team:j}))
 r.report=null;r.returned=false;r.penaltyBy=null
 timer();say('Giro '+r.round+' · '+(r.choice==='HARD a coppie'?r.choice:r.mode))
 if(r.round>1)say('Posti sorteggiati · Inizia '+p[0].name)
@@ -125,7 +125,7 @@ if(!r.deck.length){
 let cards=r.piles.flatMap(l=>l.splice(0,l.length-1))
 if(!cards.length)break
 r.deck=shuffle(cards)}
-const card=r.deck.pop();delete card.color;if(x.metrics)x.metrics.draws++;x.hand.push(card);x.called=false}
+const card=r.deck.pop();delete card.color;if(x.metrics)x.metrics.draws++;x.hand.push(card);if(x.metrics)x.metrics.peak=Math.max(x.metrics.peak||0,x.hand.length);x.called=false}
 }
 function credit(total,target){
  const sender=p.find(y=>y.name===r.penaltyBy)
@@ -410,6 +410,7 @@ if(r.mode==='Pandemonio'){
   const amount=Math.min(2,victim.hand.length)
   r.last.target=p.indexOf(victim);r.last.stolen=amount
   for(let n=0;n<amount;n++)x.hand.push(...victim.hand.splice(Math.floor(Math.random()*victim.hand.length),1))
+  if(x.metrics)x.metrics.peak=Math.max(x.metrics.peak||0,x.hand.length)
   x.called=false;x.due=0
   log(x.name+' ruba '+amount+(amount===1?' carta':' carte')+' a '+victim.name)
   if(!victim.hand.length){victim.due=0;finish(victim);return true}
@@ -432,7 +433,7 @@ if(v==='Terremoto'||r.mode==='HARD Extreme'&&['⇆','⟳'].includes(v)){
  const targets=v==='⇆'?[x,active[(active.indexOf(x)+r.dir+active.length)%active.length]]:active
  if(v==='⇆')r.last.target=p.indexOf(targets[1])
  const hands=targets.map(y=>y.hand)
- targets.forEach((y,j)=>{y.hand=hands[(j-r.dir+hands.length)%hands.length];y.called=false;y.due=0;if(y.hand.length===1)arm(y)})
+ targets.forEach((y,j)=>{y.hand=hands[(j-r.dir+hands.length)%hands.length];if(y.metrics)y.metrics.peak=Math.max(y.metrics.peak||0,y.hand.length);y.called=false;y.due=0;if(y.hand.length===1)arm(y)})
  log(v==='⇆'?x.name+' scambia con '+targets[1].name:'Tutte le mani ruotano nel senso del giro')
 }else if(x.hand.length===1)arm(x)
 if(v==='R'){r.dir*=-1;log('Giro '+(r.dir===1?'orario':'antiorario'))}

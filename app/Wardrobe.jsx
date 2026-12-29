@@ -68,17 +68,24 @@ return <g fill={paint}><path d={cuts[g][cut]}/><Lines avatar={avatar} clip={clip
 <defs><clipPath id={clip}><path d={cuts[g][cut]}/></clipPath></defs><path clipPath={"url(#"+clip+")"} d={!g?(shine[cut]||shine[1]):'M52 48Q64 48 81 33M100 34Q115 20 130 27M153 36Q166 38 169 53'} opacity=".22" stroke="#fff3cd" strokeWidth="6" fill="none"/>
 {g===1&&cut<4&&[0,1].map(k=><path key={k} transform={k?'translate(220 0) scale(-1 1)':''} d={cut===3?'M50 46Q26 74 42 103T32 164Q68 150 53 109T61 51':'M44 54Q26 114 61 138Q44 100 56 62'} strokeWidth="2"/>)}</g>}
 export function Extras({g,a}){
-if(a===6)return g?<path d="M43 69C24 -8 195 -8 177 69" stroke="#fd8e9b" fill="none" strokeWidth="10"/>:<path d="M40 43Q110 31 180 43V58Q110 46 40 58Z" fill="#f3f5ff"/>
-if(a===7)return g?<g stroke="#ffcd38" strokeWidth="6"><path d="M45 51L69 32M45 62L69 43"/></g>:<g fill="#84ccef44"><circle cx="82" cy="95" r="22"/><circle cx="138" cy="95" r="22"/><path d="M104 94H116"/></g>
-if(a>=8)return <Extra a={a} g={g}/>
-if(!a)return null
-if(a===1||a===2)return <g fill={a===1?'#fff2':'#17112c'} strokeWidth="4">
-{[0,1].map(i=><g key={i} transform={i?'translate(220 0) scale(-1 1)':''}>
-{g?(a===1?<circle cx="82" cy="97" r="20" stroke="#c38a41"/>:<path d="M53 78Q70 79 102 90Q101 114 79 112Q60 111 53 78"/>):(a===1?<rect x="60" y="81" width="42" height="32" rx="8"/>:<path d="M59 85Q84 79 102 86Q101 118 78 113Q56 110 59 85"/>)}
-{a===2&&<path d="M69 100l13 -12" stroke="#98b9ea"/>}</g>)}<path d="M102 91h16"/></g>
-if(a===3)return g?<g fill="#f3ddff"><path d="M54 31L88 35 110 8 132 35 166 31 153 43H67Z"/><path d="M110 19L120 32 110 45 100 32Z" fill="#ff57a4"/></g>:<path d="M78 32L72 5 95 19 110 2 126 19 149 5 142 32Z" fill="#ffc733"/>
-if(a===4)return g?<g fill="#ff4281"><path d="M151 32Q117 -17 118 36Q119 64 151 40Q194 72 181 15Q172 7 151 32Z"/><circle cx="151" cy="35" r="10"/></g>:<g fill="#312849"><path d="M32 94C17 -19 203 -19 188 94" fill="none" stroke="#271e43" strokeWidth="11"/>{[24,170].map(x=><rect key={x} x={x} y="74" width="26" height="48" rx="11" stroke="#79e3ff" strokeWidth="4"/>)}</g>
-return g?<g>{[0,1,2].map(i=><g key={i} transform={'translate('+(132+i*21)+' '+(21+i*12)+')'}>{[0,72,144,216,288].map(d=><ellipse key={d} transform={'rotate('+d+')'} cy="-8" rx="6" ry="9" strokeWidth="1" fill={i===1?'#ff8bc0':'white'}/>)}<circle r="5" fill="#ffd442" strokeWidth="1"/></g>)}</g>:<g fill="#ee3554"><path d="M40 43Q111 21 180 43V64Q109 46 40 64Z"/><path d="M174 51L209 32 198 52 213 68Z"/><path d="M54 51Q110 34 167 51" stroke="white" fill="none"/></g>}
+ if(!a)return null
+ const pair=el=>[0,1].map(i=><g key={i} transform={i?'translate(220 0) scale(-1 1)':''}>{el}</g>)
+ const rose=g?'#ff6795':'#598efa',gold='#ffd480'
+ const jewel=(x,y,r=6)=><g transform={'translate('+x+' '+y+')'}><circle r={r} fill={gold}/><circle r={r*.7} fill={g?'#ee509c':'#48cffa'} stroke="none"/><circle cx="-2" cy="-2" r="2" fill="white" stroke="none"/></g>
+ const flower=(x,y,c)=><g transform={'translate('+x+' '+y+')'}>{[0,72,144,216,288].map(d=><ellipse key={d} transform={'rotate('+d+')'} cy="-8" rx="6" ry="9" stroke="#a43968" strokeWidth="1" fill={c}/>)}{jewel(0,0,5)}</g>
+ const lens=a===11?(g?'M56 87Q61 75 92 82Q107 84 100 102C93 121 51 115 56 87Z':'M49 85Q71 78 103 87C102 110 68 115 57 101Z'):g&&a===2?'M50 76Q72 82 102 87C108 115 68 122 58 99Z':a===2?'M58 90C61 79 92 77 101 86C105 108 80 122 65 108Q56 99 58 90Z':a===7||g?'M62 96A20 19 0 1 0 102 96A20 19 0 1 0 62 96':'M58 88C61 79 98 80 102 87C107 119 54 119 58 88Z'
+ return <g strokeLinejoin="round" strokeLinecap="round" strokeWidth="2.6">
+ {[1,2,7,11].includes(a)&&!(a===7&&g)?<g stroke={a===11?(g?'#ffbf90':'#639be8'):g? a===1?gold:'#692153':'#251f3d'} strokeWidth="3.5"><path d="M101 93Q110 88 119 93" fill="none"/>{pair(<><path d="M49 87L59 90"/><path d={lens} fill={a===2||a===11?(g?'#7b2454db':'#151635ee'):'#b9ebff29'}/><path d="M69 94L76 87M71 100L83 88" stroke="#d7f2ffc4" strokeWidth="2"/></>)}</g>
+ :a===3?<><path fill={g?'#ffe9ae':'#ffb937'} d={g?'M42 37Q83 56 105 15Q110 6 115 15Q137 56 178 37Q164 56 110 54Q56 56 42 37Z':'M45 19Q76 56 104 13Q110 3 116 13Q144 56 175 19L163 54Q110 43 57 54Z'}/><path d="M59 47Q110 37 161 47" stroke="#fff0b0" fill="none"/>{jewel(110,35,11)}{pair(jewel(73,43,5))}</>
+ :a===4?g?<g fill={rose}><path d="M149 31C120 -6 106 16 117 43Q122 56 149 39C180 67 191 49 185 19Q181 6 149 31Z"/><path d="M126 23Q131 21 142 31M159 32Q172 21 178 24" fill="none" stroke="#ffbad0"/>{jewel(150,36,10)}</g>:<><path d="M35 88C27 -15 193 -15 185 88" fill="none" stroke="#302844" strokeWidth="12"/>{pair(<g transform="rotate(-8 39 92)"><ellipse cx="39" cy="92" rx="18" ry="27" fill="#222139"/><ellipse cx="34" cy="91" rx="11" ry="20" fill="#465381" stroke={rose}/><path d="M31 84Q27 90 32 99" stroke="#aef6ff" fill="none"/></g>)}</>
+ :a===5&&g?<>{flower(131,22,'#fff5ce')}{flower(154,31,'#ffb9cf')}{flower(170,51,'#fff5ce')}</>
+ :a===6&&g?<><path d="M43 69C24 -8 195 -8 177 69" stroke={rose} fill="none" strokeWidth="9"/>{flower(159,29,'#ffe4f2')}</>
+ :a===7?<>{[0,12].map(y=><path key={y} d={'M47 '+(51+y)+'q14 -5 22 -17'} fill="none" stroke={gold} strokeWidth="5"/>)}{jewel(69,34)}</>
+ :a===5||a===6||a===12?<g fill={a===5?'#cb314e':a===12?rose:'#ecebff'}>{a!==6&&<path d="M164 45Q194 17 206 30Q198 46 182 48Q209 50 204 72Q186 71 164 45Z"/>}<path d="M41 43Q110 22 179 43Q184 54 175 60Q110 43 45 60Q36 54 41 43Z"/><path d="M54 46Q98 35 128 39" stroke="#fff7" fill="none"/>{a===12&&jewel(110,43)}</g>
+ :a===13&&g?<g fill="#91deff"><path d="M55 44C17 -9 12 49 38 50C18 62 45 81 55 49C70 82 92 61 74 50C101 29 73 4 55 44Z"/>{jewel(55,46)}</g>
+ :<Extra a={a} g={g}/>}
+ </g>
+}
 export function Clothing({custom,g,outfit:o,paint,skin,clip,color}){
 const ink=trimColor(color)
 if(custom)return <Street o={o} ink={ink} paint={paint} skin={skin} clip={clip}/>

@@ -854,3 +854,47 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
  .layout>button.mobile span{position:absolute;right:0;top:-9px;min-width:19px;padding:2px 4px;border-radius:12px;background:#ffe082;color:#281337;font-size:12px;font-weight:900;line-height:15px}
  .layout>.board .handButtons{right:60px}
 }
+
+/* Profile, records and rules */
+.numbers>div{text-align:center;justify-items:center;align-content:center;line-height:1.28;gap:4px;padding:12px 5px}
+.club .clubHead{padding:12px 18px;box-sizing:border-box;border-radius:16px;background:linear-gradient(115deg,#49268c,#30194c)}
+.club .clubHead span{padding:5px 10px;border-radius:24px;color:#ffe58e;background:#160c3177}
+.rivalStats{padding:14px;border:1px solid #ffffff21;border-radius:18px;margin:12px 0;background:#ffffff06}
+.rivalStats h3{margin:0 0 8px;overflow-wrap:anywhere}
+.rivalStats .numbers{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:10px}
+.rivalStats .numbers small{font-size:12px;line-height:1.25;color:#efeaff;margin:0}
+.club .awardCard,.manual article,.shameGrid article{--t:hsl(var(--h) 89% 78%);border:1px solid hsl(var(--h) 86% 76%/.34);background:radial-gradient(circle at 0 0,hsl(var(--h) 82% 52%/.35),transparent 70%),#201338;border-radius:18px;color:white;text-align:left;padding:14px}
+.club .awardCard,.manual article{display:flex;align-items:center;gap:12px;margin:10px 0}
+.awardCard i,.manual i{font-style:normal;display:grid;place-items:center;flex:0 0 46px;aspect-ratio:1;border:1px solid var(--t);color:var(--t);background:linear-gradient(142deg,hsl(var(--h) 60% 48%),#190c31);box-shadow:inset 0 1px 5px #fff3,0 4px 12px #10072980;border-radius:35%;font-size:24px}
+.awardCard b,.manual b,.shameGrid strong{color:var(--t);font-size:16px}
+.awardCard button{background:#10042570;border-color:var(--t);min-height:40px}
+.awardCard button:first-of-type:not(:last-child){order:1}
+.manual .filters{display:flex;gap:6px;flex-wrap:wrap}
+.manual .filters button{flex:auto}
+.manual article{align-items:flex-start}
+.manual article p{margin:4px 0 0;color:#f8f3ff;font-size:16px;line-height:1.5;text-align:left}
+.shameGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.shameGrid article:first-child{grid-column:1/-1}
+.shameGrid article small{display:block;color:#ede2ff;margin:3px 0 10px;font-size:13px}
+.shameGrid article>div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #fff2;font-size:14px;overflow-wrap:anywhere}
+.shameGrid article>div:first-of-type{font-weight:900;color:#ffe291;font-size:16px}
+.shameGrid b{border-radius:16px;background:#ffffff12;padding:3px 9px}
+.playHub nav{grid-template-columns:1fr 1.55fr 1fr}
+.doll .stage{width:100%;aspect-ratio:1;box-sizing:border-box;grid-template: minmax(0,1fr) / minmax(0,1fr)}
+.doll .stage :is(.toon,.backview){height:100%;width:100%;min-height:0}
+.collection[data-source="Skin"] button{display:grid;grid-template-rows:105px 2.4em 2.5em;justify-items:center;grid-template-columns:100%;padding:6px 2px}
+.collection[data-source="Skin"] button .toon{height:100%;width:100%}
+.collection[data-source="Skin"] small{line-height:1.15}
+.collection .swatchDisc,.marketPic .dyeChip{display:block;position:static;width:min(78%,76px);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 3px 6px #ffffff50,0 0 0 2px #ffffff45,0 4px 12px #0f042966;margin:5px auto;height:auto}
+.collection button[aria-pressed=true] .swatchDisc{outline:2px solid #ffdc72;outline-offset:3px}
+@media(max-width:600px){
+ .rivalStats .numbers{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .rivalStats .numbers>div{grid-column:span 2}
+ .rivalStats .numbers>div:nth-child(n+4){grid-column:span 3}
+ .club .awardCard{flex-wrap:wrap;gap:7px;padding:10px}
+ .club .awardCard>div{flex:1 0 calc(100% - 60px)}
+ .club .awardCard button{flex:1;padding:6px}
+ .manual article{padding:10px;gap:9px}
+ .manual i{flex-basis:36px;font-size:19px}
+ .playHub nav button{font-size:13px}
+}

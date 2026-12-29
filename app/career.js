@@ -1,17 +1,14 @@
 import {holidaySet} from './winter.js'
-export const milestones=[
- ['games',10,100,'Primi passi'],['wins',5,150,'Cinque vittorie'],['wins',25,500,'Veterano'],['wins',100,1500,'Centenario'],['mvp',10,350,'Fuoriclasse'],['played',500,400,'Mano veloce']
-]
 export const flair=[
  ['frame','Bordo aurora',240],['frame','Bordo magma',360],['frame','Bordo prisma',500],
  ['entry','Ingresso cometa',300],['entry','Ingresso portale',400],['entry','Ingresso fulmine',550],
  ['call','ULTIMA glaciale',320],['call','ULTIMA solare',420],['call','ULTIMA arcobaleno',600],
- ['frame','Podio mensile',0],null,['entry','Ingresso polvere di stelle',0],['call','ULTIMA! Bufera di Natale',0],['frame','Corona astrale',0]
+ ['frame','Podio',0],null,['entry','Ingresso polvere di stelle',0],['call','ULTIMA! Bufera di Natale',0],['frame','Corona astrale',0]
 ]
 export const grinchChance=0.20
 export const prizes=[20,40,60,25,100,35,75,'Cosmetico']
 export const labels={frame:'Cornice',entry:'Ingresso',call:'ULTIMA'}
-export const shame={draws:'🧲 Calamita',hits:'💀 Bersaglio',sent:'😈 Infame',misses:'🧠 Smemorato',near:'🤡 Illuso',slow:'🐌 Lumaca'}
+export const shame={draws:'🧲 Calamita',hits:'💀 Bersaglio',sent:'😈 Infame',misses:'🧠 Smemorato',near:'🤡 Illuso',slow:'🐌 Lumaca',peak:'🃏 Collezionista'}
 export function rotation(day){
  const d=Math.floor(Date.parse(day)/86400000)%9
  return [d,(d+4)%9,(d+8)%9]
@@ -20,6 +17,7 @@ export function earn(w,result,t,month){
  const c=w.career??={}
  const add=(k,n)=>c[k]=(c[k]||0)+n
  const m=result.metrics||{}
+ c.peak=Math.max(c.peak||0,m.peak||0)
  add('games',1);add('wins',+result.win);add('mvp',+!!result.mvp)
  for(const k of ['played','draws','hits','misses','time','turns','sent'])add(k,m[k]||0)
  if(!result.win&&m.near)add('near',1)
@@ -40,13 +38,7 @@ export function earn(w,result,t,month){
   pair.games++;pair.wins+=+result.win
  }
  w.recent=[{time:t,mode:result.hardPair?'HARD a coppie':result.mode,win:result.win,versus:result.versus,mvp:result.mvp,played:m.played,draws:m.draws},...(w.recent||[])].slice(0,20)
- let bonus=0
- const completed=[]
- w.badges??=[]
- milestones.forEach(([key,n,coins,title],i)=>{
-  if(c[key]>=n&&!w.badges.includes(i)){bonus+=coins;w.badges.push(i);completed.push(title)}
- })
- return {bonus,completed}
+ return {bonus:0,completed:[]}
 }
 function unlock(w,id){
  const ids=w.flair??=[]

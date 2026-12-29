@@ -553,15 +553,15 @@ for(const mode of ['HARD','HARD Extreme'])test(mode+' · il vecchio limite non i
  for(const x of r.p)x.hand=[c('+7',5),c('2'),c('3')]
  play(r,{color:0});assert.equal(r.debt,7)
  play(r,{color:0});assert.equal(r.debt,14)
- play(r,{color:0});assert.equal(r.debt,0);assert.equal(r.p[0].hand.length,23)
+ play(r,{color:0});assert.equal(r.debt,0);assert.equal(r.p[0].hand.length,23);assert.equal(r.p[0].metrics.peak,23)
 })
-test('Profilo, storico, rivalità e bonus permanenti',()=>{
+test('Profilo, storico, rivalità senza bonus permanenti',()=>{
  const t=Date.parse('2026-12-28')
  let w=wallet({},t)
- for(let i=0;i<23;i++)w=wallet(w,t,{mode:'Classica',opponents:['abc'],win:true,ranked:true,metrics:{played:5},mvp:true})
- assert.equal(w.recent.length,20)
+ for(let i=0;i<23;i++)w=wallet(w,t,{mode:'Classica',opponents:['abc'],win:true,ranked:true,metrics:{played:5,peak:i===5?25:9},mvp:true})
+ assert.equal(w.career.peak,25);assert.equal(w.recent.length,20)
  assert.equal(w.months['2026-12'].wins,23);assert.equal(w.duels.uabc.games,23)
- assert.equal(w.career.games,23);assert.equal(w.career.xp,undefined);assert.equal(w.badges.filter(x=>x===1).length,1)
+ assert.equal(w.career.games,23);assert.equal(w.career.xp,undefined);assert.equal(w.badges,undefined)
 })
 test('Ruota ogni 24 ore e vetrina con verifica sul server',()=>{
  const day='2026-12-28',w=wallet({coins:2000})
@@ -1365,4 +1365,20 @@ test('Ebrelin · acquisto, combinazione, cambio avatar e rimozione dei singoli p
   assert.equal(w.gear[g+'-29'],ebrelin[0].id)
   assert.equal(w.gear[g+'-31'],ebrelin[2].id)
  }
+})
+
+test('Occhi · retrocompatibilità e combinazioni per tutte le tinte',async()=>{
+ const {eyes,eyeColor,eyeShape,eyeValue}=await import('./app/look.js')
+ for(let color=0;color<eyes.length;color++)for(let shape=0;shape<3;shape++){
+  const n=eyeValue(shape,color)
+  if(color<5)assert.equal(n,shape*5+color)
+  assert.ok(n<limits[9])
+  assert.equal(eyeColor(n),color)
+  assert.equal(eyeShape(n),shape)
+ }
+})
+test('Il ritiro degli obiettivi conserva le monete già accreditate',()=>{
+ const w=wallet({coins:2535,badges:[1,2,3]})
+ assert.equal(w.coins,2535)
+ assert.equal(wallet(w).coins,2535)
 })

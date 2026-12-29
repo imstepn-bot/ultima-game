@@ -1,6 +1,6 @@
 import {clothColors,teamCapacity,teamGame,formatTitle} from '../hand.js'
-import {myClubs,ladder,clubAction} from './clubs.js'
-import {periods,needsRefresh} from './rewards.js'
+import {myClubs,clubAction} from './clubs.js'
+import {needsRefresh} from './rewards.js'
 import {felt,bursts} from '../perks.js'
 import {pairs,leaderboard} from './pairs.js'
 import {limits} from '../look.js'
@@ -54,22 +54,14 @@ if(b.a==='social')return json(await social(q,key,b))
 b.chatcolor=u.chatcolor;b.name=u.display;const avatars=JSON.parse(u.avatar)
 b.avatar=dress(avatars,u.wallet.gear)
 if(b.a==='career'){
- const month=periods(t)[2],prior=new Date(Date.parse(month+'-01')-86400000).toISOString().slice(0,7)
- const board=async m=>(await q("select id,display as name,(wallet->'months'->?::text->>'wins')::int wins,(wallet->'months'->?::text->>'games')::int games from accounts where wallet->'months'->?::text is not null order by wins desc,games asc,id limit 10",m,m,m).all()).results
- const [current,previous,stats,friends]=await Promise.all([board(month),board(prior),q("select display as name,wallet->'career' as c from accounts where wallet->'career' is not null").all(),q("select a.id,a.display from friendships f join accounts a on a.id=case when f.sender=? then f.recipient else f.sender end where f.accepted and (f.sender=? or f.recipient=?)",key,key,key).all()])
+ const [stats,friends]=await Promise.all([q("select display as name,wallet->'career' as c from accounts where wallet->'career' is not null").all(),q("select a.id,a.display from friendships f join accounts a on a.id=case when f.sender=? then f.recipient else f.sender end where f.accepted and (f.sender=? or f.recipient=?)",key,key,key).all()])
  const shame={}
- for(const k of ['draws','hits','sent','misses','near','slow']){
+ for(const k of ['draws','hits','sent','misses','near','slow','peak']){
   const rows=stats.results.map(({name,c})=>({name,value:k==='slow'?Math.round(c.time/Math.max(1,c.turns)/100)/10:c[k]})).filter(x=>x.value>0)
   shame[k]=rows.sort((a,b)=>b.value-a.value).slice(0,5)
  }
- const year=+month.slice(0,4),quarter=Math.floor((+month.slice(5)-1)/3)
- const boundary=i=>new Date(Date.UTC(year,(quarter+i)*3,1)).toISOString().slice(0,7)
- const rank=async i=>(await q("select a.id,a.display as name,sum((m.value->>'wins')::int)::int wins,sum((m.value->>'games')::int)::int games from accounts a cross join lateral jsonb_each(a.wallet->'months') m where m.key>=? and m.key<? group by a.id having sum((m.value->>'wins')::int)>0 order by wins desc,games asc,a.id limit 10",boundary(i),boundary(i+1)).all()).results
- const [leaders,last]=await Promise.all([rank(0),rank(-1)])
- const monthly=previous.slice(0,3).some(x=>x.id===key)&&!u.wallet.flair?.includes(9)
- const season=last.slice(0,3).some(x=>x.id===key)&&!u.wallet.flair?.includes(13)
- const account=monthly||season?(await db.batch([updateWallet(key,{a:'podium',monthly,season})]))[0]:view(wallet(u.wallet))
- return json({account,careerData:{season:year+" · T"+(quarter+1),leaders:leaders.map(({id,...x})=>x),month,current:current.map(({id,...x})=>x),shame,friends:friends.results.map(x=>({name:x.display,...account.duels?.['u'+x.id]}))}})
+ const account=view(wallet(u.wallet))
+ return json({account,careerData:{shame,friends:friends.results.map(x=>({name:x.display,...account.duels?.['u'+x.id]}))}})
 }
 if(b.a==='style'||b.a==='preset'){
  const v=b.look
@@ -100,13 +92,13 @@ if(['buy','equip','remove','extra','spin','flair'].includes(b.a)){
 if(b.a==='home'){
 const account=!needsRefresh(u.wallet,t)?view(wallet(u.wallet,t)):(await db.batch([updateWallet(key,{a:'daily'})]))[0]
 const clubs=(await q(myClubs,key,key,key,key).all()).results
-const rankedList=(await q(ladder).all()).results
+
 let stats=await q('select coalesce(sum(survival_points),0) points,count(*) games,coalesce(sum(win),0) wins from results where player=?',key).first()
 let rank=(await q('select a.display as name,sum(win) wins,count(*) games from results join accounts a on a.id=player group by player,a.display order by wins desc, count(*) asc,a.display limit 10').all()).results
 let teams=(await q(leaderboard).all()).results
 let survival=(await q('select a.display as name,sum(survival_points) points,count(*) games from results join accounts a on a.id=player where survival_points is not null group by player,a.display order by points desc,count(*) asc,a.display limit 10').all()).results
-let rooms=(await q("select id,data from rooms where ts>? and data::jsonb->>'open'='true' order by ts desc limit 40",t-7200000).all()).results.map(({id,data})=>{let r=JSON.parse(data);return {id,ranked:r.ranked,name:r.p[0]?.name,count:r.p.length,max:r.max,mode:formatTitle(r),phase:r.phase,closed:r.closed}}).filter(x=>!x.closed)
-return json({account,clubs,rankedList,avatars,stats,rank,teams,survival,rooms,name:u.display,avatar:b.avatar})}
+let rooms=(await q("select id,data from rooms where ts>? and data::jsonb->>'open'='true' order by ts desc limit 40",t-7200000).all()).results.map(({id,data})=>{let r=JSON.parse(data);return {id,name:r.p[0]?.name,count:r.p.length,max:r.max,mode:formatTitle(r),phase:r.phase,closed:r.closed}}).filter(x=>!x.closed)
+return json({account,clubs,avatars,stats,rank,teams,survival,rooms,name:u.display,avatar:b.avatar})}
 if(b.a==='quick'){
  const room=await q(`select id from rooms where ts>? and data::jsonb @> '{"open":true,"phase":"wait"}'::jsonb
  and not (coalesce((data::jsonb->>'closed')::boolean,false) or coalesce((data::jsonb->>'ranked')::boolean,false) or coalesce((data::jsonb->>'tournament')::boolean,false) or coalesce((data::jsonb->>'practice')::boolean,false)) and jsonb_array_length(data::jsonb->'p')<(data::jsonb->>'max')::int
@@ -120,7 +112,7 @@ if(typeof id!=='string')return json({error:'Codice mancante'})
 for(let attempt=0;attempt<4;attempt++){
 let row=fresh?null:await q('select v,data from rooms where id=?',id).first()
 if(!fresh&&!row)return json({error:'Stanza inesistente'})
-let r=fresh?{cloth:Number.isInteger(b.cloth)&&clothColors[b.cloth]?b.cloth:0,difficulty:['easy','hard'].includes(b.difficulty)?b.difficulty:'normal',seconds:[5,10,15,20,30].includes(b.seconds)?b.seconds:0,initial:[5,7,9,12].includes(b.initial)?b.initial:7,knockout:b.knockout===true,ranked:b.ranked===true,fixed:b.fixed===true,theme:Number.isInteger(b.theme)&&felt[b.theme]?b.theme:0,multi:b.multi!==false,two:b.two!==false,four:b.four!==false,host:key,choice:['Classica','Veloce','Squadre','Sopravvivenza','HARD','HARD a coppie','Vendetta','HARD Extreme','Pandemonio','Random'].includes(b.choice)?b.choice:'Classica',max:[2,3,4,5,6,7,8].includes(b.max)?b.max:4,auto:!!b.auto,tournament:b.knockout===true||!!b.tournament,open:!!b.open,p:[],phase:'wait',chat:[]}:JSON.parse(row.data)
+let r=fresh?{cloth:Number.isInteger(b.cloth)&&clothColors[b.cloth]?b.cloth:0,difficulty:['easy','hard'].includes(b.difficulty)?b.difficulty:'normal',seconds:[5,10,15,20,30].includes(b.seconds)?b.seconds:0,initial:[5,7,9,12].includes(b.initial)?b.initial:7,knockout:false,ranked:false,fixed:b.fixed===true,theme:Number.isInteger(b.theme)&&felt[b.theme]?b.theme:0,multi:b.multi!==false,two:b.two!==false,four:b.four!==false,host:key,choice:['Classica','Veloce','Squadre','Sopravvivenza','HARD','HARD a coppie','Vendetta','HARD Extreme','Pandemonio','Random'].includes(b.choice)?b.choice:'Classica',max:[2,3,4,5,6,7,8].includes(b.max)?b.max:4,auto:!!b.auto,tournament:false,open:!!b.open,p:[],phase:'wait',chat:[]}:JSON.parse(row.data)
 if(fresh&&![ 'Squadre','HARD a coppie'].includes(r.choice)){
  r.format=[2,3].includes(b.format)?b.format:0
  if(r.format&&r.knockout)return json({error:'Eliminazione diretta solo individuale'})
@@ -133,6 +125,10 @@ if(fresh&&['Squadre','HARD a coppie'].includes(r.choice)){
  if(r.trios)r.max=6
  if(r.manual||r.trios)r.fixed=false
 }
+// Existing rooms can finish the current hand as an ordinary match.
+r.ranked=false
+r.tournament=false
+if(r.phase!=='play')r.knockout=false
 if(r.choice==='Caos')r.choice='Classica'
 if(r.mode==='Caos')r.mode='Classica'
 if(r.choice==='Survival')r.choice='Sopravvivenza'
@@ -161,9 +157,7 @@ if(r.fixed&&b.a==='start'&&r.phase==='wait'&&r.host===key){
 try{dirty=fresh&&b.practice===true?beginPractice(r,b,key,t):step(r,fresh?{...b,a:'join'}:b,key,Date.now())}catch(e){return json({error:e.message})}
 if(dirty||change){
 let ops=[fresh?q('insert into rooms values(?,?,?,?)',id,1,JSON.stringify(r),t):q('update rooms set data=?,ts=?,v=v+1 where id=? and v=?',JSON.stringify(r),t,id,v)]
-if(!r.practice&&r.ranked&&was==='play'&&b.a==='leave'&&seat&&!seat.out)
- ops.push(updateWallet(key,null,q("insert into results(id,player,name,win) select ?,?,?,0 where exists(select 1 from rooms where id=? and v=? and data=?) on conflict do nothing",id+'-'+r.round+'-'+key,key,u.display,id,v+1,JSON.stringify(r)),{match:id+'-'+r.round,ranked:true,win:false,forfeit:true,mode:r.choice}))
-if(!r.practice&&was==='play'&&r.phase==='done')for(let x of r.p.filter(x=>!x.bot&&!x.idle).sort((a,b)=>a.key.localeCompare(b.key)))ops.push(updateWallet(x.key,null,q("insert into results(id,player,name,win,survival_points) select ?,?,?,?::int,?::int where exists(select 1 from rooms where id=? and v=? and data::jsonb->>'phase'='done' and data=?) on conflict do nothing",id+'-'+r.round+'-'+x.key,x.key,x.name,+(!teamGame(r)&&r.mode==='Sopravvivenza'?x.out:r.winners.includes(x.name)),r.standings?.find(y=>y.name===x.name)?.points??null,id,v+1,JSON.stringify(r)),{match:id+'-'+r.round,win:!teamGame(r)&&r.mode==='Sopravvivenza'?!!x.out:r.winners.includes(x.name),ranked:r.ranked,mode:r.mode,metrics:r.report?.find(m=>m.name===x.name),mvp:r.report?.[0]?.name===x.name,opponents:r.p.filter(y=>!y.bot&&!y.idle&&y.team!==x.team).map(y=>y.key),versus:r.p.filter(y=>!y.idle&&y.team!==x.team).map(y=>y.name),hardPair:r.choice==='HARD a coppie'||teamGame(r)&&r.mode==='HARD',actions:x.actions,place:r.standings?.find(y=>y.name===x.name)?.points,privateCup:r.tournament&&!r.open&&r.champion,champ:r.tournament&&r.champion,counter:x.counter,calls:x.calls,multi:x.multiCount}))
+if(!r.practice&&was==='play'&&r.phase==='done')for(let x of r.p.filter(x=>!x.bot&&!x.idle).sort((a,b)=>a.key.localeCompare(b.key)))ops.push(updateWallet(x.key,null,q("insert into results(id,player,name,win,survival_points) select ?,?,?,?::int,?::int where exists(select 1 from rooms where id=? and v=? and data::jsonb->>'phase'='done' and data=?) on conflict do nothing",id+'-'+r.round+'-'+x.key,x.key,x.name,+(!teamGame(r)&&r.mode==='Sopravvivenza'?x.out:r.winners.includes(x.name)),r.standings?.find(y=>y.name===x.name)?.points??null,id,v+1,JSON.stringify(r)),{match:id+'-'+r.round,win:!teamGame(r)&&r.mode==='Sopravvivenza'?!!x.out:r.winners.includes(x.name),mode:r.mode,metrics:r.report?.find(m=>m.name===x.name),mvp:r.report?.[0]?.name===x.name,opponents:r.p.filter(y=>!y.bot&&!y.idle&&y.team!==x.team).map(y=>y.key),versus:r.p.filter(y=>!y.idle&&y.team!==x.team).map(y=>y.name),hardPair:r.choice==='HARD a coppie'||teamGame(r)&&r.mode==='HARD',actions:x.actions,place:r.standings?.find(y=>y.name===x.name)?.points,counter:x.counter,calls:x.calls,multi:x.multiCount}))
 if(!r.practice&&was==='play'&&r.phase==='done'&&teamGame(r)){
  for(const pair of pairs(r))ops.push(q("insert into team_results(match_id,first_id,second_id,label,win) select ?,?,?,?,?::int where exists(select 1 from rooms where id=? and v=? and data=?) on conflict do nothing",id+'-'+r.round,pair.a,pair.b,pair.name,pair.win,id,v+1,JSON.stringify(r)))
 }

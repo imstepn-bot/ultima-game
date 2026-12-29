@@ -78,7 +78,7 @@ export default function Market({h,send,open,current}){
  const a=preview(x,mob)
  return <article key={x.id}>
  <button className="marketPic" aria-label={'Dettagli '+x.name} onClick={()=>{I({x,a,mob});R('');if(!x.classic)send('recipients')}}>
- {mirror(a,side)}
+ {x.slot===1?<span className="dyeChip" style={{background:x.accent?"linear-gradient(145deg,"+x.color+" 42%,"+x.accent+")":x.color}}/>:x.slot===13?null:mirror(a,side)}
  {mod&&x.piece<3&&<img alt="" src={[hunterIcon,kittyIcon,heroSprite,ebIcon][current-3](x)}/>}
  <span aria-hidden="true">⤢</span></button>
  <b>{title(x)}</b>

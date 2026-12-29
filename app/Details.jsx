@@ -12,7 +12,7 @@ export function Details({avatar,hair,back=false}){
  {!back&&<g fill="#38203d" stroke="none">
  {ink===0?<path d="M56 107L67 106L62 113H68L54 127L59 116H54Z"/>:ink===1?<path d="M61 107l2 5 6 1-5 3 2 6-5-4-5 4 2-6-5-3 6-1zM72 115l2 3 3 1-3 1-2 4-1-4-3-1 3-1z"/>:ink===2?<path d="M66 107A8 8 0 1 0 70 120Q57 120 66 107"/>:null}
  <g fill={hair}>
- {beard===0?<path d="M93 134Q110 140 127 134L122 149L110 156L98 149Z"/>:beard===1?<path d="M51 104Q66 139 110 137Q155 139 169 104Q164 143 122 155L110 158L98 155Q57 143 51 104"/>:beard===2?<path d="M110 119C97 108 91 129 78 117Q80 136 110 125Q140 136 142 117C129 129 123 108 110 119"/>:null}
+ {avatar[4]===0&&<Beard variant={beard} hair={hair}/>}
  </g>
  {scar!=null&&<path d={['M154 64L140 87','M158 109L140 130','M151 108L135 124M158 112L142 128'][scar]} stroke="#aa5050" strokeWidth="3" fill="none"/>}
  </g>}
@@ -81,5 +81,11 @@ export function Necklace({avatar,back=false}){
  i===3?<path d="M112 157A7 7 0 1 0 117 167Q108 168 112 157" fill={metal} strokeWidth="1"/>:
  i===4?<><path d="M71 144Q110 182 149 144"/><circle cx="110" cy="177" r="4" fill="#fffbea"/></>:
  i>0?<g transform="translate(110 173) scale(.85)"><Gem i={i===1?3:2}/></g>:null}
+ </g>
+}
+export function Beard({variant,hair}){
+ if(variant==null)return null
+ return <g fill={hair} stroke="#26152b" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
+ {variant===0?<><path d="M92 138Q110 142 128 138C126 153 119 155 110 158Q94 154 92 138Z"/><path d="M98 143Q100 149 106 151M113 144L112 151" stroke="#fff4" fill="none"/></>:variant===1?<><path d="M49 99C61 127 80 133 94 137Q110 143 126 137C140 133 159 127 171 99Q169 135 137 149Q110 165 83 149Q51 135 49 99Z"/><path d="M62 126Q70 137 82 140M158 126Q150 137 138 140M98 146Q109 151 121 146" stroke="#fff3" strokeWidth="3" fill="none"/></>:[0,1].map(i=><g key={i} transform={i?'translate(220 0) scale(-1 1)':''}><path d="M105 116C99 111 93 115 87 118Q77 122 74 114C70 129 86 128 92 120Q97 115 105 116Z"/><path d="M80 123L87 122" stroke="#fff6"/></g>)}
  </g>
 }
