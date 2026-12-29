@@ -1152,3 +1152,16 @@ test('Hunter × Hunter · gli accessori acquistati diventano effetti senza addeb
   assert.equal(w.coins,300)
  }
 })
+
+import {kitties} from './app/shop.js'
+test('Hello Kitty · 3 completi modulari, acquisti condivisi fra avatar',()=>{
+ assert.equal(new Set(kitties.map(x=>x.id)).size,12)
+ const w=wallet({coins:1650})
+ for(const x of kitties){
+  assert.throws(()=>change(w,{a:'equip',item:x.id,gender:0}))
+  change(w,{a:'buy',item:x.id,gender:0})
+  change(w,{a:'equip',item:x.id,gender:1})
+  for(const g of [0,1])assert.equal(equipped(dress([1,0,1,0,g,0,0,0,0,0],w.gear),x.slot),x)
+ }
+ assert.equal(w.coins,0)
+})

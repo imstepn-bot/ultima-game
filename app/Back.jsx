@@ -11,7 +11,7 @@ import Accessories from './Accessories'
 import {equipped} from './shop'
 import {trimColor,hairs,shirts,tones,full,coversHair} from './look'
 export default function Back({avatar,preview=false}){
-const [hxFace,hxHair,hxBody,hxEffect]=[29,30,31,32].map(k=>equipped(avatar,k))
+const [hxFace,hxHair,hxBody,hxEffect,kittyHead]=[29,30,31,32,33].map(k=>equipped(avatar,k))
 let [s,h,c,a,g,,baseCut,o]=full(avatar),cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||(equipped(avatar,3)?.winter?equipped(avatar,3).color:hairs[h]),coat=suit?.color||shirts[c],skin=tones[s]
 const ink=trimColor(coat),id=useId(),accent=equipped(avatar,17)?.color||equipped(avatar,1)?.accent
 const dye=equipped(avatar,1)
@@ -43,7 +43,7 @@ return <svg className={preview?"toon":"backview"}  viewBox="0 0 220 166" aria-la
 {!g&&!suit&&o===0&&<path d="M48 120Q52 157 110 162Q168 157 172 120L145 100H75Z" fill={coat}/>}
 {!armor&&!suit?.winter&&!suit?.wheel&&<Finish back clip={id+"body"} g={g} color={coat} style={suit?.variant??o}/>}{!armor&&(suit?.winter||suit?.wheel)&&<Coat item={suit} back/>}{armor&&<Plate back/>}<rect x="83" y="86" width="54" height="45" rx="18" fill={skin}/></>}
 {g===1&&<Necklace avatar={avatar} back/>}
-<rect x="46" y="67" width="128" height="32" rx="16" fill={skin}/>
+{hxFace?.kitty?<Piece item={hxFace} back/>:<><rect x="46" y="67" width="128" height="32" rx="16" fill={skin}/>
 {g===1&&!helmet&&<Earrings avatar={avatar} back/>}
 {/* Continuous crown and nape under the shaped hair, including clipped hats. */}
 {hxHair?<Piece item={hxHair} back/>:<><path d="M56 77C55 41 74 28 110 28S165 41 164 77L159 99Q154 117 132 122L110 126L88 122Q66 117 61 99Z" fill={hair} stroke="none"/>
@@ -66,4 +66,4 @@ return <svg className={preview?"toon":"backview"}  viewBox="0 0 220 166" aria-la
 {!hat&&a===5&&!g&&<path d="M47 58Q110 47 173 58V74H47Z" fill="#f54257"/>}
 {!hat&&g===1&&a>=4&&a<=5&&<path d="M110 57L77 38V75L110 62 143 75V38Z" fill={!hat&&a===4?'#ff5588':'#fff1c9'}/>}
 {!hat&&a>=8&&<Extra back a={a} g={g}/>}
-<Accessories item={hat} back/><Details avatar={avatar} back/></>}{!armor&&!suit?.winter&&suit?.level&&<g transform="translate(0 -35)"><Regalia item={suit} back/></g>}{helmet&&<Helmet back/>}{hxEffect&&<Piece item={hxEffect} back/>}<Aura back item={!hxEffect&&equipped(avatar,14)}/></g></svg>}
+<Accessories item={hat} back/><Details avatar={avatar} back/></>}{!armor&&!suit?.winter&&suit?.level&&<g transform="translate(0 -35)"><Regalia item={suit} back/></g>}{helmet&&<Helmet back/>}</>}{kittyHead&&<Piece item={kittyHead} back/>}{hxEffect&&<Piece item={hxEffect} back/>}<Aura back item={!hxEffect&&equipped(avatar,14)}/></g></svg>}

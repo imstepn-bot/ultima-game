@@ -85,7 +85,7 @@ export const equipment=[
  ['glasses','Pixel Glasses',11,150]
 ].map(([kind,name,slot,price])=>({id:'mc-'+kind,kind,name,slot,price,mc:true,headOnly:slot===8||slot===11}))
 export function fits(x,g,i){
- if(x.hunter)return x.slot===i
+ if(x.hunter||x.kitty)return x.slot===i
  if(x.detail)return x.slot===i&&(!x.feminine||g===1)
  if(x.creature)return i===4
  if(x.classic)return i===12
@@ -97,7 +97,9 @@ export function putOn(gear,g,item,mob){
  if(!mob){
   const conflict={0:30,8:30,3:30,2:31,9:31,13:29,14:32,32:14}
   if(conflict[item.slot])delete next[g+'-'+conflict[item.slot]]
-  if(item.slot===30){delete next[g+'-0'];delete next[g+'-8']}
+  if([0,8].includes(item.slot))delete next[g+'-33']
+  if([3,30].includes(item.slot)&&next[g+'-29']?.startsWith('kitty-'))delete next[g+'-29']
+  if([30,33].includes(item.slot)){delete next[g+'-0'];delete next[g+'-8']}
  }
  if(!mob&&item.slot===0){delete next[g+'-8'];delete next[g+'-11']}
  if(!mob&&item.slot===2)delete next[g+'-9']
@@ -158,3 +160,13 @@ export const hunters=['Gon','Killua','Kurapika','Hisoka'].flatMap((name,hero)=>h
  id:'hunter-'+hero+'-'+piece,hunter:true,hero,piece,slot:29+piece,name:name+' · '+(piece===3?hunterEffects[hero]:part),price:[150,200,175,100][piece]
 })))
 catalog.push(...hunters)
+
+export const kittySets=['Classica','Fragolina','Lunare'],kittyParts=['Viso','Testa','Busto','Effetto']
+slots[29]='Viso speciale'
+slots[31]='Busto speciale'
+slots[32]='Effetto speciale'
+slots.push('Fiocco / Tiara')
+export const kitties=kittySets.flatMap((name,hero)=>kittyParts.map((part,piece)=>({
+ id:'kitty-'+hero+'-'+piece,kitty:true,hero,piece,slot:[29,33,31,32][piece],name:'Hello Kitty · '+name+' · '+part,price:[150,125,175,100][piece]
+})))
+catalog.push(...kitties)

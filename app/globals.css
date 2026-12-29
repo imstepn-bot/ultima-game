@@ -774,3 +774,4 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
 @keyframes nenVolt{0%,100%{opacity:.45}37%{opacity:1;transform:skewX(5deg)}60%{opacity:.7;transform:skewX(-3deg)}}
 @keyframes nenRise{0%{opacity:0;transform:translateY(17px) scale(.5)}40%{opacity:1}100%{opacity:0;transform:translateY(-21px) scale(1.15)}}
 @keyframes nenStar{0%,100%{transform:rotate(-25deg) scale(.6)}50%{transform:rotate(46deg) scale(1.1)}}
+.playHub .marketbar .kittyLink{background:linear-gradient(115deg,#ffdce8,#ffa1c7);color:#61133c;border:1px solid #fff1f7}
