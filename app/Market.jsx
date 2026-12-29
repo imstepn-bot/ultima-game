@@ -21,7 +21,7 @@ const basic=(x,g)=>x.g===g&&x.slot<4&&!x.level&&!x.wheel&&!x.winter&&x.price>0
 const pieces=['Viso','Testa','Busto','Effetto']
 export default function Market({h,send,open,current}){
  const w=h.account,both=wardrobe(h.avatars||h.avatar?.slice(0,10))
- const [gender,G]=useState(both[4]),[tab,T]=useState(0),[side,S]=useState(0),[filter,F]=useState(''),[query,Q]=useState(''),[sort,O]=useState(''),[full,A]=useState(false),[busy,B]=useState(false),[gift,I]=useState(null),[to,R]=useState(''),[sample,C]=useState(''),[hide,H]=useState(true),[limit,L]=useState(16)
+ const [gender,G]=useState(both[4]),[tab,T]=useState(0),[side,S]=useState(0),[filter,F]=useState(''),[query,Q]=useState(''),[sort,O]=useState(''),[full,A]=useState(current===6),[busy,B]=useState(false),[gift,I]=useState(null),[to,R]=useState(''),[sample,C]=useState(''),[hide,H]=useState(true),[limit,L]=useState(16)
  if(!w)return <p>Caricamento…</p>
  const g=current?both[4]:gender,base=both[4]===g?both:both.slice(10)
  const active=w.gear[g+'-4'],skin=active?.startsWith('mob-'),mod=current>=3
@@ -41,9 +41,10 @@ export default function Market({h,send,open,current}){
  async function apply(a,data){B(true);try{await send(a,data)}finally{B(false)}}
  const hair=!current&&(t===1||t===3)
  function preview(x,mob){
+  if(x.ebrelin&&full)return dress([1,0,1,0,0,0,0,0,0,1],ebrelin.reduce((gear,part)=>putOn(gear,0,part,false),{}))
   let gear=mob?w.gear:wear(w.gear,g,null)
   if(x.creature)return dress(base,wear(w.gear,g,x.id))
-  for(const part of mod&&full?(x.ebrelin?sets:items):[x])gear=putOn(gear,g,part,mob)
+  for(const part of mod&&full?items:[x])gear=putOn(gear,g,part,mob)
   if(hair){
    for(const k of [29,30,33,8,11])delete gear[g+'-'+k]
    return previewHair(base,gear,t===1?sample:x.id,t===1?x.id:sample,hide)
@@ -67,7 +68,7 @@ export default function Market({h,send,open,current}){
  {catalog.filter(x=>basic(x,g)&&x.slot===4-t).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
  <label><input type="checkbox" checked={hide} onChange={()=>H(!hide)}/> Nascondi accessori</label></div>}
  <div className="marketInfo"><span aria-live="polite">{shown.length} {shown.length===1?'articolo':'articoli'}</span>
- {mod&&<label><input type="checkbox" checked={full} onChange={()=>A(!full)}/> Anteprima completo</label>}
+ {mod&&<label><input type="checkbox" checked={current===6?!full:full} onChange={()=>A(!full)}/> {current===6?'Prova sul mio avatar':'Anteprima completo'}</label>}
  {!current&&<><button onClick={()=>open('Animazioni di vittoria')}>Animazioni vittoria</button><button onClick={()=>{open('Stili');send('career')}}>Cornici e stili</button></>}
  </div>
  {!shown.length&&<div className="emptyMarket">Nessun articolo trovato. <button onClick={reset}>Azzera filtri</button></div>}
