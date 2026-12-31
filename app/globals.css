@@ -943,8 +943,8 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
 .ultimaNight .frostPass,.ultimaNight .main{filter:brightness(.88)}
 .actor .emojiPop{left:58%;top:20%}
 .packed .actor .emojiPop{left:42%}
-.collectionGrid button:nth-child(8){background:linear-gradient(125deg,#551556,#312058);border-color:#f0bb62;color:#ffe299}
-.collectionGrid button:nth-child(8)[aria-pressed=true]{background:#ffdf88;color:#321440}
+.collectionGrid button:nth-child(4){background:linear-gradient(125deg,#551556,#312058);border-color:#f0bb62;color:#ffe299}
+.collectionGrid button:nth-child(4)[aria-pressed=true]{background:#ffdf88;color:#321440}
 .animeGlow{transform-box:fill-box;transform-origin:center;animation:animePulse 2.8s ease-in-out infinite alternate}
 .animeGlow.aura3{animation-timing-function:steps(5);animation-duration:1s}
 @keyframes animePulse{from{opacity:.75;transform:scale(.94) rotate(-4deg)}to{opacity:1;transform:scale(1) rotate(4deg)}}

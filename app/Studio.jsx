@@ -47,7 +47,7 @@ export function Studio({h,send,open}){
   (field===3?([0,8,11,16,33].includes(x.slot)||x.ebrelin&&x.slot===30)&&(!gear[g+'-4']||fits(x,g,12)):[14,32].includes(x.slot)))
  const dyes=purchasedDyes(w.owned,g)
  const specialEyes=earned.filter(x=>x.slot===13)
- const base=field===3||field===10?[...basics,...extras]:[...(field===1?dyes:[]),...catalog.filter(x=>x.anime&&w.owned.includes(x.id)&&x.slot===({5:29,6:30,7:31})[field]),...earned.filter(x=>field!==9&&field!==2&&slot!=null&&slot===x.slot),...basics]
+ const base=field===3||field===10?[...basics,...extras]:[...(field===1?dyes:[]),...catalog.filter(x=>(x.anime||x.hunter)&&w.owned.includes(x.id)&&x.slot===({5:29,6:30,7:31})[field]),...earned.filter(x=>field!==9&&field!==2&&slot!=null&&slot===x.slot),...basics]
  const visible=visibleMobs(w.owned,gear[g+'-4'])
  const mine=catalog.filter(x=>(!x.id.startsWith('mob-')||visible.includes(x))&&(x.anime||x.ebrelin||x.eternia||x.kitty||x.hunter||x.mc||x.creature||x.g===g)&&closetGroup(x,w.owned)==='Acquistati')
  const lists={Base:base,Acquistati:mine.filter(x=>!x.creature&&!x.wheel),'Winter Pass':earned.filter(x=>x.winter),Skin:mine.filter(x=>x.creature)}
@@ -103,7 +103,7 @@ export function Studio({h,send,open}){
  </>:<div className="filters"><b>I tuoi acquisti</b>{dyes.length>0&&<button onClick={()=>{F('Base');expand(false);selectSection(0);T(1);H(false)}}>Tinte capelli · {dyes.length}</button>}<button className="link" onClick={()=>open('Negozio')}>{'Negozio →'}</button></div>}
  {filter==='Base'&&field===2&&gear[g+'-2']&&<small>Se scegli una tinta torni al tuo abito base.</small>}
  <div className="collection" data-source={filter} key={sectionName+tab+filter+g}>
- {!items.length&&<p className="emptyLooks">{filter==='Base'&&field===10?'Trovi gli effetti nel Winter Pass e nel negozio Hunter × Hunter.':filter==='Winter Pass'?'Completa le missioni per sbloccare il primo premio.':'Non hai ancora acquistato cosmetici per questo personaggio.'}</p>}
+ {!items.length&&<p className="emptyLooks">{filter==='Base'&&field===10?'Trovi gli effetti nel Winter Pass e nella sezione Anime.':filter==='Winter Pass'?'Completa le missioni per sbloccare il primo premio.':'Non hai ancora acquistato cosmetici per questo personaggio.'}</p>}
  {items.map(x=>{
  const {avatar,next}=tryOn(x)
  const a=dress(avatar,next)
@@ -113,7 +113,7 @@ export function Studio({h,send,open}){
  const label=x.base&&palette?(field===9?eyeNames[x.i]:field===1?['Nero','Castano','Biondo','Ramato','Viola','Rosa','Argento','Blu'][x.i]:field===2?fabricNames[x.i]:'Tono '+(x.i+1)):x.name
  return <button key={x.id||x.i||'none'} data-tier={x.winter?rarity(x.level):x.wheel?"Mitico":x.price>=500?"Epico":x.price>=250?"Raro":"Comune"} aria-pressed={active(x)} onClick={()=>{V(avatar);U(next)}}>
  {palette&&x.base?<div className="swatchDisc" style={{background:x.name}}/>:x.slot===1?<div className="swatchDisc" style={{background:x.accent?'linear-gradient(145deg,'+x.color+' 42%,'+x.accent+')':x.color}}/>:x.slot===13?null:<Player portrait avatar={a}/>}
- <b>{label}</b><small>{x.anime?"Anime":x.winter?'❄ Winter Pass · LV '+x.level:x.wheel?'Ruota':x.base||x.detail||x.classic?'Base':x.racing?'Formula 1':x.creature?'Minecraft':'Negozio'}{active(x)?' ✓':''}</small></button>
+ <b>{label}</b><small>{x.anime||x.hunter?"Anime":x.winter?'❄ Winter Pass · LV '+x.level:x.wheel?'Ruota':x.base||x.detail||x.classic?'Base':x.racing?'Formula 1':x.creature?'Minecraft':'Negozio'}{active(x)?' ✓':''}</small></button>
  })}</div>
  <small>Conferma con Salva look.</small>
  </div></div></>
