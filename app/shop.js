@@ -85,7 +85,7 @@ export const equipment=[
  ['glasses','Pixel Glasses',11,150]
 ].map(([kind,name,slot,price])=>({id:'mc-'+kind,kind,name,slot,price,mc:true,headOnly:slot===8||slot===11}))
 export function fits(x,g,i){
- if(x.ebrelin||x.eternia||x.hunter||x.kitty)return x.slot===i
+ if(x.anime||x.ebrelin||x.eternia||x.hunter||x.kitty)return x.slot===i
  if(x.detail)return x.slot===i&&(!x.feminine||g===1)
  if(x.creature)return i===4
  if(x.classic)return i===12
@@ -99,7 +99,7 @@ export function putOn(gear,g,item,mob){
   if(conflict[item.slot])delete next[g+'-'+conflict[item.slot]]
   if([0,8,30].includes(item.slot))delete next[g+'-33']
   if([3,30].includes(item.slot)&&next[g+'-29']?.startsWith('kitty-'))delete next[g+'-29']
-  if(item.slot===33&&/^(eternia|ebrelin)-/.test(next[g+"-30"]))delete next[g+"-30"]
+  if(item.slot===33&&/^(anime|eternia|ebrelin)-/.test(next[g+"-30"]))delete next[g+"-30"]
   if(item.id?.startsWith("kitty-")&&item.slot===29)delete next[g+"-30"]
   if([30,33].includes(item.slot)){delete next[g+'-0'];delete next[g+'-8']}
  }
@@ -157,7 +157,7 @@ export function purchasedDyes(owned,g){
 
 export const hunterEffects=['Aura selvaggia','Scarica elettrica','Eclissi scarlatta','Illusione rosa']
 export const hunterParts=['Viso','Capelli','Busto','Effetti']
-slots.push(...hunterParts.map(part=>'H×H · '+part))
+slots.push(...hunterParts)
 export const hunters=['Gon','Killua','Kurapika','Hisoka'].flatMap((name,hero)=>hunterParts.map((part,piece)=>({
  id:'hunter-'+hero+'-'+piece,hunter:true,hero,piece,slot:29+piece,name:name+' · '+(piece===3?hunterEffects[hero]:part),price:[150,200,175,100][piece]
 })))
@@ -184,3 +184,12 @@ export const ebrelin=['Viso','Cappello','Busto'].map((part,piece)=>({
  id:'ebrelin-'+piece,ebrelin:true,hero:0,piece,slot:29+piece,name:'Ebrelin · '+part,price:[150,125,175][piece]
 }))
 catalog.push(...ebrelin)
+
+export const animeNames=['Gintoki','Ichigo','Zaraki','David']
+export const animeParts=['Viso','Capelli','Busto','Effetto']
+export const anime=animeNames.flatMap((name,hero)=>animeParts.map((part,piece)=>({
+ id:'anime-'+hero+'-'+piece,anime:true,hero,piece,slot:29+piece,
+ name:name+' · '+(piece===3?['Onde azzurre','Getsuga Tenshō','Energia spirituale','Sandevistan'][hero]:part),
+ price:[150,125,175,100][piece]
+})))
+catalog.push(...anime)
