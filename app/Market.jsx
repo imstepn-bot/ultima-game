@@ -32,7 +32,7 @@ export default function Market({h,send,open,current}){
  const pool=allAnime.filter(x=>!seriesIndex||seriesFor(x)===seriesIndex)
  const [part,choosePart]=useState(0)
  const w=h.account,both=wardrobe(h.avatars||h.avatar?.slice(0,10))
- const [gender,G]=useState(both[4]),[tab,T]=useState(0),[side,S]=useState(0),[filter,F]=useState(''),[query,Q]=useState(''),[sort,O]=useState(''),[full,A]=useState((isAnime||current===6)),[busy,B]=useState(false),[gift,I]=useState(null),[to,R]=useState(''),[sample,C]=useState(''),[hide,H]=useState(true),[limit,L]=useState(16)
+ const [gender,G]=useState(both[4]),[tab,T]=useState(0),[side,S]=useState(0),[filter,F]=useState(''),[query,Q]=useState(''),[sort,O]=useState(''),[busy,B]=useState(false),[gift,I]=useState(null),[to,R]=useState(''),[sample,C]=useState(''),[hide,H]=useState(true),[limit,L]=useState(16)
  if(!w)return <p>Caricamento…</p>
  const g=current?both[4]:gender,base=both[4]===g?both:both.slice(10)
  const active=w.gear[g+'-4'],skin=active?.startsWith('mob-'),mod=current>=3
@@ -51,12 +51,14 @@ export default function Market({h,send,open,current}){
  function select(i){T(i);Q('');C('');L(16)}
  async function apply(a,data){B(true);try{await send(a,data)}finally{B(false)}}
  const hair=!current&&(t===1||t===3)
- function preview(x,mob){
-  if(isAnime&&full)return dress([1,0,1,0,g,0,0,0,0,1],(x.hunter?hunters:anime).filter(y=>y.hero===x.hero).reduce((gear,y)=>putOn(gear,g,y,false),{}))
-  if(x.ebrelin&&full)return dress([1,0,1,0,0,0,0,0,0,1],ebrelin.reduce((gear,part)=>putOn(gear,0,part,false),{}))
+ function preview(x,mob,personal=false){
+  if(mod&&!personal){
+   const parts=(isAnime?(x.hunter?hunters:anime):sets).filter(y=>y.hero===x.hero)
+   return dress([1,0,1,0,g,0,0,0,0,1],parts.reduce((gear,y)=>putOn(gear,g,y,false),{}))
+  }
   let gear=mob?w.gear:wear(w.gear,g,null)
   if(x.creature)return dress(base,wear(w.gear,g,x.id))
-  for(const part of mod&&full?items:[x])gear=putOn(gear,g,part,mob)
+  gear=putOn(gear,g,x,mob)
   if(hair){
    for(const k of [29,30,33,8,11])delete gear[g+'-'+k]
    return previewHair(base,gear,t===1?sample:x.id,t===1?x.id:sample,hide)
@@ -82,7 +84,7 @@ export default function Market({h,send,open,current}){
  {catalog.filter(x=>basic(x,g)&&x.slot===4-t).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
  <label><input type="checkbox" checked={hide} onChange={()=>H(!hide)}/> Nascondi accessori</label></div>}
  <div className="marketInfo"><span aria-live="polite">{shown.length} {shown.length===1?'articolo':'articoli'}</span>
- {mod&&<label><input type="checkbox" checked={(isAnime||current===6)?!full:full} onChange={()=>A(!full)}/> {(isAnime||current===6)?'Prova sul mio avatar':'Anteprima completo'}</label>}
+ {mod&&<small>Tocca la skin per provare il singolo pezzo</small>}
  {!current&&<><button onClick={()=>open('Animazioni di vittoria')}>Animazioni vittoria</button><button onClick={()=>{open('Stili');send('career')}}>Cornici e stili</button></>}
  </div>
  {!shown.length&&<div className="emptyMarket">Nessun articolo trovato. <button onClick={reset}>Azzera filtri</button></div>}
@@ -103,7 +105,8 @@ export default function Market({h,send,open,current}){
  {shown.length>limit&&<button className="moreMarket" onClick={()=>L(limit+16)}>Mostra altri ({shown.length-limit})</button>}
  {gift&&<div className="marketVeil" onKeyDown={e=>{if(e.key==="Escape")I(null)}} onClick={()=>I(null)}><div role="dialog" aria-modal="true" aria-label={gift.x.name} onClick={e=>e.stopPropagation()}>
  <div className="marketInfo"><strong>{gift.x.name}</strong><button autoFocus aria-label="Chiudi dettagli" onClick={()=>I(null)}>×</button></div>
- <div className="marketViews">{['Fronte','Retro','Tavolo'].map((l,i)=><div key={l}>{mirror(gift.a,i)}{l}</div>)}</div>
+ {mod&&<Tabs label="Prova skin" names={['Completo','Prova sul mio avatar']} value={gift.personal?1:0} set={i=>I({...gift,personal:i===1})}/>}
+ <div className="marketViews">{['Fronte','Retro','Tavolo'].map((l,i)=><div key={l}>{mirror(gift.personal?preview(gift.x,gift.mob,true):gift.a,i)}{l}</div>)}</div>
  {!gift.x.classic&&<><select aria-label="Amico" value={to} onChange={e=>R(e.target.value)}><option value="">{h.recipients?.length?'Scegli un amico':h.recipients?'Nessun amico confermato':'Caricamento…'}</option>{h.recipients?.map(y=><option key={y.id} value={y.id}>{y.display}</option>)}</select>
  <button className="marketBuy" disabled={busy||!to||gift.x.price>w.coins} onClick={async()=>{if(confirm('Regalare '+gift.x.name+' a '+h.recipients.find(y=>y.id===to)?.display+' per '+gift.x.price+' monete?')){await apply('gift',{item:gift.x.id,to});I(null)}}}>Regala · {gift.x.price} 🪙</button></>}
  </div></div>}
