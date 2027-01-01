@@ -1,3 +1,4 @@
+import {useId} from "react"
 import op0 from './op0'
 import op1 from './op1'
 import op2 from './op2'
@@ -32,15 +33,22 @@ export default function Anime({item,back}){
  {[0,1,2,3,4].map(n=><path key={n} transform={"translate("+(n*19)+" "+(n%2*4)+")"} d="M64 74Q57 96 76 112L71 98L82 107Q70 91 77 76" fill="#180d3224" stroke="none"/>)}
  {i===3&&<path d="M61 95L76 100L83 96L95 101M125 101L137 96L144 100L159 95" stroke="#96ff83" strokeWidth="5" fill="none"/>}</g>
 }
-const crowns=[[4,3,212,124],[20,1,180,123],[5,1,210,171],[20,0,180,123],[4,2,212,137],[16,1,188,135],[17,0,186,146],[6,2,208,144],[17,1,186,189],[13,3,194,136]]
+const crowns=[[4,3,212,124],[20,1,180,123],[2,2,216,179],[20,0,180,123],[3,2,214,129],[16,1,188,135],[12,1,196,144],[1,2,218,139],[13,1,194,189],[9,2,202,130]]
 function Pirate({item,back}){
  const n=item.hero-4,p=item.piece
- const [x,y,w,h]=[[36,35,148,122],crowns[n],[7,126,206,100],[0,1,220,back?162:217]][p]
+ const [x,y,w,h]=[[2,4,7,9].includes(n)?[42,36,136,119]:[36,35,148,122],crowns[n],[7,126,206,100],[0,1,220,back?162:217]][p]
  const img=<image href={animeIcon(item)} x={x} y={y} width={w} height={h} preserveAspectRatio="none"/>
+ const clip='locks'+useId().replace(/:/g,'')
+ if(!back&&p===1&&(n===2||n===4)){
+ const outline=n===2
+ ? 'M0 0H220V136Q211 162 185 169Q192 164 192 155Q180 180 158 178Q167 172 168 163Q158 172 144 168L138 140L155 100L150 83L70 83L65 100L82 140L76 168Q62 172 52 163Q53 172 62 178Q40 180 28 155Q28 164 35 169Q9 162 0 136Z'
+ : 'M0 0H220V140H158Q156 115 147 106L142 84H78L73 106Q64 115 62 140H0Z'
+ return <><defs><clipPath id={clip}><path d={outline}/></clipPath></defs><g clipPath={'url(#'+clip+')'}>{img}</g></>
+ }
  if(p===3)return <g className={'animeGlow pirateAura'+n}>{img}{n===9&&<g className="cloudStars" stroke="none" fill="#fff">{[0,60,120,180,240,300].map(a=><path key={a} transform={'rotate('+a+' 110 110)'} d="M110 3L112 13L119 15L112 17L110 25L108 17L101 15L108 13Z"/>)}</g>}</g>
  if(!back)return <>{img}{p===0&&n===3&&<g stroke="#281624" strokeWidth="2"><path d="M64 89L96 95Q74 107 64 89" fill="#fff"/><circle cx="80" cy="95" r="3"/><path d="M65 85L97 91"/></g>}{p===0&&n===1&&<path d="M169 116L171 130M173 115L176 129M177 114L181 127" stroke="#ffc334" strokeWidth="3"/>}</>
  if(p===1){
- const width=[215,154,180,158,218,184,164,215,164,190][n]
+ const width=[214,154,180,158,208,184,164,206,164,190][n]
  return <>{n===7&&<ellipse cx="110" cy="91" rx="57" ry="43" fill="#db914d" stroke="#44202a"/>}<image href={sets[item.hero][4]} x={(220-width)/2} y="1" width={width} height={n===2||n===8?164:132} preserveAspectRatio="none"/></>
  }
  const color=['#c11e2b','#104638','#ffbf93','#232234','#f88419','#ffc60d','#231b2f','#fff5dc','#252c9b','#f4f3ff'][n]
