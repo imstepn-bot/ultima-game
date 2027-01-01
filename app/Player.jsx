@@ -1,3 +1,4 @@
+import {HairUnderlay} from "./Anime"
 import {skinMotion} from './skinMotion'
 import {CardHands} from './CardHands'
 import {Piece} from './HunterArt'
@@ -36,7 +37,7 @@ return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
 {suit?.winter||suit?.wheel?<Coat item={suit}/>:suit?.level?<Regalia item={suit}/>:suit?.variant>=2&&<g clipPath={'url(#'+id+'coat)'}>{!mob&&[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>{suit.variant>=11?<path d={['M22 182L56 194M20 193L54 205','M35 177L51 192L35 208L19 192Z','M24 205L43 161L47 182L66 169L44 209Z'][suit.variant-11]} fill="none" stroke={['white','gold','#6fffff'][suit.variant-11]} strokeWidth="5"/>:suit.variant>=8?<path d={['M15 195L45 176L68 197L48 190L32 205Z','M21 185L31 163L35 181L56 182L39 190L44 208L28 197L14 204Z','M35 165L68 175L46 181L68 204L26 177L49 174Z'][suit.variant-8]} fill={['#fff9cb','#ffd348','#78ffff'][suit.variant-8]}/>:suit.variant===7?<path d="M24 205L42 161L63 193L48 185L37 208Z" fill="#ffd770"/>:suit.variant===6?<path d="M32 146L50 221M46 146L64 221" stroke="white" strokeWidth="8"/>:<path d="M8 181L42 192M8 191L42 202" stroke="#fff9" strokeWidth="5"/>}</g>)}</g>}
 {!armor&&!suit?.winter&&!suit?.wheel&&<Finish clip={id+"coat"} g={g} color={coat} style={suit?.variant??outfit}/>}{armor&&<Plate/>}</>}
 {g===1&&<Necklace avatar={avatar}/>}
-</g><g className="skinHead">{hxFace?<Piece item={hxFace}/>:<><path d="M52 83C26 63 31 115 56 113M168 83C194 63 189 115 164 113" fill={skin}/>
+</g><g className="skinHead">{!hxFace?.kitty&&<HairUnderlay item={hxHair}/>}{hxFace?<Piece item={hxFace}/>:<><path d="M52 83C26 63 31 115 56 113M168 83C194 63 189 115 164 113" fill={skin}/>
 <path d={!g?['M45 79Q45 21 110 21T175 79L171 113Q167 134 132 151Q110 157 88 151Q53 134 49 113Z','M43 79Q43 20 110 20T177 79L175 110Q169 154 110 154T45 110Z','M43 80Q43 21 110 21T177 80L173 124 142 152H78L47 124Z'][f%3]:['M49 81Q49 22 110 22T171 81L168 108Q166 139 110 152Q54 139 52 108Z','M45 79Q45 21 110 21T175 79Q190 151 110 151T45 79','M49 81Q49 22 110 22T171 81L159 128 132 151H88L61 128Z'][f%3]} fill={ref(0)}/>
 {!mob&&[0,1].map(k=><g key={k} transform={k?'translate(220 0) scale(-1 1)':''}>
 {g===1&&<Cheeks avatar={avatar} shape={shape}/>}<g className={portrait?'':'eyeMotion '+(mood||'')}>{f===6&&k===0?null:shape>0?<g>

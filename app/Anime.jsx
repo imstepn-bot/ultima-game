@@ -33,17 +33,16 @@ export default function Anime({item,back}){
  {[0,1,2,3,4].map(n=><path key={n} transform={"translate("+(n*19)+" "+(n%2*4)+")"} d="M64 74Q57 96 76 112L71 98L82 107Q70 91 77 76" fill="#180d3224" stroke="none"/>)}
  {i===3&&<path d="M61 95L76 100L83 96L95 101M125 101L137 96L144 100L159 95" stroke="#96ff83" strokeWidth="5" fill="none"/>}</g>
 }
-const crowns=[[4,3,212,124],[20,1,180,123],[2,2,216,179],[20,0,180,123],[3,2,214,129],[16,1,188,135],[12,1,196,144],[1,2,218,139],[13,1,194,189],[9,2,202,130]]
-function Pirate({item,back}){
+const crowns=[[4,3,212,124],[20,1,180,123],[4,3,212,182],[20,0,180,123],[4,3,212,133],[16,1,188,135],[10,3,200,146],[1,2,218,139],[13,1,194,189],[9,2,202,130]]
+function Pirate({item,back,under}){
  const n=item.hero-4,p=item.piece
  const [x,y,w,h]=[[2,4,7,9].includes(n)?[42,36,136,119]:[36,35,148,122],crowns[n],[7,126,206,100],[0,1,220,back?162:217]][p]
  const img=<image href={animeIcon(item)} x={x} y={y} width={w} height={h} preserveAspectRatio="none"/>
  const clip='locks'+useId().replace(/:/g,'')
- if(!back&&p===1&&(n===2||n===4)){
- const outline=n===2
- ? 'M0 0H220V136Q211 162 185 169Q192 164 192 155Q180 180 158 178Q167 172 168 163Q158 172 144 168L138 140L155 100L150 83L70 83L65 100L82 140L76 168Q62 172 52 163Q53 172 62 178Q40 180 28 155Q28 164 35 169Q9 162 0 136Z'
- : 'M0 0H220V140H158Q156 115 147 106L142 84H78L73 106Q64 115 62 140H0Z'
- return <><defs><clipPath id={clip}><path d={outline}/></clipPath></defs><g clipPath={'url(#'+clip+')'}>{img}</g></>
+ // Keep only bangs and the brim in front of the face.
+ if(!back&&p===1&&layers[n]){
+ const {front,rear}=layers[n]
+ return <><defs><clipPath id={clip}><path d={under?rear:front}/></clipPath></defs><g clipPath={'url(#'+clip+')'}>{img}</g></>
  }
  if(p===3)return <g className={'animeGlow pirateAura'+n}>{img}{n===9&&<g className="cloudStars" stroke="none" fill="#fff">{[0,60,120,180,240,300].map(a=><path key={a} transform={'rotate('+a+' 110 110)'} d="M110 3L112 13L119 15L112 17L110 25L108 17L101 15L108 13Z"/>)}</g>}</g>
  if(!back)return <>{img}{p===0&&n===3&&<g stroke="#281624" strokeWidth="2"><path d="M64 89L96 95Q74 107 64 89" fill="#fff"/><circle cx="80" cy="95" r="3"/><path d="M65 85L97 91"/></g>}{p===0&&n===1&&<path d="M169 116L171 130M173 115L176 129M177 114L181 127" stroke="#ffc334" strokeWidth="3"/>}</>
@@ -61,4 +60,14 @@ function Pirate({item,back}){
  <path d="M22 147Q36 151 40 165M198 147Q184 151 180 165" stroke="#ffffff40" fill="none"/>
  {n===4&&[0,1,2,3,4,5,6].map(k=><circle key={k} cx={65+15*k} cy={137-(k-3)**2} r="7" fill="#da3026"/>)}
  </g>
+}
+const layers={
+ 2:{color:'#87300f',front:'M0 0H220V81Q175 75 158 109Q158 67 126 80L116 85L82 57Q59 71 56 109Q46 84 0 94Z',rear:'M0 0H220V129Q215 162 188 165L192 157Q187 175 159 181Q167 172 165 166Q158 176 144 171L110 149L76 171Q62 176 55 166Q53 172 61 181Q33 175 28 157L32 165Q5 162 0 129Z'},
+ 4:{color:'#17101e',front:'M5 0H215V48Q215 83 178 79L158 101Q156 80 136 62L110 59L84 62Q64 80 62 101L42 79Q5 83 5 48Z',rear:'M5 0H215V48Q215 76 201 78L199 121L110 139L21 121L19 78Q5 76 5 48Z'},
+ 6:{color:'#6d0d1b',front:'M0 0H220V90L179 87Q163 90 155 108Q159 78 141 66L110 50L79 66Q61 78 65 108Q57 90 41 87L0 90Z',rear:'M0 0H220V155H0Z'}
+}
+export function HairUnderlay({item}){
+ const layer=item?.onePiece&&layers[item.hero-4]
+ if(!layer)return null
+ return <><ellipse cx="110" cy="79" rx="66" ry="61" fill={layer.color} stroke="none"/><Pirate item={item} under/></>
 }
