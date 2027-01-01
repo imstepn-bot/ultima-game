@@ -53,17 +53,26 @@ export default function Robin({part,back=false}){
  <path d="M76 28Q86 16 97 18Q95 27 76 28" fill="#ffe17f" opacity=".14" stroke="none"/>
  </g>)}</>}
  </>}
- {part===2&&<>
- <path d="M35 225Q42 205 20 185Q-5 148 63 146L48 130Q110 112 172 130L157 146Q225 148 200 185Q178 205 185 225Z" fill={paint(4)}/>
- {sides(()=><><path d="M30 158Q14 177 54 198L47 211Q62 202 72 205Q41 187 30 158" fill="#12144c" stroke="none"/>
- <path d="M16 173Q23 189 40 195L35 205" stroke="#8988f9" fill="none"/></>)}
- {!back&&<>
- <path d="M60 135Q110 127 160 135L130 192L82 162Z" fill={paint(0)}/>
- <path d="M121 174Q130 178 130 191Q130 179 143 171" fill="#c06c56" strokeWidth="1"/>
- <path d="M48 130Q67 165 130 191L126 225M172 130L130 191" fill="none" strokeWidth="5"/>
- <path d="M48 130Q67 165 130 191L126 225M172 130L130 191" fill="none" strokeWidth="3" stroke="#faf7ff" strokeDasharray="1 2"/>
- <g fill="#e0daff" strokeWidth=".7">{[0,60,120,180,240,300].map(a=><ellipse key={a} transform={'rotate('+a+' 177 180)'} cx="177" cy="173" rx="3.6" ry="6"/>)}</g>
- </>}
- </>}
+ {part===2&&(back?<g>
+ <path d="M7 170Q8 126 62 117L54 102Q110 88 166 102L158 117Q212 126 213 170Z" fill={paint(4)}/>
+ <path d="M62 117Q110 131 158 117" stroke="#111545" fill="none"/>
+ {sides(()=><path d="M29 135Q50 142 49 169L41 169Q41 146 29 135" fill="#17195c" stroke="none"/>)}
+ </g>:<g>
+ <path d="M12 225C6 204 10 169 30 157Q38 151 65 146L53 130Q110 112 167 130L155 146Q182 151 190 157C210 169 214 204 208 225Z" fill={paint(4)}/>
+ {sides(()=><>
+ <path d="M39 157Q21 164 17 194Q24 171 39 166" fill="#706bdf" stroke="none"/>
+ <path d="M46 164Q59 184 54 225H37Q49 199 46 164" fill="#141857" stroke="none"/>
+ <path d="M46 166Q55 181 51 225" fill="none" stroke="#11153e"/>
+ <path d="M54 131L65 146L54 151Q68 165 102 181Z" fill="#3737a6" stroke="#12143a"/>
+ <path d="M63 197Q78 205 106 199Q83 212 63 197" fill="#141958" stroke="none"/>
+ </>)}
+ <path d="M61 132Q110 119 159 132Q137 166 110 185Q83 166 61 132Z" fill="currentColor" color="inherit"/>
+ <path d="M83 154Q110 166 137 154Q110 172 83 154" fill="#753427" opacity=".22" stroke="none"/>
+ <path d="M61 132Q83 166 110 185Q137 166 159 132M110 185V225" strokeWidth="4" fill="none"/>
+ <path d="M61 132Q83 166 110 185Q137 166 159 132M110 185V225" stroke="#edeaff" strokeWidth="1.8" fill="none"/>
+ <rect x="107" y="185" width="6" height="10" rx="2" fill="#ececff" strokeWidth="1.2"/>
+ <g fill="#e0daff" strokeWidth=".8">{[0,60,120,180,240,300].map(a=><ellipse key={a} transform={'rotate('+a+' 145 197)'} cx="145" cy="190" rx="3.6" ry="6"/>)}
+ <circle cx="145" cy="197" r="3" fill="#ac9ef4"/></g>
+ </g>)}
  </g>
 }
