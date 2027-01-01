@@ -956,3 +956,6 @@ header.homeHead .homeIdentity strong{padding:8px 11px;font-size:14px}
 @keyframes cloudSpin{to{transform:rotate(360deg)}}
 :is(.liteBoard,.noEffects,.ultimaNight) .cloudStars{animation:none}
 @media(prefers-reduced-motion:reduce){.cloudStars{animation:none}}
+
+.market .marketPic svg.robinItem{position:absolute;bottom:2px;right:2px;width:33%;height:33%;background:#190e30;padding:3px;border-radius:10px;border:1px solid #ffffff55}
+:is(.stage,.marketViews,.marketPic) .pirateTexture{filter:var(--edge)}

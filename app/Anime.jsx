@@ -1,3 +1,4 @@
+import Robin from "./Robin"
 import {useId} from "react"
 import op0 from './op0'
 import op1 from './op1'
@@ -7,13 +8,12 @@ import op4 from './op4'
 import op5 from './op5'
 import op6 from './op6'
 import op7 from './op7'
-import op8 from './op8'
 import op9 from './op9'
 import silver from './anime0'
 import orange from './anime1'
 import bells from './anime2'
 import neon from './anime3'
-const sets=[silver,orange,bells,neon,op0,op1,op2,op3,op4,op5,op6,op7,op8,op9]
+const sets=[silver,orange,bells,neon,op0,op1,op2,op3,op4,op5,op6,op7,[],op9]
 export const animeIcon=x=>sets[x.hero][x.piece]
 export default function Anime({item,back}){
  const {hero:i,piece:p}=item
@@ -37,8 +37,10 @@ const crowns=[[4,3,212,124],[20,1,180,123],[4,3,212,182],[20,0,180,123],[4,3,212
 function Pirate({item,back,under}){
  const n=item.hero-4,p=item.piece
  const [x,y,w,h]=[[2,4,7,9].includes(n)?[42,36,136,119]:[36,35,148,122],crowns[n],n===9?[13,130,194,101]:[7,126,206,100],[0,1,220,back?162:217]][p]
- const img=<image href={animeIcon(item)} x={x} y={y} width={w} height={h} preserveAspectRatio="none"/>
+ const img=p===3?<image href={animeIcon(item)} x={x} y={y} width={w} height={h} preserveAspectRatio="none"/>:<PirateTexture href={animeIcon(item)} x={x} y={y} width={w} height={h}/>
  const clip='locks'+useId().replace(/:/g,'')
+ if(n===8&&p===3)return <g className="animeGlow pirateAura8" transform={back?"scale(1 .75)":undefined}><Robin part={3}/></g>
+ if(n===8&&p<3)return back&&p===0?null:<Robin part={p} back={back}/>
  // Keep only bangs and the brim in front of the face.
  if(!back&&p===1&&layers[n]){
  const {front,rear}=layers[n]
@@ -48,7 +50,7 @@ function Pirate({item,back,under}){
  if(!back)return <>{img}{p===0&&n===3&&<g stroke="#281624" strokeWidth="2"><path d="M64 89L96 95Q74 107 64 89" fill="#fff"/><circle cx="80" cy="95" r="3"/><path d="M65 85L97 91"/></g>}{p===0&&n===1&&<path d="M169 116L171 130M173 115L176 129M177 114L181 127" stroke="#ffc334" strokeWidth="3"/>}</>
  if(p===1){
  const width=[214,154,180,158,208,184,164,206,164,190][n]
- return <>{n===7&&<ellipse cx="110" cy="91" rx="57" ry="43" fill="#db914d" stroke="#44202a"/>}<image href={sets[item.hero][4]} x={(220-width)/2} y="1" width={width} height={n===2||n===8?164:132} preserveAspectRatio="none"/></>
+ return <>{n===7&&<ellipse cx="110" cy="91" rx="57" ry="43" fill="#db914d" stroke="#44202a"/>}<PirateTexture href={sets[item.hero][4]} x={(220-width)/2} y="1" width={width} height={n===2||n===8?164:132} preserveAspectRatio="none"/></>
  }
  const color=['#c11e2b','#104638','#ffbf93','#232234','#f88419','#ffc60d','#231b2f','#fff5dc','#252c9b','#f4f3ff'][n]
  return <g stroke="#1b1024" strokeWidth="3" strokeLinejoin="round">
@@ -71,4 +73,13 @@ export function HairUnderlay({item}){
  const layer=item?.onePiece&&layers[item.hero-4]
  if(!layer)return null
  return <><ellipse cx="110" cy="79" rx="66" ry="61" fill={layer.color} stroke="none"/><Pirate item={item} under/></>
+}
+// Smooth the alpha silhouette in large previews without blurring the face.
+function PirateTexture(props){
+ const id='edge'+useId().replace(/:/g,'')
+ return <><defs><filter id={id} colorInterpolationFilters="sRGB">
+ <feGaussianBlur stdDeviation=".68"/>
+ <feComponentTransfer><feFuncA type="linear" slope="2" intercept="-.5"/></feComponentTransfer>
+ <feComposite in="SourceGraphic" operator="atop"/>
+ </filter></defs><image {...props} className="pirateTexture" style={{'--edge':'url(#'+id+')'}} preserveAspectRatio="none"/></>
 }

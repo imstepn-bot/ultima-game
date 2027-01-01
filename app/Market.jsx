@@ -1,3 +1,4 @@
+import Robin from "./Robin"
 import {animeIcon} from './Anime'
 import {anime,animeNames,animeParts} from './shop'
 import {ebIcon} from './Ebrelin'
@@ -95,7 +96,7 @@ export default function Market({h,send,open,current}){
  return <article key={x.id}>
  <button className="marketPic" aria-label={'Dettagli '+x.name} onClick={()=>{I({x,a,mob});R('');if(!x.classic)send('recipients')}}>
  {x.slot===1?<span className="dyeChip" style={{background:x.accent?"linear-gradient(145deg,"+x.color+" 42%,"+x.accent+")":x.color}}/>:x.slot===13?null:mirror(a,side)}
- {mod&&(x.anime||x.piece<3)&&<img alt="" src={x.anime?animeIcon(x):[hunterIcon,kittyIcon,heroSprite,ebIcon][current-3](x)}/>}
+ {mod&&(x.anime||x.piece<3)&&(x.onePiece&&x.hero===12?<svg className="robinItem" aria-hidden="true" viewBox={["32 31 156 129","12 0 196 194","4 117 212 110","0 0 220 220"][x.piece]}><Robin part={x.piece}/></svg>:<img alt="" src={x.anime?animeIcon(x):[hunterIcon,kittyIcon,heroSprite,ebIcon][current-3](x)}/>)}
  <span aria-hidden="true">⤢</span></button>
  <b>{title(x)}</b>
  <small>{on?'✓ Indossato':has?'✓ Posseduto':x.legendary?'✦ Leggendario':x.price>=500?'Epico':x.price>=250||mod?'Raro':'Comune'}</small>
