@@ -64,7 +64,7 @@ function timer(){
  let x=p[r.turn]
  r.started=t
  if(!r.debt&&x.hand.length===2&&compatible(r,x.hand)&&x.hand.some((c,j)=>(r.drawn==null||r.drawn===j)&&legal(c,r.piles[0].at(-1),x.hand,cardMode(r),0)))arm(x)
- r.end=t+(p[r.turn].bot||p[r.turn].away?1450:r.seconds?r.seconds*1000:r.mode==='Veloce'?5000:10000)}
+ r.end=t+(p[r.turn].bot||p[r.turn].away?1450:r.seconds?r.seconds*1000:r.mode==='Veloce'?5000:15000)}
 function start(){
 check(p.length>=2,'Servono almeno due giocatori')
 if(r.format)check(!r.knockout&&p.length===teamCapacity(r.format,r.max),'Servono '+teamCapacity(r.format,r.max)+' giocatori')

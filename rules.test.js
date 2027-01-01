@@ -1260,7 +1260,7 @@ for(const choice of ['Classica','Veloce','Sopravvivenza','HARD','Random','Vendet
    assert.equal(r.phase,'play')
    assert.notEqual(r.mode,'Squadre')
    if(choice!=='Random')assert.equal(r.mode,choice)
-   assert.equal(r.end-r.started,r.mode==='Veloce'?5000:10000)
+   assert.equal(r.end-r.started,r.mode==='Veloce'?5000:15000)
    assert(r.p.every((x,j)=>x.team!==r.p[(j+1)%r.max].team))
    const deck=[...r.deck,...r.p.flatMap(x=>x.hand),...r.piles.flat()]
    assert.equal(deck.some(x=>x.v==='+10'),['HARD','HARD Extreme','Pandemonio'].includes(r.mode))
