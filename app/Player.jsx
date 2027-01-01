@@ -18,7 +18,7 @@ return '#'+color.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*factor).
 }
 export default function Player({mood,avatar,index=0,count=5,portrait=false,garment=false}){
 const [hxFace,hxHair,hxBody,hxEffect,kittyHead]=[29,30,31,32,33].map(k=>equipped(avatar,k))
-const [s,h,c,a,g,f,baseCut,outfit,bg,eye]=avatar?full(avatar):[index%4,index%4,index%5,0,index%2,index%3,index%5,index%4,0,index%5],skin=tones[s],cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||(equipped(avatar,3)?.winter?equipped(avatar,3).color:hairs[h]),coat=hxBody?['#378c1c','#582882','#1932ac','#ffe2d6'][hxBody.hero]:suit?.color||shirts[c],id='toon'+useId().replace(/:/g,'')
+const [s,h,c,a,g,f,baseCut,outfit,bg,eye]=avatar?full(avatar):[index%4,index%4,index%5,0,index%2,index%3,index%5,index%4,0,index%5],skin=tones[s],cut=equipped(avatar,3)?.variant??(baseCut>=9?baseCut+4:baseCut),hat=equipped(avatar,0),suit=equipped(avatar,2),hair=equipped(avatar,1)?.color||(equipped(avatar,3)?.winter?equipped(avatar,3).color:hairs[h]),coat=hxBody?['#378c1c','#582882','#1932ac','#ffe2d6'][hxBody.hero]||shirts[c]:suit?.color||shirts[c],id='toon'+useId().replace(/:/g,'')
 const special=equipped(avatar,13)
 const shape=special?(g?1:2):eyeShape(eye),iris=eyes[eyeColor(eye)]
 let long=g===1&&[1,2,3,14,15,18].includes(cut);let ref=k=>'url(#'+id+k+')'

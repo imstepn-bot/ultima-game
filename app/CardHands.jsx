@@ -4,12 +4,12 @@ export function CardHands({body,face,skin,count,coat,g,outfit,suit}){
  const fabric=body?null:winterFabric(suit)
  const i=body?.hero
  const tones=['#ffab70','#75aaff','#ffbb94']
- const skinTone=face?.anime?['#ffd19d','#ffd6ab','#f4ac76','#edaa74'][face.hero]:body?.ebrelin||face?.ebrelin?'#ffb679':body?.eternia?tones[i]:face?.eternia?tones[face.hero]:face?.kitty?'#fffafa':face?['#ffceab','#ffdeca','#ffdbc4','#ffe1d8'][face.hero]:skin
+ const skinTone=face?.onePiece?(face.hero===11?'#e69b4c':'#ffc088'):face?.anime?['#ffd19d','#ffd6ab','#f4ac76','#edaa74'][face.hero]:body?.ebrelin||face?.ebrelin?'#ffb679':body?.eternia?tones[i]:face?.eternia?tones[face.hero]:face?.kitty?'#fffafa':face?['#ffceab','#ffdeca','#ffdbc4','#ffe1d8'][face.hero]:skin
  const ink=trimColor(coat)
  const bare=g?[0,4].includes(outfit):[3,5].includes(outfit)
  const contrasting=g?outfit===6:[1,6,8].includes(outfit)
- const sleeve=body?.anime?['#f5f6ff','#282436','#241e30','#ffcf14'][i]:body?.ebrelin?skinTone:body?.eternia?tones[i]:body?.kitty?['#fff5ed','#ffa7c5','#64388d'][i]:fabric?fabric[0]:body?['#488f22','#5c3687','#f7f3ff',skinTone][i]:bare?skinTone:contrasting?ink:coat
- const trim=body?.anime?['#3379ca','#eee9ea','#f6f1ff','#adf8ff'][i]:body?.ebrelin?null:body?.eternia?['#adbde4','#582e99','#ffc034'][i]:body?.kitty?['#ee2348','#fff3ed','#ffdf91'][i]:fabric?fabric[3]:body?['#ed5429','#321b50','#f8c831',null][i]:bare?null:contrasting?coat:outfit===12?'#ffc949':ink
+ const sleeve=body?.onePiece?['#c2262c','#154739','#ffbb90','#222133','#f58421','#302536','#201b30','#fbc232','#252782','#eeeaff'][i-4]:body?.anime?['#f5f6ff','#282436','#241e30','#ffcf14'][i]:body?.ebrelin?skinTone:body?.eternia?tones[i]:body?.kitty?['#fff5ed','#ffa7c5','#64388d'][i]:fabric?fabric[0]:body?['#488f22','#5c3687','#f7f3ff',skinTone][i]:bare?skinTone:contrasting?ink:coat
+ const trim=body?.onePiece?['#f5c948','#101e18','#4380d1','#edbf43','#fac638','#ffc91c','#fff','#fff','#a097ff','#c7b1fc'][i-4]:body?.anime?['#3379ca','#eee9ea','#f6f1ff','#adf8ff'][i]:body?.ebrelin?null:body?.eternia?['#adbde4','#582e99','#ffc034'][i]:body?.kitty?['#ee2348','#fff3ed','#ffdf91'][i]:fabric?fabric[3]:body?['#ed5429','#321b50','#f8c831',null][i]:bare?null:contrasting?coat:outfit===12?'#ffc949':ink
  // Follow the outer edge of the card fan at finger height.
  const angle=Math.min(36,(count-1)*7)*Math.PI/180
  const wrist=110-26*Math.cos(angle)-53*Math.sin(angle)-9-Math.max(0,8-(count-1)*4)

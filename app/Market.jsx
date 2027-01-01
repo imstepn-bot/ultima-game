@@ -13,8 +13,8 @@ import {heroSprite} from './Eternia'
 
 export const collections=['Negozio','Skin Minecraft','Formula 1','Anime','Hello Kitty','He-Man','Ebrelin']
 const hunterNames=['Gon','Killua','Kurapika','Hisoka']
-const series=['Tutte','Hunter × Hunter','Gintama','Bleach','Edgerunners']
-const seriesFor=x=>x.hunter?1:[2,3,3,4][x.hero]
+const series=['Tutte','Hunter × Hunter','Gintama','Bleach','Edgerunners','One Piece']
+const seriesFor=x=>x.hunter?1:x.onePiece?5:[2,3,3,4][x.hero]
 const character=x=>(x.hunter?hunterNames:animeNames)[x.hero]
 const allAnime=[...anime,...hunters]
 const labels=['Classici','Minecraft',...collections.slice(2)]
@@ -43,7 +43,7 @@ export default function Market({h,send,open,current}){
  t===6?ornaments(g,w):t===5?equipment:visibleMobs(w.owned,active).filter(x=>!t||x.group===t-1):
  catalog.filter(x=>basic(x,g)&&x.slot===t)
  const owned=x=>x.classic||w.owned.includes(x.id)
- const title=x=>isAnime?character(x)+" · "+animeParts[x.piece]:x.ebrelin?x.name.split(' · ')[1]:mod?pieces[x.piece]:x.name
+ const title=x=>isAnime?character(x)+" · "+(x.onePiece&&x.piece===1?"Testa":animeParts[x.piece]):x.ebrelin?x.name.split(' · ')[1]:mod?pieces[x.piece]:x.name
  const shown=items.filter(x=>(title(x)+' '+x.name+(isAnime?' '+series[seriesFor(x)]:'')).toLowerCase().includes(query.trim().toLowerCase())&&
  (!filter||(filter==='mine'?owned(x):!owned(x)&&(filter==='new'||x.price<=w.coins))))
  if(sort)shown.sort((a,b)=>sort==='az'?title(a).localeCompare(title(b),'it'):sort==='up'?a.price-b.price:b.price-a.price)
@@ -70,8 +70,8 @@ export default function Market({h,send,open,current}){
  <Collections current={current} open={open}/>
  {!current&&<Tabs names={['Ragazzo','Ragazza']} value={g} set={i=>{G(i);C('');Q('')}} label="Avatar"/>}
  {isAnime&&<Tabs names={series} value={seriesIndex} set={i=>{setSeries(i);select(0)}} label="Serie"/>}
- {groups.length>1&&<Tabs names={groups} value={t} set={select} label="Sottocategoria"/>}
- {isAnime&&<Tabs names={['Tutti i pezzi',...animeParts]} value={part} set={i=>{choosePart(i);Q('');L(16)}} label="Pezzo"/>}
+ {isAnime&&groups.length>6?<select className="animePicker" aria-label="Personaggio" value={t} onChange={e=>select(+e.target.value)}>{groups.map((name,i)=><option key={name} value={i}>{i?name:'Tutti i personaggi'}</option>)}</select>:groups.length>1&&<Tabs names={groups} value={t} set={select} label="Sottocategoria"/>}
+ {isAnime&&<Tabs names={['Tutti i pezzi','Viso','Testa / Capelli','Busto','Effetto']} value={part} set={i=>{choosePart(i);Q('');L(16)}} label="Pezzo"/>}
  <div className="marketTools">
  <input type="search" aria-label="Cerca nella selezione" placeholder={'Cerca in '+groups[t]} value={query} onChange={e=>{Q(e.target.value);L(16)}}/>
  <select aria-label="Disponibilità" value={filter} onChange={e=>{F(e.target.value);L(16)}}><option value="">Tutti</option><option value="mine">Posseduti</option><option value="new">Da comprare</option><option value="budget">Nel budget</option></select>
@@ -98,7 +98,7 @@ export default function Market({h,send,open,current}){
  {mod&&(x.anime||x.piece<3)&&<img alt="" src={x.anime?animeIcon(x):[hunterIcon,kittyIcon,heroSprite,ebIcon][current-3](x)}/>}
  <span aria-hidden="true">⤢</span></button>
  <b>{title(x)}</b>
- <small>{on?'✓ Indossato':has?'✓ Posseduto':x.price>=500?'Epico':x.price>=250||mod?'Raro':'Comune'}</small>
+ <small>{on?'✓ Indossato':has?'✓ Posseduto':x.legendary?'✦ Leggendario':x.price>=500?'Epico':x.price>=250||mod?'Raro':'Comune'}</small>
  <button className="marketBuy" disabled={busy||(!has&&w.coins<x.price)} onClick={()=>apply(on?'remove':has?'equip':'buy',{item:x.id,mob})}>{on?'Rimuovi':has?'Indossa':'Compra · '+x.price+' 🪙'}</button>
  {!x.classic&&<button className="giveItem" onClick={()=>{I({x,a,mob});R('');send('recipients')}}>Regala</button>}
  </article>})}</div>

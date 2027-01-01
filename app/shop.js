@@ -185,11 +185,12 @@ export const ebrelin=['Viso','Cappello','Busto'].map((part,piece)=>({
 }))
 catalog.push(...ebrelin)
 
-export const animeNames=['Gintoki','Ichigo','Zaraki','David']
+export const pirateNames=['Luffy','Zoro','Nami','Sanji','Ace','Law','Shanks','Chopper','Robin','Luffy Gear 5']
+export const animeNames=['Gintoki','Ichigo','Zaraki','David',...pirateNames]
 export const animeParts=['Viso','Capelli','Busto','Effetto']
 export const anime=animeNames.flatMap((name,hero)=>animeParts.map((part,piece)=>({
- id:'anime-'+hero+'-'+piece,anime:true,hero,piece,slot:29+piece,
- name:name+' · '+(piece===3?['Onde azzurre','Getsuga Tenshō','Energia spirituale','Sandevistan'][hero]:part),
+ id:'anime-'+hero+'-'+piece,anime:true,onePiece:hero>=4,legendary:hero===13,hero,piece,slot:29+piece,
+ name:name+' · '+(piece===3?['Onde azzurre','Getsuga Tenshō','Energia spirituale','Sandevistan','Haki rosso','Fendenti smeraldo','Tempesta elettrica','Fiamme blu','Anello di fuoco','ROOM','Haki del Re','Fiori di ciliegio','Petali viola','Nuvole divine'][hero]:piece===1&&hero>=4?'Testa':part),
  price:[150,125,175,100][piece]
 })))
 catalog.push(...anime)

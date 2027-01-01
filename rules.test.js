@@ -1409,9 +1409,9 @@ test('Penalità e pescata hanno un segnale anche per il +2',()=>{
  assert.equal(r.pickup.count,2);assert.equal(r.impact.name,r.p[1].name)
 })
 import {anime} from './app/shop.js'
-test('Anime · 16 pezzi separati, riutilizzabili e combinabili',()=>{
- assert.equal(new Set(anime.map(x=>x.id)).size,16)
- const w=wallet({coins:8000})
+test('Anime · 56 pezzi separati, riutilizzabili e combinabili',()=>{
+ assert.equal(new Set(anime.map(x=>x.id)).size,56)
+ const w=wallet({coins:10000})
  for(const x of anime){
   assert.throws(()=>change(w,{a:'equip',item:x.id,gender:0}))
   const before=w.coins
@@ -1424,4 +1424,14 @@ test('Anime · 16 pezzi separati, riutilizzabili e combinabili',()=>{
  change(w,{a:'remove',item:anime[0].id,gender:1})
  assert(!w.gear['1-29'])
  for(const i of [5,10,15])assert.equal(w.gear['1-'+anime[i].slot],anime[i].id)
+})
+test('One Piece · dieci set con quattro slot indipendenti e prezzi standard',()=>{
+ const parts=anime.filter(x=>x.onePiece)
+ assert.equal(parts.length,40)
+ for(let hero=4;hero<14;hero++){
+  const group=parts.filter(x=>x.hero===hero)
+  assert.deepEqual(group.map(x=>x.slot),[29,30,31,32])
+  assert.deepEqual(group.map(x=>x.price),[150,125,175,100])
+  assert.ok(group.every(x=>x.legendary===(hero===13)))
+ }
 })
