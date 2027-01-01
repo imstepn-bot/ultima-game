@@ -22,7 +22,7 @@ function Face({n,skin}){
  {laugh?line('M68 102Q79 87 93 101',ink,4):round||girl?<g>
  {dot(80,102,16,white,ink)}{dot(80,103,13,round?ink:'#813313')}{dot(80,100,10,ink)}
  {dot(i?86:74,96,4,white)}{dot(i?73:87,109,2,white)}
- {girl&&line('M61 94Q75 76 95 94M66 89L62 84M71 86L68 81',ink,2.4)}
+ {girl&&<><path d="M57 88L65 91Q78 77 95 96Q78 82 65 100Z" fill={ink}/><ellipse cx="76" cy="120" rx="10" ry="3" fill="#fd7161" opacity=".35" stroke="none"/></>}
  </g>:n===1&&i?line('M67 98Q80 106 95 99',ink,3):<>
  <path d="M65 91Q78 94 96 100Q74 117 65 91" fill={white} strokeWidth="1.4"/>
  {dot(83,100,4.7,ink)}{dot(84,99,1,white)}{line('M63 90L97 100',ink,2.7)}
@@ -49,6 +49,7 @@ function Face({n,skin}){
 function Locks({n,h,back,under}){
  const dark=shadow[n]
  if(back&&[2,3,6,9].includes(n))return <RearLocks n={n} h={h}/>
+ if(under&&n===9)return null
  if(under||back)return <>
  <path d="M46 96C17 -6 201 -6 174 96L176 110Q110 139 44 110Z" fill={h}/>
  {mirror(()=><>
@@ -108,12 +109,15 @@ function Hat({n,back}){
  return null
 }
 function Clouds({back}){
+ const top='M38 96C15 96 12 75 24 65Q9 40 48 39Q37 11 79 21Q89 2 113 15Q144 -4 150 25Q194 11 179 41Q216 45 191 68Q209 94 182 96'
+ const fringe='Q166 99 170 81Q161 83 156 94Q149 65 127 61Q91 73 107 48Q74 55 64 94Q58 83 50 81Q55 98 38 96Z'
+ const neck='Q194 114 172 120Q160 139 133 127Q110 148 87 127Q60 139 48 120Q26 114 38 96Z'
  return <>
- <path d="M37 97Q6 96 24 65Q9 40 48 39Q37 11 79 21Q89 2 113 15Q144 -4 150 25Q194 11 179 41Q216 45 191 68Q214 87 181 99L168 102Q163 99 165 91L151 97Q158 67 127 61Q91 73 107 48Q71 56 65 93L52 86L50 100Q35 105 37 97" fill="#fcfaff"/>
- {mirror(()=><>{line('M47 88C9 85 33 49 47 64C55 77 35 79 39 69M77 46C34 48 55 15 73 31Q82 42 65 38M55 55Q71 52 60 71Q51 81 56 86','#a59bdd',3)}
- <path d="M39 94Q20 122 13 95Q8 120 39 124" fill="white" stroke="#9382d2"/></>)}
+ <path d={top+(back?neck:fringe)} fill="#fcfaff"/>
+ {mirror(()=><>{line('M47 88C9 85 33 49 47 64C55 77 35 79 39 69M77 46C34 48 55 15 73 31Q82 42 65 38M55 55Q71 52 60 71Q51 81 56 86','#a59bdd',3)}</>)}
  {line('M116 59C93 48 139 43 118 26C107 18 98 32 111 33','#c2b9ec',4)}
- {back&&<><path d="M46 81Q66 39 110 56Q167 33 174 99Q176 131 137 126Q110 148 80 125Q34 138 46 81" fill="#eee9ff" stroke="none"/>
+ {back&&<>
+ <path d="M37 99Q62 122 86 110Q111 134 134 110Q152 121 183 100Q182 116 171 118Q158 137 133 125Q110 146 87 125Q62 137 49 118Q36 114 37 99" fill="#e1dcff" stroke="none"/>
  {line('M76 101C135 108 105 53 89 73Q83 90 98 84M127 121Q115 91 142 89Q163 97 143 106','#aaa0e7',4)}</>}
  </>
 }
@@ -129,10 +133,22 @@ function Coat({n,back,cloth}){
  {[4,7].includes(n)&&<path d="M40 153Q62 174 50 226H9Q4 168 40 153" fill="currentColor"/>}
  </>)}
  {n===2&&<>
- <path d="M69 142L83 143Q81 172 110 169Q139 172 137 143L151 142L165 222H55Z" fill={white}/>
- <path d="M65 170Q110 184 155 170L158 182Q110 195 62 182ZM58 199Q110 214 162 199L165 211Q110 226 55 211Z" fill="#2056b3" stroke="none"/>
- {line('M182 194C160 186 177 157 185 174Q185 181 179 176M178 189L183 183','#213970',3.6)}
- {mirror(()=><path d="M110 158Q77 141 66 150L89 163L75 183Q105 180 110 158" fill="#ff9613"/>)}
+ {back?<><path d="M69 142L83 143Q81 172 110 169Q139 172 137 143L151 142L165 226H55Z" fill={white}/>
+ <path d="M65 170Q110 184 155 170L158 182Q110 195 62 182ZM58 199Q110 214 162 199L165 211Q110 226 55 211Z" fill="#2056b3" stroke="none"/></>:<>
+ {mirror(()=><>
+ <path d="M57 146L73 143L68 177L51 185Z" fill={white}/>
+ {line('M59 150L56 173','#2451ad',4)}
+ </>)}
+ <path d="M109 188Q110 178 98 174Q108 174 110 181Q113 175 122 174Q112 178 111 188" fill="#bc7050" stroke="none"/>
+ <path d="M51 226C25 212 32 182 55 166Q87 165 110 191Q133 165 165 166C188 182 195 212 169 226Z" fill={white}/>
+ {mirror(()=><>
+ <path d="M44 179Q80 171 110 194V204Q78 186 38 194Q39 186 44 179M38 204Q82 211 110 207V216Q65 226 44 217Z" fill="#1958bd" stroke="none"/>
+ <path d="M42 183Q34 212 104 219L110 226H53Q32 212 42 183" fill="#302059" opacity=".23" stroke="none"/>
+ {line('M55 181Q66 179 76 182','#75cfff',2)}
+ </>)}
+ </>}
+ <g transform={back?'translate(219 0) scale(-1 1)':undefined}>{line('M194 194C173 186 184 160 193 175Q194 181 188 176M189 189L195 184','#213970',3.3)}</g>
+ {mirror(()=><path d="M110 158Q77 141 66 150L89 163L75 179Q102 179 110 158" fill="#ff9613"/>)}
  {dot(110,159,9,'#ffb719',ink)}</>}
  {yellow&&<>{repeat(3,j=><path d={'M'+(75+j*35)+' 152l'+((j-1)*11)+' 72'} stroke={white} strokeWidth="15"/>)}{line('M71 145Q110 187 149 145','#48223b',6)}{line('M71 145Q110 187 149 145',white,3)}</>}
  {n===5&&<>
@@ -209,7 +225,7 @@ export default function Pirate({item,back=false,under=false,icon=false}){
  </g>
 }
 function RearLocks({n,h}){
- if(n===9)return <ellipse cx="110" cy="82" rx="68" ry="52" fill="#eee9ff"/>
+ if(n===9)return null
  return <>
  <path d={n===2?'M110 8C50 3 35 45 39 81C44 113 8 118 26 155Q26 140 38 138Q33 154 49 164Q42 150 58 146Q68 165 82 159Q71 158 78 145Q89 165 110 162Q100 154 111 143Q126 164 151 159Q138 155 144 142Q159 158 178 158Q165 143 185 128L193 145C207 119 177 106 181 77Q187 7 110 8Z':n===6?'M110 12Q58 -2 39 50L19 82L38 75Q35 101 23 111L52 104L47 124L71 117L84 133L100 124L124 137L139 119L167 127L161 106L190 113L179 76L201 83Q184 67 178 46Q159 3 110 12Z':'M33 84Q39 6 108 9Q171 2 185 85L196 103L174 96L175 118L158 111L150 129L142 119L121 141L110 124L99 135L78 119L76 131L54 109L47 117L44 92L23 103Z'} fill={h}/>
  {mirror(()=><>
