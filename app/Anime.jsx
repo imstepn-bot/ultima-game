@@ -33,10 +33,10 @@ export default function Anime({item,back}){
  {[0,1,2,3,4].map(n=><path key={n} transform={"translate("+(n*19)+" "+(n%2*4)+")"} d="M64 74Q57 96 76 112L71 98L82 107Q70 91 77 76" fill="#180d3224" stroke="none"/>)}
  {i===3&&<path d="M61 95L76 100L83 96L95 101M125 101L137 96L144 100L159 95" stroke="#96ff83" strokeWidth="5" fill="none"/>}</g>
 }
-const crowns=[[4,3,212,124],[20,1,180,123],[4,3,212,182],[20,0,180,123],[4,3,212,133],[16,1,188,135],[10,3,200,146],[1,2,218,139],[13,1,194,189],[9,2,202,130]]
+const crowns=[[4,3,212,124],[20,1,180,123],[4,3,212,182],[20,0,180,123],[4,3,212,133],[16,1,188,135],[10,3,200,146],[1,2,218,139],[13,1,194,189],[11,5,198,129]]
 function Pirate({item,back,under}){
  const n=item.hero-4,p=item.piece
- const [x,y,w,h]=[[2,4,7,9].includes(n)?[42,36,136,119]:[36,35,148,122],crowns[n],[7,126,206,100],[0,1,220,back?162:217]][p]
+ const [x,y,w,h]=[[2,4,7,9].includes(n)?[42,36,136,119]:[36,35,148,122],crowns[n],n===9?[13,130,194,101]:[7,126,206,100],[0,1,220,back?162:217]][p]
  const img=<image href={animeIcon(item)} x={x} y={y} width={w} height={h} preserveAspectRatio="none"/>
  const clip='locks'+useId().replace(/:/g,'')
  // Keep only bangs and the brim in front of the face.
@@ -62,6 +62,7 @@ function Pirate({item,back,under}){
  </g>
 }
 const layers={
+ 9:{color:'#d6c9fe',front:'M0 0H220V74Q185 68 170 88Q165 82 151 94L140 79L110 70L82 81L64 98Q55 80 46 92Q31 75 0 78Z',rear:'M0 0H220V150H0Z'},
  2:{color:'#87300f',front:'M0 0H220V81Q175 75 158 109Q158 67 126 80L116 85L82 57Q59 71 56 109Q46 84 0 94Z',rear:'M0 0H220V129Q215 162 188 165L192 157Q187 175 159 181Q167 172 165 166Q158 176 144 171L110 149L76 171Q62 176 55 166Q53 172 61 181Q33 175 28 157L32 165Q5 162 0 129Z'},
  4:{color:'#17101e',front:'M5 0H215V48Q215 83 178 79L158 101Q156 80 136 62L110 59L84 62Q64 80 62 101L42 79Q5 83 5 48Z',rear:'M5 0H215V48Q215 76 201 78L199 121L110 139L21 121L19 78Q5 76 5 48Z'},
  6:{color:'#6d0d1b',front:'M0 0H220V90L179 87Q163 90 155 108Q159 78 141 66L110 50L79 66Q61 78 65 108Q57 90 41 87L0 90Z',rear:'M0 0H220V155H0Z'}

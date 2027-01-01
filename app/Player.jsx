@@ -26,7 +26,7 @@ let long=g===1&&[1,2,3,14,15,18].includes(cut);let ref=k=>'url(#'+id+k+')'
 const dye=equipped(avatar,1),mob=equipped(avatar,4)
 const helmet=equipped(avatar,8),armor=equipped(avatar,9),glasses=equipped(avatar,11)
  const fitted=!!helmet||(!glasses&&coversHair(hat,a)),fit=fitted?'url(#'+id+'fit)':undefined
-return <svg viewBox={garment?'0 119 220 104':'0 0 220 222'} className="toon">
+return <svg viewBox={garment?'0 119 220 104':!mob&&[hxHair,hxFace,hxBody].some(x=>x?.onePiece)?'-14 -28 248 250':'0 0 220 222'} className="toon">
 <defs>{[skin,hair,coat].map((v,i)=>i===1&&!equipped(avatar,17)&&!dye?.winter&&dye?.level>=15?<Prism key={i} item={dye} id={id+i}/>:<linearGradient key={i} id={id+i} x1="0" x2="0" y1="0" y2="1"><stop stopColor={v}/><stop offset={i===1&&equipped(avatar,17)?'12%':'60%'} stopColor={v}/><stop offset="100%" stopColor={(i===1&&(equipped(avatar,17)?.color||equipped(avatar,1)?.accent))||shade(v,[.88,.75,.80][i])}/></linearGradient>)}</defs>
 <g stroke="#201025" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
 {mob?.racing?<Racer {...{g,f,skin,iris,mood}} item={mob} playing={!portrait}/>:mob?<Creature ornament={equipped(avatar,12)} item={mob} playing={!portrait&&count>0}/>:<g className={skinMotion(hxFace,hxHair,kittyHead,hxBody,hxEffect)}>{hxEffect?.anime&&<Piece item={hxEffect}/>}{!hxFace?.kitty&&!hxHair&&<g className="skinHead"><g clipPath={fit}><Trim g={g} cut={cut} paint={ref(1)}/>
